@@ -1,0 +1,29 @@
+# 「해골 레버 (Skull Lever)」 Music Credits & License Record
+
+모든 수록 BGM은 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 라이선스로 배포된 실제 작곡가의 정식 음원이며, 아래 크레딧을 게임 내 크레딧 화면 및 스토어 설명에 표기하는 조건으로 **스팀(Steam) 유료 상업 출시가 100% 합법**입니다.
+
+> **OST 컨셉 (2026-11-29 개편)**: 한스 짐머(Hans Zimmer) · *인셉션(Inception)* · *다크나이트(The Dark Knight)* · 대항해시대 시네마틱 하이브리드 오케스트라 통일 사운드트랙 (전곡 Scott Buckley CC-BY 4.0)
+
+---
+
+## Scott Buckley (www.scottbuckley.com.au) — CC BY 4.0
+Music by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au
+
+- "Titan" by Scott Buckley — [타이틀 · 빚 장부: `audio/bgm/bgm_tavern.mp3`]
+- "Sanctuary" by Scott Buckley — [1막 항구 · 레버 준비: `audio/bgm/bgm_harbor_act1.mp3`]
+- "Decoherence" by Scott Buckley — [2막 항구 · 레버 준비: `audio/bgm/bgm_harbor_act2.mp3`]
+- "Terminus" by Scott Buckley — [3막 항구 · 레버 준비: `audio/bgm/bgm_harbor_act3.mp3`]
+- "Vanguard" by Scott Buckley — [1막 전투: `audio/bgm/bgm_battle_act1.mp3`]
+- "Emergent" by Scott Buckley — [2막 전투: `audio/bgm/bgm_battle_act2.mp3`]
+- "Song Of The Forge" by Scott Buckley — [3막 전투: `audio/bgm/bgm_battle_act3.mp3`]
+- "Juggernaut" by Scott Buckley — [1막 보스: `audio/bgm/bgm_boss_act1.mp3`]
+- "Monomyth – The Fury" by Scott Buckley — [2막 보스: `audio/bgm/bgm_boss_act2.mp3`]
+- "Goliath" by Scott Buckley — [3막 최종 보스: `audio/bgm/bgm_boss_final.mp3`]
+
+---
+
+## 백업 보관
+- 이전 Kevin MacLeod 중심 다크 OST 백업: `audio/bgm_dark1_backup/`
+- 이전 켈틱/파티풍 OST 백업: `audio/bgm_party_backup/`
+- 이전 로컬 AI BGM 백업: `audio/bgm_ai_backup/`
+- 후보곡 아카이브: `audio/candidates/`, `audio/candidates_dark/`, `audio/candidates_zimmer/`
