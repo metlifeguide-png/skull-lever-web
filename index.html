@@ -1006,22 +1006,23 @@ html.rot, html.rot body { overflow: hidden; }
 #flyLayer .batch-tag b { font-weight: 400; font-size: 22px; color: #ffe066; }
 #flyLayer .batch-tag small { font-size: 17px; color: #8ff0a0; }
 #flyLayer .batch-tag i { font-style: normal; font-size: 20px; color: #ffb04a; }
-#flyLayer .batch-tag i.bt-combo { color: #d9a8ff; }
+#flyLayer .batch-tag i.bt-combo { color: #f5c542; }
 
-/* 합치기 확인 창: [재료 ✕ 사라짐] ➔ [요약] ➔ [남는 선원 ▲] */
-#modal .mg2 { gap: 22px; }
-#modal .mg2 .mg-u { position: relative; width: 280px; padding: 18px 14px 14px; }
-#modal .mg2 .mg-pic { height: 140px; }
-#modal .mg2 .mg-u b span { font-size: 20px; color: var(--dim); }
-#modal .mg-x { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 20px; line-height: 1; padding: 4px 10px; background: #b8202e; color: #fff; border: 3px solid #000; white-space: nowrap; }
-#modal .mg-star { position: absolute; top: -16px; right: -12px; font-style: normal; font-size: 26px; line-height: 1; padding: 4px 10px; background: #ffb04a; color: #241600; border: 3px solid #000; box-shadow: 0 0 10px #ffe08a; }
-#modal .mg-u.keep.star { border-color: #ffb04a; box-shadow: 0 0 0 2px #ffe08a inset, 0 0 14px rgba(255, 200, 80, .5); }
-#modal .mg-u em.mg-up { font-size: 28px; color: #8ff0a0; text-shadow: 0 2px 0 #000; }
+/* 합치기 확인 창: [재료 ✕ 사라짐] ➔ [요약] ➔ [남는 선원 ▲] (한눈에 들어오는 컴팩트 크기) */
+#modal .mg2 { gap: 14px; }
+#modal .mg2 .mg-u { position: relative; width: 212px; padding: 14px 10px 10px; }
+#modal .mg2 .mg-pic { height: 88px; }
+#modal .mg2 .mg-u b { font-size: 18px; }
+#modal .mg2 .mg-u b span { font-size: 15px; color: var(--dim); }
+#modal .mg-x { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 15px; line-height: 1; padding: 3px 8px; background: #b8202e; color: #fff; border: 2px solid #000; white-space: nowrap; }
+#modal .mg-star { position: absolute; top: -12px; right: -8px; font-style: normal; font-size: 19px; line-height: 1; padding: 3px 8px; background: #ffb04a; color: #241600; border: 2px solid #000; box-shadow: 0 0 8px #ffe08a; }
+#modal .mg-u.keep.star { border-color: #ffb04a; box-shadow: 0 0 0 2px #ffe08a inset, 0 0 12px rgba(255, 200, 80, .45); }
+#modal .mg-u em.mg-up { font-size: 21px; color: #8ff0a0; text-shadow: 0 2px 0 #000; }
 #modal .mg-u.keep.star em.mg-up { color: #ffe066; }
-#modal .mg-u em.mg-up.flat { font-size: 22px; color: var(--green); }
-#modal .mg-mid { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#modal .mg-mid .mg-arrow { line-height: 1; }
-#modal .mg-sum { font-style: normal; font-size: 19px; padding: 4px 10px; border: 3px solid #000; white-space: nowrap; }
+#modal .mg-u em.mg-up.flat { font-size: 17px; color: var(--green); }
+#modal .mg-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#modal .mg-mid .mg-arrow { line-height: 1; font-size: 26px; }
+#modal .mg-sum { font-style: normal; font-size: 15px; padding: 3px 8px; border: 2px solid #000; white-space: nowrap; }
 #modal .mg-sum.same { background: #2f7a40; color: #eaffd8; }
 #modal .mg-sum.other { background: #5d5a55; color: #e6e2da; }
 #modal .mg-sum.combo { background: linear-gradient(90deg, #8c4b0e, #f5c542, #fff0a8, #8c4b0e); background-size: 300% 100%; color: #201200; text-shadow: none; animation: feedShine 1.4s linear infinite; }
@@ -18767,8 +18768,8 @@ function askMerge(aId, bId, spot) {
     </div>${extra.length ? `<p class="combo-line"><small>${extra.join(' · ')}</small></p>` : ''}
     <div class="port-btns"><button class="big" type="button" id="cYes">합치기 확인</button><button type="button" id="cNo">취소</button></div>`;
   modal.hidden = false;
-  $('#mgA').appendChild(portrait(crewSpr(a), 120));
-  $('#mgB').appendChild(portrait(C && IMG['c_' + p.combo] ? 'c_' + p.combo : crewSpr(b), 132));
+  $('#mgA').appendChild(portrait(crewSpr(a), 76, 84));
+  $('#mgB').appendChild(portrait(C && IMG['c_' + p.combo] ? 'c_' + p.combo : crewSpr(b), 84, 92));
   $('#cYes').addEventListener('click', () => { modal.hidden = true; doMerge(aId, bId, undefined, spot); });
   $('#cNo').addEventListener('click', () => { modal.hidden = true; sfx('uiClick'); });
 }
