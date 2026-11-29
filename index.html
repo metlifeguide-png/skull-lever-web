@@ -612,6 +612,25 @@ button:disabled, button.dim { opacity: .4; cursor: not-allowed; filter: none; }
 .next-night .nn-rule.tac { color: #f5c542; }
 #modal .roster span { white-space: nowrap; }
 
+/* ---------- 11/29 친구 피드백: 조합 레시피 안내 (#betBar 자리, 준비 단계만) ---------- */
+#comboGuide { position: absolute; left: 8px; right: 8px; top: 6px; z-index: 3; height: 30px; display: flex; gap: 6px; align-items: center; overflow: hidden; pointer-events: none; }
+#comboGuide[hidden], .phase-battle #comboGuide, .phase-result #comboGuide { display: none; }
+#ruleBar:not([hidden]) ~ #comboGuide { top: 40px; }
+#comboGuide .cg-chip { pointer-events: auto; cursor: help; flex: 0 1 auto; min-width: 0; height: 28px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 3px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(30, 20, 13, .9); border: 2px solid #000; box-shadow: inset 0 0 0 2px var(--line); color: var(--bone); font-family: var(--f-ui); font-size: 14px; line-height: 1; }
+#comboGuide .cg-chip small { font-size: 12px; color: #d9cfa8; }
+#comboGuide .cg-chip i.ok { font-style: normal; color: var(--green); }
+#comboGuide .cg-chip.done { flex: none; padding: 0 6px; font-size: 12px; color: var(--green); box-shadow: inset 0 0 0 1px #3d7a4a; opacity: .85; }
+#comboGuide .cg-chip.ready { cursor: pointer; margin: 0; color: #201400; background: linear-gradient(#ffe27a, var(--gold) 55%, var(--gold-d)); box-shadow: inset 0 0 0 2px #fff3c4, 0 0 6px #ffd35a; }
+#comboGuide .cg-chip.ready small { color: #4a3208; }
+#comboGuide .cg-chip.ready b { font-weight: 400; color: #8c2430; }
+#comboGuide .cg-chip.ready:hover:not(:disabled) { filter: brightness(1.12); }
+#comboGuide .cg-chip.ready:disabled { cursor: default; filter: saturate(.6); }
+
+/* ---------- 레버 옆 남은 당김 횟수 ---------- */
+#pullsLeft { position: absolute; left: 296px; top: 242px; width: 90px; height: 26px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 400; font-family: var(--f-ui); font-size: 16px; color: var(--bone); background: rgba(16, 10, 6, .85); border: 2px solid #000; box-shadow: inset 0 0 0 2px var(--line); pointer-events: none; }
+#pullsLeft.last { color: #ff8a7a; box-shadow: inset 0 0 0 2px #b23a26; }
+
 /* ---------- 시안 9.2: 오늘 밤 내기 ---------- */
 #betBar { position: absolute; left: 8px; right: 8px; top: 6px; z-index: 3; display: flex; gap: 8px; pointer-events: none; }
 #betBar[hidden] { display: none; }
@@ -1142,6 +1161,9 @@ html.rot, html.rot body { overflow: hidden; }
 #modal.route-map.pre-voyage .crew-pick > span { font-size: 14px; margin-right: 4px; }
 #modal.route-map.pre-voyage .crew-pick .lever-b { font-size: 13px; padding: 2px 6px; border-width: 3px; display: inline-flex; align-items: center; gap: 3px; }
 #modal.route-map.pre-voyage .crew-pick .lever-b canvas { image-rendering: pixelated; }
+/* 11/29 친구 피드백: 고른 4명으로 가능한 특수 조합 1줄 */
+#modal.route-map.pre-voyage .crew-combos { margin: 2px 0 0; font-size: 13px; line-height: 1.3; color: #ffe2a2; text-align: center; }
+#modal.route-map.pre-voyage .crew-combos b { font-weight: 400; color: var(--gold); }
 /* 11/29 항구·기계공·도박장 NPC 초상 (40px) */
 .npc-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .npc-row .npc { flex: none; width: 40px; height: 40px; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .35); border: 3px solid #000; }
@@ -1322,6 +1344,7 @@ html.rot, html.rot body { overflow: hidden; }
     <div id="devices" title="선장실 장치 · 밤마다 다시 참"></div>
     <div id="orderBox" hidden title="주문서 · 채우면 즉시 보상"></div>
     <div id="ruleBar" hidden></div>
+    <div id="comboGuide" hidden aria-label="특수 조합 레시피"></div>
     <div id="banner" hidden></div>
     <div id="pauseVeil" hidden><b>일시정지</b><small>P · 계속</small></div>
   </div>
@@ -1337,6 +1360,7 @@ html.rot, html.rot body { overflow: hidden; }
         <div class="ncol"><button class="nudge" type="button" data-c="2" title="이 릴을 한 칸 밀기"><b>밀기</b></button><button class="anchor" type="button" data-c="2" title="닻 내리기: 이 릴은 다음 당기기 때 그대로 남는다"><b>닻</b></button></div>
       </div>
       <button id="lever" type="button" title="당기기 (스페이스) · 공짜"><span id="leverRod"></span><span id="leverKnob"></span></button>
+      <b id="pullsLeft" title="이번 밤 남은 레버 횟수"></b>
     </div>
 
     <div id="decide">
@@ -9506,7 +9530,7 @@ return { PAL, S, INFO, DIGITS };
 </script>
 <script>
 /* 규칙 */
-self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":30,"pullsPerNight":99,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":5,"coinLine":25,"shiny":0.08,"hpMul":2.6,"foeAtkMul":1.28,"bossHpMul":0.72,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.3,3.85,4.45,5.05,5.7,6.4,7.65,8.35,9.1,9.95,11,11.95,12.95,14,15.2,16.6,18,19.4,20.9,22.5,24.3,26,27.8,29.8,32,34.5],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":1,"extra":4,"potMul":1.4,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":3,"curses":1,"potMul":1.8,"forge":1},"doom":{"name":"파멸","at":5,"elite":2,"foeStep":0.45,"potMul":2.2,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
+self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":30,"pullsPerNight":5,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":7,"coinLine":35,"shiny":0.08,"hpMul":2.6,"foeAtkMul":1.28,"bossHpMul":0.84,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.3,3.85,4.45,5.05,5.7,6.4,7.65,8.35,9.1,9.95,11,11.95,12.95,14,15.2,16.6,18,19.4,20.9,22.5,24.3,26,27.8,29.8,32,34.5],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":0,"extra":3,"potMul":1.5,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":1,"curses":1,"potMul":2,"forge":1},"doom":{"name":"파멸","at":5,"elite":1,"foeStep":0.45,"potMul":2.6,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
 /* 해골 레버 (가제) — 규칙과 전투 계산. 화면 없이도 돌아간다 (tools/sim.js가 같은 파일을 쓴다). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -9740,7 +9764,7 @@ const FOES = {
   boss: { name: '빚쟁이 선장', hp: 900, atk: 22, cd: 1.5, range: 20, speed: 30, kind: 'melee', bounty: 150, big: 2, rad: 11, cleave: 26, summon: 7 },   // 2·3막 보스
   // 12/01 30밤 개편: 5·15·25밤 미니보스 (이름·패턴은 바다마다) · 7회+ 당기면 난입하는 거대 저주 해골
   mini: { name: '중간 보스', hp: 420, atk: 15, cd: 1.25, range: 18, speed: 38, kind: 'melee', bounty: 45, big: 1, rad: 7, cleave: 18 },
-  abyss: { name: '거대 저주 해골 대장', hp: 1100, atk: 24, cd: 1.5, range: 20, speed: 30, kind: 'melee', bounty: 120, big: 2, rad: 12, cleave: 26, tip: '레버를 7번 넘게 당기면 난입한다. 쓰러뜨리면 판돈 ×1.5 · 전설 보물 · 개조권' },
+  abyss: { name: '거대 저주 해골 대장', hp: 1100, atk: 24, cd: 1.5, range: 20, speed: 30, kind: 'melee', bounty: 120, big: 2, rad: 12, cleave: 26, tip: '보스 밤에 빚쟁이가 초파멸까지 분노하면 난입한다. 쓰러뜨리면 판돈 ×1.5 · 전설 보물 · 개조권' },
   // 바다마다 다른 해골 (시안 9). tip은 카드와 첫 만남 안내에 쓴다
   wisp: { name: '안개 유령', hp: 24, atk: 6, cd: 1.0, range: 15, speed: 56, kind: 'melee', bounty: 6, dodgeShot: 0.5, tip: '총과 폭탄을 절반은 피한다. 칼로 잡자' },
   sniper: { name: '안개 저격수', hp: 18, atk: 12, cd: 2.4, range: 190, speed: 36, kind: 'shot', bounty: 8, aimBack: 1, tip: '멀리서 맨 뒤에 선 선원을 노린다' },
@@ -9774,12 +9798,12 @@ const CFG = {
   hordeHp: +(typeof process !== 'undefined' && process.env && process.env.HHP || 0.45),   // 이전 저장의 작은 해골에 적용
   hpMul: +(typeof process !== 'undefined' && process.env && process.env.HPM || 2.6),   // 12/01 영상 검증 개편: 5.0(뻔한 청소 시간 폭증) → 2.6 (일반 7~10초 · 미니보스 12~14초 · 보스 14~17초 + 4대 컴백/가속 장치)
   foeAtkMul: +(typeof process !== 'undefined' && process.env && process.env.FATK || 1.3),   // 10.7: 해골 확률이 덜 올라 쉬워진 만큼 해골 공격만 올린다 (체력을 올리면 전투가 다시 길어진다)
-  bossHpMul: 0.72,        // 12/01 보스·미니보스 밤 체력 배율 (기본 보스 체력이 높아 2.6×0.72로 12~17초 명승부 구간)
+  bossHpMul: 0.84,        // 12/01 보스·미니보스 밤 체력 배율. 11/29 친구 피드백: 0.72 → 0.84 (대장 스팸을 줄인 만큼 보스 본체 존재감)
   lives: 1,               // v2: 기본 목숨 1 (시안 8.4는 2). 더 필요하면 항구에서 금화로 산다
   cap: +(typeof process !== 'undefined' && process.env && process.env.CAP || 8),   // 출전 인원 (10.2.1: 5 → 8, 구우 님 "출진 숫자를 자유롭게 많이")
   spinsPerPull: 1,        // 9.9: 레버 한 번 = 한 번 돎(대신 크게). 당길지 말지는 매번 플레이어가 정한다
   bigPull: 2,             // 9.9: 큰 당기기: 선원 줄 하나에 선원 bigPull명, 금화 bigPull배, 해골 확률은 크게 오른다
-  pullsPerNight: +(typeof process !== 'undefined' && process.env && process.env.PPN || 99),   // 12/01: 횟수 제한 폐지 (무제한 도박). 99는 무한 반복 방지용 내부 상한
+  pullsPerNight: +(typeof process !== 'undefined' && process.env && process.env.PPN || 5),   // 11/29 친구 피드백: 밤당 레버 상한 5회 (예전 99 = 무제한). 시험은 PPN 환경 변수로
   pullCost: [0],          // v2: 당기기는 늘 공짜 (예전 [0,1,2,3] × (8 + 밤×2) 금화). 위험은 빚쟁이의 분노 단계가 맡는다
   reelSkullP: 0,          // v2: 릴 칸에는 해골이 나오지 않는다 (선원·앵무새·금화 몫을 잠식하지 않게). 해골은 분노 단계가 보낸다
   anchorsPerNight: 1,
@@ -9793,7 +9817,7 @@ const CFG = {
   skullMax: 0.72,
   weights: { coin: 4, wild: 6 },   // 선원 그림의 비율은 CREW의 w (11/29: 금화 8 → 4, 선원 그림·조합 기회를 늘린다)
   reelCap: { crew: +(typeof process !== 'undefined' && process.env && process.env.RCREW || 0.26), wild: +(typeof process !== 'undefined' && process.env && process.env.RWILD || 0.09) },   // 11/23: 릴 그림 하나의 몫 상한 (앵무새 레버 + 고정 + 제거로 선원이 끝없이 나오던 것). 11/28: 35%·12% → 26%·9%
-  coinValue: 8, coinWave: 3,     // 12/01: 금화 한 칸 = 8 + 밤×3
+  coinValue: 7, coinWave: 3,     // 금화 한 칸 = coinValue + 밤×3 (11/29 5회 상한에 맞춰 표 5 → 7)
   coinLine: 35, coinLineWave: 10, // 12/01: 금화 3줄 = 35 + 밤×10 (+ 상점 무료 새로고침 · 이번 밤 공격 +10%)
   shiny: 0.08,            // 빛나는 선원(레벨 2, 특성 II) 확률
   waveScale: [0.95, 1.15, 1.35, 1.6, 1.95, 2.25, 2.6, 2.95, 3.3, 3.8, 4.15, 4.55, 4.95, 5.4, 5.95, 6.4, 6.9, 7.4, 7.95, 8.7, 9.3, 9.9, 10.55, 11.2, 12.0, 12.75, 13.55, 14.4, 15.3, 16.6], // 12/01 30밤 (표가 앞선다). 밤 31+는 foeScale이 이어 올린다
@@ -9813,9 +9837,10 @@ const BAL = { relic: { rareWeight: 0.45 }, pity: {
   // v2 빚쟁이의 분노: 당긴 횟수에 따라 위험(적)과 보상(판돈 배율 등)을 따로 준다
   anger: {
     calm: { name: '평온', skulls: 1, potMul: 1.0 },
-    warn: { name: '경고', at: 3, elite: 1, extra: 2, potMul: 1.4, shinyMul: 2.0, gaugeMul: 1.5 },
-    frenzy: { name: '광란', at: 4, elite: 2, curses: 1, potMul: 1.8, forge: 1 },
-    doom: { name: '파멸', at: 5, elite: 1, foeStep: 0.45, potMul: 2.2, potMulStep: 0.3, potMulMax: 3.0, legend: 1 },   // 11/29 B2: 해골 강화 0.35 → 0.45 (balance_table.json이 앞선다)
+    // 11/29 친구 피드백: 5회 상한에 맞춰 판돈 배율 상향 · 일반 밤 대장 최대 2마리 (경고 0 · 광란 1 · 파멸 1)
+    warn: { name: '경고', at: 3, elite: 0, extra: 3, potMul: 1.5, shinyMul: 2.0, gaugeMul: 1.5 },
+    frenzy: { name: '광란', at: 4, elite: 1, curses: 1, potMul: 2.0, forge: 1 },
+    doom: { name: '파멸', at: 5, elite: 1, foeStep: 0.45, potMul: 2.6, potMulStep: 0.3, potMulMax: 3.0, legend: 1 },   // 11/29 B2: 해골 강화 0.35 → 0.45 (balance_table.json이 앞선다)
     // 12/01 초파멸: 7번째 당기기부터 (또는 이번 밤 해골 skulls마리 이상) 거대 저주 해골이 한 번 난입한다. 11/29 B2: 거대 해골 체력 ×1.15 · 공격 ×1.1
     ruin: { name: '초파멸', at: 7, skulls: 16, elite: 1, abyssPot: 1.5, abyssHp: 1.15, abyssAtk: 1.1 },
   },
@@ -10794,7 +10819,7 @@ function startWave(run) {
   for (let i = 0; i < (T.foes || 0); i++) addFoe(run, skullFoeType(run, 'map'), 'route');   // 항로·사건이 얹은 해골은 지도 줄기 (당기기 결과를 밀지 않게)
   for (let i = 0; i < (T.ally || 0); i++) run.allies.push({ id: run.uid++, type: 'elite' });
   if (T.noNudge) run.nudges = 0;
-  makeBets(run);
+  run.bets = []; run.edgeHit = 0;   // 11/29 친구 피드백: 매 밤 내기 선택 제거 (보상은 finishBattle 쾌속 승리·보스 목숨으로 흡수). makeBets는 호환용으로 남김
 }
 
 /* 다음 당기기에서 칸마다 해골이 나올 확률.
@@ -10818,6 +10843,7 @@ function nextSkullP(run) { return Math.max(0, skullP(run) - (run.wardNext || 0))
    calm 1~2번 / warn 3번 / frenzy 4번 / doom 5번부터 (숫자는 balance_table.json anger) */
 const ANGER_IDS = ['calm', 'warn', 'frenzy', 'doom', 'ruin'];
 const DOOM_FOE_GROW = 1.42;   // 11/29 파멸 해골 강화 복리 배율 (당길 때마다 ×1.42)
+const BOSS_ANGER_STEP = 0.14;   // 11/29 친구 피드백: 보스 밤 분노 단계마다 보스 본체 강화 +14%
 function angerStage(pulls) {
   const A = BAL.anger, n = Math.max(0, Math.floor(+pulls || 0));
   const ruinAt = (A.ruin && A.ruin.at) || Infinity;
@@ -10860,6 +10886,9 @@ function angerRisk(run, events, spy, ward) {
     if (has(run, 'turncoat') && !run.turncoatUsed) { run.turncoatUsed = 1; const ally = { id: run.uid++, type: 'elite' }; run.allies.push(ally); events.push({ t: 'anger', stage: st.id, ally }); continue; }
     push(addFoe(run, 'elite', 'anger'));
   } };
+  // 11/29 친구 피드백: 보스·미니보스 밤은 대장·해골 떼 대신 보스 본체 강화(+14%/단계) + 해골 1마리 → '보스와의 결전'
+  const bossNight = isBossWave(run.wave) || isMiniBossWave(run.wave);
+  const bossUp = () => { run.angerFoe = (run.angerFoe || 0) + BOSS_ANGER_STEP; skulls(1); };
   // 11/28 산호 무덤(sticky): 당길 때마다 산호 껍질 해골 1마리가 더 온다 (쌍안경·성수로 못 막는다)
   if (run.rule === 'sticky') { push(addFoe(run, 'shell', 'anger')); run.skullsTonight++; run.stats.skulls++; }
   if (st.id === 'calm') {
@@ -10870,24 +10899,26 @@ function angerRisk(run, events, spy, ward) {
       + sg(T.skullUp || 0) + sg(run.permSkull || 0) - ((run.reel && run.reel.skull) > 0 ? 1 : 0);
     if (!safe) skulls(Math.max(0, n));
   } else if (st.id === 'warn') {
-    elites(A.warn.elite); skulls(A.warn.extra + (cf.warnAdd || 0));
+    if (bossNight) bossUp(); else { elites(A.warn.elite); skulls(A.warn.extra + (cf.warnAdd || 0)); }
   } else if (st.id === 'frenzy') {
-    elites(A.frenzy.elite); skulls(cf.warnAdd || 0);
+    if (bossNight) bossUp(); else { elites(A.frenzy.elite); skulls(cf.warnAdd || 0); }
     const nc = run.nightCurses || (run.nightCurses = []);
     const pool = Object.keys(NIGHT_CURSES).filter((k) => !nc.includes(k));
     for (let i = 0; i < A.frenzy.curses && pool.length; i++) {
       const id = pool.splice(Math.floor(run.rngs.slot() * pool.length), 1)[0];
       nc.push(id); events.push({ t: 'nightCurse', id, name: NIGHT_CURSES[id].name });
     }
-  } else {
+  } else if (bossNight) bossUp();
+  else {
     run.angerFoe = st.foeUp; elites(A.doom.elite); skulls(cf.warnAdd || 0);
     if (st.id === 'ruin') elites((A.ruin && A.ruin.elite) || 0);
   }
   // 12/01 앵무새 레버: 당길 때마다 해골 +1
   if (leverOf(run).pullSkull) skulls(leverOf(run).pullSkull);
   // 12/01 초파멸(7번째 당기기+) 또는 이번 밤 해골이 크게 쌓이면 거대 저주 해골이 한 번 난입
+  // 11/29 친구 피드백: 일반 밤에는 난입하지 않는다 (거대 저주 해골의 위엄 유지)
   const R = A.ruin;
-  if (R && !run.abyssIn && (st.id === 'ruin' || (run.skullsTonight || 0) >= (R.skulls || Infinity))) {
+  if (R && bossNight && !run.abyssIn && (st.id === 'ruin' || (run.skullsTonight || 0) >= (R.skulls || Infinity))) {
     run.abyssIn = 1;
     events.push({ t: 'abyss', foe: push(addFoe(run, 'abyss', 'anger')) });
   }
@@ -12897,6 +12928,7 @@ function estimateMore(run, acc, n, seed0) {
 function estimate(run, n, seed0) { return estimateMore(run, { n: 0, w: 0, ms: 0 }, n, seed0).p; }
 
 /* ---------- 전투가 끝난 뒤 ---------- */
+const FAST_WIN_T = 10;   // 11/29 쾌속 승리 보너스 문턱(초)
 function finishBattle(run, B) {
   const win = !!B.win;
   const out = { win, pot: 0, lostPot: 0, chests: 0, lifeLost: 0, over: null, wave: run.wave, boss: isBossWave(run.wave), bets: [] };
@@ -12936,6 +12968,10 @@ function finishBattle(run, B) {
     if (T.chestWin) out.chests++;
     // 11/29 B2: 평온(1~2회)에서 멈추고 이기면 '신중한 출항' 안전 보너스 (판돈 배율과 따로)
     if (st.id === 'calm' && run.pulls >= 1) { out.calmBonus = BAL.calmWin.base + BAL.calmWin.perWave * run.wave; out.pot += out.calmBonus; }
+    // 11/29 친구 피드백: 내기 대신 전투 성과 보너스 — 10초 안에 이기면 '쾌속 승리' 금화 18 + 4×밤
+    if ((B.t || 0) <= FAST_WIN_T) { out.fastBonus = 18 + 4 * run.wave; out.pot += out.fastBonus; }
+    // 1·2막 찐보스(밤 10·20)를 이기면 목숨 +1 (하드코어 제외 · 상한 3)
+    if ((run.wave === 10 || run.wave === 20) && !run.hardcore && run.lives < 3) { run.lives++; out.bossLife = 1; }
     run.gold += out.pot; run.stats.gold += out.pot; run.stats.wins++; run.stats.eliteKills += B.eliteKills;
     // 10.4 전리품 경험치: 해골을 많이 불러 이기면 선원도 강해진다 (예전엔 3번째 당기기가 판돈만 키우고 레벨은 +0.5뿐이었다)
     const tx = trophyXp(run);
@@ -13845,7 +13881,7 @@ return {
   ELITE_MODS, BOSS_PAT_RAGE, BOSS_KIND, SYNERGY_SQUADS, BOSS_ESCORT, tacticFoes, bossPats, bossFire, voyageLedger,
   finishBattle, relicChoices, takeRelic, serialize, deserialize, BETS, makeBets, betState, battleReport, previewWave, ledgerRefundGone, xpGive, swapChoices, takeSwap, SEA_CREW, seaCrew, joinChoices, takeJoin, autoSwap, swapLevel, REGIONS, BOSS_RULES, openSeas, openCrew, openLevers, ledgerRefund, mulOf, LEVERS, leverOf, canPull, reelChoices, takeReel, reelShare, autoReel, autoNight, BASE_CREW, markOf, actOf, seaChoices, chooseSea, seasOpen, gust, autoPull, DIFFS, CURSES, ROUTES, EVENTS, makeRoutes, autoMini, takeRoute, restPick, eventChoose, autoRoute, CURSE_MAX, curseFx, LEDGER, LEDGER_KITS, LEDGER_TREES, ledgerKitOptions, ledgerCost, migrateLedger, ledgerLv: lv, debtPaid, regionOf, foeName, POTIONS, openShop, rerollShop, rerollPrice, buy, autoShop, waveBase, isBossWave, unitValue,
   // 12/01 30밤·미니보스·심연 무한·중간 장부·그림 마스터리·역할군·지원 정화
-  ROLE_GROUP, ROLE_NAME, roleOf, FUSE_DAMP, STORY_BEATS, storyBeat, MINI_NAME, isMiniBossWave, isEndlessWave, nightOf, abyssLevel,
+  ROLE_GROUP, ROLE_NAME, roleOf, FUSE_DAMP, STORY_BEATS, storyBeat, MINI_NAME, isMiniBossWave, isEndlessWave, nightOf, abyssLevel, BOSS_ANGER_STEP, FAST_WIN_T,
   debtLive, GOLD_PER_DEBT, goldToDebt, applyLedgerLive, startEndless, autoProtected, symMastery, SYM_MASTERY, masteryText, COIN_RALLY,
   SUPPORT, wardOf, RIVAL_FROM, MIASMA, BRAND, ENDLESS_SEAS, endlessSea, mapIsMini, ABYSS_PAT, MINI_PAT, BOSS_TYPES, COMEBACK,
 };
@@ -17034,7 +17070,8 @@ function hurrySpin() {
 }
 async function spinReel(c, col, crawl) {
   const R = reels[c], p0 = R.p;
-  const tween = (d, fn, e) => { const pr = tweenRaw(hurry && !crawl ? Math.min(d, 0.08) : d, fn, e); if (!crawl) anims[anims.length - 1].spin = true; return pr; };
+  const sp = 1 / Math.min(1.8, speed);   // 11/29 친구 피드백: 배속(1.5/2)이 릴 스핀 연출에도 적용
+  const tween = (d, fn, e) => { const pr = tweenRaw(hurry && !crawl ? Math.min(d, 0.08) : d * sp, fn, e); if (!crawl) anims[anims.length - 1].spin = true; return pr; };
   const decN = crawl ? 7 : 4;                       // 감속하며 지나가는 그림 수
   const T = Math.ceil(p0) + 16 + c * 9 + decN;
   R.tape.clear();
@@ -17220,7 +17257,10 @@ const DANGER = { safe: '여유', tense: '아슬아슬', deadly: '목숨 걸기' 
 function angerNote(st) {   // 이 단계에 닿으면 오는 위험 / 이기면 받는 보상 (짧게)
   const A = SL.BAL.anger, cf = run.cfx || {};
   if (st.id === 'calm') return { risk: `☠ 해골 +${A.calm.skulls + (cf.calmAdd || 0)}`, gain: '판돈 ×1' };
-  if (st.id === 'warn') return { risk: `👑 대장 +${A.warn.elite} · ☠ +${A.warn.extra + (cf.warnAdd || 0)}`, gain: `×${st.potMul} · 빛남 ×${A.warn.shinyMul}` };
+  // 11/29 보스·미니보스 밤: 분노가 해골 떼 대신 보스 본체를 강화
+  const boss = SL.isBossWave(run.wave) || SL.isMiniBossWave(run.wave), bossRisk = `👹 보스 +${Math.round(SL.BOSS_ANGER_STEP * 100)}% · ☠ +1`;
+  if (st.id === 'warn') return { risk: boss ? bossRisk : `${A.warn.elite ? `👑 대장 +${A.warn.elite} · ` : ''}☠ +${A.warn.extra + (cf.warnAdd || 0)}`, gain: `×${st.potMul} · 빛남 ×${A.warn.shinyMul}` };
+  if (boss) return { risk: bossRisk + (st.id === 'frenzy' ? ` · 저주 ${A.frenzy.curses}` : ''), gain: st.id === 'frenzy' ? `×${st.potMul} + ⚙개조권` : `×${st.potMul} + 전설보물` };
   if (st.id === 'frenzy') return { risk: `👑 대장 +${A.frenzy.elite} · 저주 ${A.frenzy.curses}`, gain: `×${st.potMul} + ⚙개조권` };
   return { risk: `👑 대장 +${A.doom.elite} · 해골 +${Math.round(st.foeUp * 100)}%`, gain: `×${st.potMul} + 전설보물` };
 }
@@ -17240,8 +17280,10 @@ function renderAnger() {
   if ((run.angerN || 0) !== lastAngerN) { if (lastAngerN > -99 && (run.angerN || 0) > lastAngerN) bump(av); lastAngerN = run.angerN || 0; }
   $('#lever').classList.toggle('cursed', run.pulls > 0 && st.level >= 2);
   // 다음 당기기 1줄 예고 (레버는 늘 공짜. 빚쟁이 선장의 밤만 금화 값)
-  const N = angerNote(nx), maxP = (SL.LEVERS[run.lever] || {}).maxPulls, left = maxP ? Math.max(0, maxP - run.pulls) : null;
-  $('#nextFree').textContent = left === 0 ? '레버 끝' : run.rule === 'toll' ? `레버 🪙${SL.CFG.toll}` : '공짜 레버' + (left != null ? ` ${left}` : '');
+  // 11/29 친구 피드백: 밤당 레버 상한(기본 5회) · 레버 옆 '남은 N/5회'
+  const N = angerNote(nx), capP = SL.spinCap(run), left = Math.max(0, capP - run.pulls);
+  const pl = $('#pullsLeft'); pl.textContent = `남은 ${left}/${capP}회`; pl.classList.toggle('last', left <= 1);
+  $('#nextFree').textContent = left === 0 ? '레버 끝' : run.rule === 'toll' ? `레버 🪙${SL.CFG.toll}` : '공짜 레버';
   $('#nextRisk').textContent = (left === 0 ? '' : '다음: ' + N.risk) + (SL.dryLevel(run) ? ' · 👥 선원 보장' : '');
   $('#nextGain').textContent = left === 0 ? '' : '이기면 ' + N.gain;
   $('#rowNext').title = `다음 당기기 → ${nx.name}\n위험: ${N.risk}\n이기면: ${N.gain}`;
@@ -17282,7 +17324,7 @@ function renderDecide() {
     if (old) old.remove();
     if (can && SL.has(run, 'spyglass') && run.next) b.appendChild(icon(run.next[c], 1));
   });
-  $('#lever').classList.toggle('ready', phase === 'prep' && !busy);
+  $('#lever').classList.toggle('ready', phase === 'prep' && !busy && SL.canPull(run));   // 11/29: 5회를 다 당기면 레버가 더는 들썩이지 않는다
   renderSlotExtras();
   renderBets();
 }
@@ -17748,6 +17790,7 @@ async function doSpin(k, n) {
   for (let c = 0; c < 3; c++) cellFx[c] = [null, null, null];
   lineFx = [];
   const res = SL.pull(run);
+  { const capP = SL.spinCap(run), left = Math.max(0, capP - run.pulls), pl = $('#pullsLeft'); if (pl) { pl.textContent = `남은 ${left}/${capP}회`; pl.classList.toggle('last', left <= 1); } }   // 당긴 즉시 남은 횟수 피드백
   if (res.cost) { goldShown = run.gold; renderTop(); potShown = run.pot; $('#potVal').textContent = Math.round(run.pot); }   // v2: 레버는 공짜 (예전 저장·시험 값 호환만)
   if (run.rule === 'toll') {   // 빚쟁이 선장의 밤: 레버 값
     goldShown = run.gold; renderChest();
@@ -18327,10 +18370,10 @@ async function doSail() {
     // 12/01 밤 승리·미니보스·막 보스 상환금은 장부에 바로 적립
     if (out.debtGain && !noSave) { meta.debt += out.debtGain; meta.paidTotal += out.debtGain; saveMeta(); }
     const wonBets = out.bets.filter((x) => x.won), mvp = bestCrew(out.report);
-    const b = banner(`승리!<small>판돈 +${out.pot}${out.debtGain ? ` · 장부 빚 +${out.debtGain}` : ''}${out.abyssKill ? ' · 심연 해골 격파' : ''}${out.bonus ? ` (항해사 +${out.bonus})` : ''}${out.routeBonus ? ` (현상금 +${out.routeBonus})` : ''}${out.calmBonus ? ` · 신중한 출항 +${out.calmBonus}` : ''}${out.trophyXp ? ` · 전리품 경험치 +${out.trophyXp}` : ''}${out.angerMul > 1 ? ` · 분노 ×${out.angerMul}` : ''}${out.forge ? ` · ⚙️ 개조권 +${out.forge}` : ''}${out.legend ? ' · 전설 보물' : ''}`
+    const b = banner(`승리!<small>판돈 +${out.pot}${out.debtGain ? ` · 장부 빚 +${out.debtGain}` : ''}${out.abyssKill ? ' · 심연 해골 격파' : ''}${out.bonus ? ` (항해사 +${out.bonus})` : ''}${out.routeBonus ? ` (현상금 +${out.routeBonus})` : ''}${out.calmBonus ? ` · 신중한 출항 +${out.calmBonus}` : ''}${out.fastBonus ? ` · ⚡쾌속 승리 +${out.fastBonus}` : ''}${out.bossLife ? ' · 보스 격파 목숨 +1' : ''}${out.trophyXp ? ` · 전리품 경험치 +${out.trophyXp}` : ''}${out.angerMul > 1 ? ` · 분노 ×${out.angerMul}` : ''}${out.forge ? ` · ⚙️ 개조권 +${out.forge}` : ''}${out.legend ? ' · 전설 보물' : ''}`
       + `${wonBets.length ? `<br><span class="betwin">내기 성공: ${wonBets.map((x) => `${SL.BETS[x.id].name} (${x.text})`).join(', ')}</span>` : ''}`
       + `${featLine(out.report) || (mvp ? `<br><span class="mvp">가장 잘 싸운 선원: ${mvp.name} (피해 ${mvp.dealt})</span>` : '')}</small>`, 'good', wonBets.length ? 2.2 : 1.8);
-    if (out.lifeGain) { maxLives = Math.max(maxLives, run.lives); renderTop(); floatNum('목숨 +1', stagePos($('#lives')), '#ff8fa0'); }
+    if (out.lifeGain || out.bossLife) { maxLives = Math.max(maxLives, run.lives); renderTop(); floatNum('목숨 +1', stagePos($('#lives')), '#ff8fa0'); }
     potShown = out.pot; $('#potVal').textContent = out.pot;
     await payGold(out.pot, gold0);
     await b;
@@ -18935,7 +18978,7 @@ const NIGHT_TIPS = [
   '팁: 짝 선원 합성 = 특수 조합',
   '팁: 밀기는 분노를 올리지 않는다',
   '팁: 지면 판돈만 잃는다 · 금화·선원은 남음',
-  '팁: 내기는 그 밤을 이겨야 받는다',
+  '팁: 10초 안에 이기면 쾌속 승리 금화',
   '팁: 전투 중 P = 일시정지',
   '팁: 지도에서 다음 밤 적을 미리 본다',
   '팁: 고르는 창은 숫자 키 1·2·3',
@@ -19006,8 +19049,42 @@ function renderOrder() {
   if (box.dataset.k === html) return;
   box.dataset.k = html; box.innerHTML = html; box.classList.toggle('done', !!ord.done);
 }
+/* 11/29 친구 피드백: 전장 위 조합 레시피 상시 안내 (#comboGuide). 내 릴 + 보유 선원으로 만들 수 있는 COMBOS만 칩으로.
+   재료는 가장 높은 Lv, Lv3+특화 완료면 ✓ · 두 재료 모두 준비되면 황금 칩 클릭 = 바로 합치기 창 */
+const CREW_EMO = { cut: '⚔️', gun: '🔫', anc: '⚓', can: '💣', net: '🕸️', cook: '🍲', curse: '👻', monk: '🐒', nav: '🧭' };
+const crewShort = (t) => (CREW_EMO[t] || '') + ((SL.CREW[t] || {}).name || t).split(' ').pop();
+const comboReady = (u) => u.level >= SL.COMBO_LV[0] && !!u.branch;
+function renderComboGuide() {
+  const box = $('#comboGuide');
+  if (!run || run.result || phase !== 'prep') { box.hidden = true; box.dataset.k = ''; return; }
+  const plain = run.crew.filter((u) => !u.combo);
+  const have = new Set([...(run.syms || []), ...plain.map((u) => u.type)]);
+  const chips = [];
+  for (const id in SL.COMBOS) {
+    const C = SL.COMBOS[id], [t1, t2] = C.pair;
+    if (run.crew.some((u) => u.combo === id)) { chips.push({ id, done: 1, C }); continue; }
+    if (!have.has(t1) || !have.has(t2)) continue;
+    const best = (t) => plain.filter((u) => u.type === t).sort((x, y) => comboReady(y) - comboReady(x) || y.level - x.level)[0] || null;
+    const a = best(t1), b = best(t2), ready = !!(a && b && SL.comboFor(a, b));
+    chips.push({ id, C, t1, t2, a, b, ready });
+  }
+  const key = chips.map((c) => c.id + (c.done ? 'd' : `${c.a ? c.a.id + ':' + c.a.level + (c.a.branch || '') : '-'},${c.b ? c.b.id + ':' + c.b.level + (c.b.branch || '') : '-'}${c.ready ? 'r' : ''}`)).join('|') + busy;
+  if (box.dataset.k === key) return;
+  box.dataset.k = key; box.innerHTML = ''; box.hidden = !chips.length;
+  const mat = (t, u) => `${crewShort(t)}<small>${u ? `(Lv${u.level})` : '(릴)'}</small>${u && comboReady(u) ? '<i class="ok">✓</i>' : ''}`;
+  for (const c of chips) {
+    const chip = el(c.ready ? 'button' : 'span', 'cg-chip' + (c.done ? ' done' : '') + (c.ready ? ' ready' : ''),
+      c.done ? `✓ ${c.C.name}` : `${mat(c.t1, c.a)} + ${mat(c.t2, c.b)} → ⚡${c.C.name}${c.ready ? ' <b>[⚡ 조합!]</b>' : ''}`);
+    chip.title = `${c.C.name}\n${c.C.d}` + (c.done || c.ready ? '' : `\n(둘 다 Lv${SL.COMBO_LV[0]}+ 특화 완료 시 조합)`);
+    if (c.ready) {
+      chip.type = 'button'; chip.disabled = busy;
+      chip.addEventListener('click', () => { if (phase !== 'prep' || busy) return; sfx('uiClick'); const [x, y] = SL.mergeOrder(run, c.a.id, c.b.id); askMerge(x, y); });
+    }
+    box.appendChild(chip);
+  }
+}
 function renderBets() {
-  renderOrder();
+  renderOrder(); renderComboGuide();
   const bets = (run && run.bets) || [];
   if (!run || run.result || !bets.length || phase === 'boot') { betBar.hidden = true; betShown = ''; return; }
   betBar.hidden = false;
@@ -19720,6 +19797,12 @@ function mapScreen() {
       reset.addEventListener('click', () => { crewPick = null; sfx('uiClick'); draw(); });
       row.appendChild(reset);
       modal.appendChild(row);
+      // 11/29 친구 피드백: 지금 고른 선원으로 만들 수 있는 특수 조합 미리보기
+      const cps = Object.keys(SL.COMBOS).filter((k) => SL.COMBOS[k].pair.every((t) => cur.includes(t)));
+      const short = (t) => ((SL.CREW[t] || {}).name || t).split(' ').pop();
+      modal.appendChild(el('p', 'crew-combos', cps.length
+        ? `⚡ 가능한 특수 조합 (${cps.length}종): ${cps.map((k) => `<b title="${SL.COMBOS[k].d}">${SL.COMBOS[k].name}</b>(${SL.COMBOS[k].pair.map(short).join('+')})`).join(' · ')}`
+        : '⚡ 가능한 특수 조합 없음 · 조합 짝 선원을 함께 태우면 항해 중 특수 조합을 만들 수 있다'));
     }
     const kitEffects = (choice) => choice.keys
       .map((id) => ({ id, r: SL.ledgerLv(meta.ledger, id), d: SL.LEDGER[id] }))
@@ -19990,7 +20073,7 @@ function showHelp(after) {
     · 적이 늘면 <b>판돈</b>도 커집니다. 이기면 다 받고, 지면 다 잃고 목숨도 하나 잃습니다.<br>
     · 밤이 끝나면 <b>항로 갈림길</b>에서 다음에 들를 곳을 고릅니다. 항구(선원·보물·물품 사기), 보물섬, 수상한 바다(사건), 현상금 바다(대장 추가, 보상 큼), 조용한 만(쉬기). 보스 밤 앞에는 항구가 꼭 있습니다.<br>
     · <b>밀기</b>는 밤마다 1번, 릴 하나를 한 칸 내립니다.<br>
-    · 둘째 밤부터 <b>오늘 밤 내기</b> 두 장이 걸립니다. 하나는 참으면, 하나는 욕심내면 받습니다. 그 밤을 이겨야 받고, 보스의 밤에는 없습니다.<br>
+    · 레버는 밤마다 최대 <b>${SL.CFG.pullsPerNight}번</b>. 10초 안에 이기면 <b>쾌속 승리</b> 금화, 1·2막 보스를 이기면 목숨 +1 (최대 3). 보스 밤에는 분노가 해골 떼 대신 보스를 강하게 만듭니다.<br>
     · 선원은 기본 ${SL.CFG.cap}명까지 싸웁니다. 발밑 번호로 자리를 확인하세요. <b>선원 키우기</b>를 누르고 키울 선원 → 먹일 재료 순서로 고릅니다 (갑판 선원을 먼저 눌러 두면 바로 재료 고르기). 재료 카드 위 배지(+3 XP·Lv↑·★2!·⚡조합·+1 XP)가 결과를 미리 보여 줍니다. 같은 선원끼리 합치면 경험치를 많이, 다른 선원끼리는 경험치 35%만 받습니다. <b>둘 다 Lv3 특화를 마친 조합 짝</b>끼리 합치면 두 특화가 그대로 융합된 특수 조합 선원이 되며(Lv6에 두 특화 동반 진화), Lv3 미만은 경험치 재료로 소비됩니다. 대기 선원 ${SL.CFG.reserveCap}명까지 데리고 출항할 수 있고, 대기 선원을 한 번에 최대 ${FEED_LIMIT}명씩 <b>균등 분배</b>·<b>최고 Lv 몰아주기</b>·<b>선택 선원에 몰아주기</b>로 먹일 수 있습니다.<br>
     · <b>레벨 3</b>(특화) → <b>레벨 6</b>(각성기·2차 특화 융합) → <b>레벨 9</b>(궁극기) → <b>레벨 12</b>(해적왕 각성)마다 기술과 모습이 진화하며, 최대 <b>레벨 20</b>까지 키울 수 있습니다.<br>
     · 성장 단계: <b>Lv${SL.EVO_LV[0]} 특화</b> · <b>Lv${SL.EVO_LV[1]} 각성기</b> · <b>Lv${SL.EVO_LV[2]} 궁극기</b> · <b>Lv${SL.EVO_LV[3]} 해적왕</b> (궁극기 주기·위력 강화). 단계마다 외형이 바뀝니다.<br>
