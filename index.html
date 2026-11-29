@@ -13884,15 +13884,15 @@ const AUD = (() => {
     if (p && p.catch) p.catch((err) => { if (dead(err)) bad.add(file); if (fallback) fallback(); });
   }
   // 배경음: 막(1·2·3) 단위로 끊김 없이 이어서 재생하고, 보스 밤(5·10·15)과 막 전환 시에만 크로스페이드
-  // 11/29 일반 밤은 으스스한 긴장감 위주 (행진곡 빼고), 웅장한 브라스는 보스 밤에만
+  // 11/29 다크 해적·오컬트 게임풍 OST (PeriTune CC-BY 4.0 · 타이틀 Titan 유지)
   const ZONES = {
-    tavern: ['bgm_tavern'],                          // Titan
-    act1: ['bgm_harbor_act1', 'bgm_eerie_act1'],     // Sanctuary → Permafrost
-    boss1: ['bgm_boss_act1'],
-    act2: ['bgm_harbor_act2', 'bgm_eerie_act2'],     // Decoherence → Unseen Horrors
-    boss2: ['bgm_boss_act2'],
-    act3: ['bgm_harbor_act3', 'bgm_battle_act2'],    // Terminus → Emergent
-    boss3: ['bgm_boss_final'],
+    tavern: ['bgm_tavern'],                          // Scott Buckley — Titan (타이틀·빚장부 유지)
+    act1: ['bgm_harbor_act1', 'bgm_eerie_act1'],     // PeriTune — Enchanter → Cryptic Canvas
+    boss1: ['bgm_boss_act1'],                        // PeriTune — Nightmare
+    act2: ['bgm_harbor_act2', 'bgm_eerie_act2'],     // PeriTune — Dark Moon → Carnival Dark
+    boss2: ['bgm_boss_act2'],                        // PeriTune — Puppeteer
+    act3: ['bgm_harbor_act3', 'bgm_battle_act2'],    // PeriTune — Undertaker → Entangle
+    boss3: ['bgm_boss_final'],                       // PeriTune — Gothic Dark
   };
   // 11/29 바다 환경음 루프 (파도·바람 / 폭풍·비). 타이틀·음소거에서는 끈다
   const AMB = { storm: ['sfx_amb_storm', 0.24, 0.35], wreck: ['sfx_amb_storm', 0.24, 0.35], maw: ['sfx_amb_storm', 0.24, 0.35], bay: ['sfx_amb_sea', 0.19, 0.28], fog: ['sfx_amb_sea', 0.19, 0.28], coral: ['sfx_amb_sea', 0.19, 0.28] };
@@ -13961,7 +13961,7 @@ const AUD = (() => {
     const t = list[idx % list.length];
     if (!ok || bad.has(t)) { drop(false); synthOn(); return; }
     drop(smooth);
-    const a = new Audio(`audio/bgm/${t}.mp3?v=zimmer3`);
+    const a = new Audio(`audio/bgm/${t}.mp3?v=occult1`);
     a.loop = list.length <= 1;
     a.volume = 0;
     el = a; cur = t; curZone = z; zIdx = idx % list.length;
@@ -19014,7 +19014,7 @@ function showHelp(after) {
     · 한 항해는 <b>3막, 밤 15번</b>입니다. 막마다 다른 바다를 지나고, 5·10·15번째 밤에는 그 바다의 <b>보스</b>가 나옵니다. 보스는 그 밤 동안 슬롯의 규칙을 하나 비틉니다.<br>
     · 바다마다 그곳에만 나오는 해골이 있습니다. 해골을 누르면 특징이 나옵니다.<br>
     · 15번째 밤의 빚쟁이 선장을 쓰러뜨리면 항해가 끝납니다. 보스에게 지면 목숨을 하나 잃고 그 밤을 다시 합니다.
-    <small>Pixel effects: pixelfx. Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (MIT License). includes code adapted from Sprite Fusion pixel art VFX (c) 2026 Hugo Duprez (MIT) and Hollow Crown (c) 2026 rehan-remade (MIT).<br>Sound effects: plinkfx by Maximilian Feix. Sounds CC0, code MIT License.<br>Music (CC BY 4.0): Scott Buckley (www.scottbuckley.com.au) — Titan, Sanctuary, Decoherence, Terminus, Vanguard, Emergent, Song Of The Forge, Juggernaut, Monomyth – The Fury, Goliath.</small></div>
+    <small>Pixel effects: pixelfx. Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (MIT License). includes code adapted from Sprite Fusion pixel art VFX (c) 2026 Hugo Duprez (MIT) and Hollow Crown (c) 2026 rehan-remade (MIT).<br>Sound effects: Gamemaster Audio Pro Sound Collection (commercial license) &amp; plinkfx by Maximilian Feix (CC0/MIT).<br>Music (CC BY 4.0): Scott Buckley (www.scottbuckley.com.au) — Titan; PeriTune / Sei Mutsuki (peritune.com) — Enchanter, Cryptic Canvas, Dark Moon, Carnival Dark, Undertaker, Entangle, Nightmare, Puppeteer, Gothic Dark.</small></div>
     <button class="big" type="button" id="btnClose">닫기</button>`;
   modal.hidden = false;
   $('#btnClose').addEventListener('click', () => { modal.hidden = true; if (typeof after === 'function') after(); });
