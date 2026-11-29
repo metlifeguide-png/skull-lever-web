@@ -13685,16 +13685,47 @@ function applyVolume() {
   if (HAS_SFX) try { SFX.volume(v.master * v.sfx); } catch (e) { /* 무시 */ }
   AUD.volume();
 }
-function sfx(name, opts, gap) {
-  if (save.muted || !HAS_SFX) return;
-  const now = performance.now();
-  if (gap && lastSfx[name] && now - lastSfx[name] < gap) return;
-  lastSfx[name] = now;
+/* 11/29 유료 PRO SFX 마스터팩 기반 어두운 해적/한스 짐머 톤 전면 통합 (8비트 삐용·승리 팡파르 제거) */
+const SFX_PRO = {
+  uiClick: ['ui_click', 0.72], uiError: ['ui_error', 0.85], place: ['place', 0.88], clunk: ['place', 0.85],
+  lever_pull: ['lever_pull', 1.05], reel_spin: ['reel_spin', 0.92], slotSpin: ['reel_spin', 0.92], reroll: ['reel_spin', 0.85],
+  reel_stop: ['reel_stop', 0.88], slotStop: ['reel_stop', 0.88], coinSpinTick: ['reel_stop', 0.52],
+  buy: ['coin', 0.82], gold: ['coin', 0.78], coinHead: ['coin', 0.72], coinTail: ['coin_miss', 0.78],
+  battleStart: ['battle_start', 0.95], drum: ['battle_start', 0.72],
+  boss_appear: ['boss_appear', 1.05], boss: ['boss_appear', 0.95],
+  starUp: ['star_up', 0.92], merge: ['star_up', 0.90], jackpot: ['star_up', 0.98], light: ['star_up', 0.78],
+  victory: ['victory', 0.56], win: ['victory', 0.56],
+  defeat: ['defeat', 0.88], lose: ['defeat', 0.82],
+  attack_hit: ['attack_hit', 0.74], slash: ['attack_hit', 0.74], hit: ['attack_hit', 0.70],
+  bigHit: ['big_hit', 0.88], metal: ['big_hit', 0.76],
+  gun: ['gun', 0.72], boom: ['boom', 0.86],
+  enemy_death: ['enemy_death', 0.72], unitDie: ['enemy_death', 0.72], bone: ['enemy_death', 0.74],
+  heal: ['heal', 0.68], whoosh: ['heal', 0.60], dark: ['coin_miss', 0.82],
+};
+function sfxSynth(name, opts) {
+  if (!HAS_SFX) return;
   let o = opts;
   if (COINY[name]) o = Object.assign({}, opts || {}, { volume: vols().coin * ((opts && opts.volume) || 1) });
   try { if (SOFT[name]) SFX.play(SOFT[name], o); else SFX.sfx(name, o); } catch (e) { /* 소리 실패는 무시 */ }
 }
-function sfxUp(n) { if (save.muted || !HAS_SFX) return; try { SFX.play(SOFT.coinHead, { volume: vols().coin, rate: Math.pow(2, PENTA_UP[Math.min(n, PENTA_UP.length - 1)] / 12) }); } catch (e) { /* 무시 */ } }
+function sfx(name, opts, gap) {
+  if (save.muted) return;
+  const sp = SFX_PRO[name];
+  if (sp) {
+    const vm = sp[1] * (COINY[name] ? Math.max(0.45, vols().coin * 2.2) : 1) * ((opts && opts.volume) || 1);
+    AUD.sfx(sp[0], () => sfxSynth(name, opts), gap || (name === 'uiClick' ? 35 : 0), vm, opts && opts.rate);
+    return;
+  }
+  const now = performance.now();
+  if (gap && lastSfx[name] && now - lastSfx[name] < gap) return;
+  lastSfx[name] = now;
+  sfxSynth(name, opts);
+}
+function sfxUp(n) {
+  if (save.muted) return;
+  const rate = 0.94 + Math.min(n, 6) * 0.04;
+  AUD.sfx('coin', () => { if (HAS_SFX) try { SFX.play(SOFT.coinHead, { volume: vols().coin, rate: Math.pow(2, PENTA_UP[Math.min(n, PENTA_UP.length - 1)] / 12) }); } catch (e) { /* 무시 */ } }, 45, 0.72, rate);
+}
 const CUSTOM = {
   gun: { layers: [{ wave: 'noise', a: 0.001, d: 0.1, shape: -5, hp: 700, lp: 7000, gain: 0.8 }, { wave: 'sine', freq: 240, to: 70, d: 0.09, gain: 0.6 }], vary: 0.8 },
   boom: { layers: [{ wave: 'brown', a: 0.002, d: 0.5, shape: -4, lp: 1000, lpTo: 140, gain: 1 }, { wave: 'sine', freq: 120, to: 36, d: 0.4, gain: 0.9 }, { wave: 'crunch', freq: 800, d: 0.16, shape: -5, gain: 0.35 }], vary: 0.5 },
@@ -13702,33 +13733,47 @@ const CUSTOM = {
   clunk: { layers: [{ wave: 'modal', freq: 180, modes: [1, 2.32, 4.25], d: 0.1, shape: -6, gain: 0.9 }, { wave: 'noise', d: 0.04, shape: -6, lp: 2400, gain: 0.3 }], vary: 0.3 },
 };
 function sfxC(name, fallback, gap) {
-  if (save.muted || !HAS_SFX) return;
+  if (save.muted) return;
+  const sp = SFX_PRO[name] || SFX_PRO[fallback];
+  if (sp) {
+    AUD.sfx(sp[0], () => { if (HAS_SFX) try { SFX.play(CUSTOM[name]); } catch (e) { try { SFX.sfx(fallback); } catch (e2) { /* 무시 */ } } }, gap || 55, sp[1]);
+    return;
+  }
+  if (!HAS_SFX) return;
   const now = performance.now();
   if (gap && lastSfx[name] && now - lastSfx[name] < gap) return;
   lastSfx[name] = now;
   try { SFX.play(CUSTOM[name]); } catch (e) { try { SFX.sfx(fallback); } catch (e2) { /* 무시 */ } }
 }
-/* Task 3: 선별 오디오 (skull-lever-v2/audio/). 파일이 없거나 막히면 합성음(fallback)으로 */
+/* Task 3 · 11/29: 선별 PRO 오디오 (skull-lever-v2/audio/). 파일이 없거나 막히면 합성음(fallback)으로 */
 const AUD = (() => {
   const ok = typeof Audio !== 'undefined', bad = new Set(), pools = {}, last = {};
   const dead = (err) => !err || err.name !== 'NotAllowedError';   // 자동 재생 막힘은 다음 누름에 다시
-  function sfxFile(name, fallback, gap) {
+  function sfxFile(name, fallback, gap, gainMul, rate) {
     if (save.muted) return;
+    const sp = SFX_PRO[name];
+    const file = sp ? sp[0] : name;
+    const gMul = gainMul != null ? gainMul : (sp ? sp[1] : 1);
     const now = performance.now();
-    if (gap && last[name] && now - last[name] < gap) return;
-    last[name] = now;
-    if (!ok || bad.has(name)) { if (fallback) fallback(); return; }
-    const pool = pools[name] || (pools[name] = []);
+    if (gap && last[file] && now - last[file] < gap) return;
+    last[file] = now;
+    if (!ok || bad.has(file)) { if (fallback) fallback(); return; }
+    const pool = pools[file] || (pools[file] = []);
     let a = pool.find((x) => x.paused || x.ended);
     if (!a && pool.length < 4) {
-      a = new Audio(`audio/sfx/sfx_${name}.mp3`); a.preload = 'auto';
-      a.addEventListener('error', () => bad.add(name), { once: true });
+      a = new Audio(`audio/sfx/sfx_${file}.mp3?v=pro1`); a.preload = 'auto';
+      a.addEventListener('error', () => bad.add(file), { once: true });
       pool.push(a);
     }
     if (!a) a = pool[0];
-    try { a.currentTime = 0; a.volume = clamp(vols().master * vols().sfx * 1.6, 0, 1); } catch (e) { /* 무시 */ }
+    try {
+      a.currentTime = 0;
+      a.volume = clamp(vols().master * vols().sfx * 1.55 * gMul, 0, 1);
+      const jitter = file === 'attack_hit' || file === 'gun' || file === 'enemy_death' || file === 'boom' ? 0.94 + SL.vfxRand() * 0.12 : 1;
+      a.playbackRate = clamp(rate || jitter, 0.75, 1.35);
+    } catch (e) { /* 무시 */ }
     const p = a.play();
-    if (p && p.catch) p.catch((err) => { if (dead(err)) bad.add(name); if (fallback) fallback(); });
+    if (p && p.catch) p.catch((err) => { if (dead(err)) bad.add(file); if (fallback) fallback(); });
   }
   // 배경음: 막(1·2·3) 단위로 끊김 없이 이어서 재생하고, 보스 밤(5·10·15)과 막 전환 시에만 크로스페이드
   const ZONES = {

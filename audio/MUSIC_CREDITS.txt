@@ -23,7 +23,12 @@ Music by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au
 ---
 
 ## 백업 보관
+- 이전 효과음(8종) 백업: `audio/sfx_old_backup/`
 - 이전 Kevin MacLeod 중심 다크 OST 백업: `audio/bgm_dark1_backup/`
 - 이전 켈틱/파티풍 OST 백업: `audio/bgm_party_backup/`
 - 이전 로컬 AI BGM 백업: `audio/bgm_ai_backup/`
 - 후보곡 아카이브: `audio/candidates/`, `audio/candidates_dark/`, `audio/candidates_zimmer/`
+
+## 효과음 (SFX — 2026-11-29 전면 개편)
+- `audio/sfx/sfx_*.mp3` (19종): Gamemaster Audio Pro Sound Collection v1.3 (유료 상업 라이선스 정품 구매 · 주문번호 `GMA2237760639`) 원음을 게임 톤에 맞게 피치·필터·레이어 믹싱하여 빌드 내 포함 배포(원본 `.wav` 단독 재배포 금지 준수).
+
