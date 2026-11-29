@@ -9506,7 +9506,7 @@ return { PAL, S, INFO, DIGITS };
 </script>
 <script>
 /* 규칙 */
-self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":30,"pullsPerNight":99,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":5,"coinLine":25,"shiny":0.08,"hpMul":5,"foeAtkMul":1.28,"bossHpMul":1.12,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.3,3.85,4.45,5.05,5.7,6.4,6.95,7.5,8.1,8.85,9.8,10.6,11.4,12.3,13.3,14.5,15.4,16.4,17.5,18.9,20.5,21.8,23.2,24.9,26.6,28.5],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[18,22,26],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":1,"extra":4,"potMul":1.4,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":3,"curses":1,"potMul":1.8,"forge":1},"doom":{"name":"파멸","at":5,"elite":2,"foeStep":0.45,"potMul":2.2,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
+self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":30,"pullsPerNight":99,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":5,"coinLine":25,"shiny":0.08,"hpMul":2.6,"foeAtkMul":1.28,"bossHpMul":0.72,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.3,3.85,4.45,5.05,5.7,6.4,6.95,7.5,8.1,8.85,9.8,10.6,11.4,12.3,13.3,14.5,15.4,16.4,17.5,18.9,20.5,21.8,23.2,24.9,26.6,28.5],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":1,"extra":4,"potMul":1.4,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":3,"curses":1,"potMul":1.8,"forge":1},"doom":{"name":"파멸","at":5,"elite":2,"foeStep":0.45,"potMul":2.2,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
 /* 해골 레버 (가제) — 규칙과 전투 계산. 화면 없이도 돌아간다 (tools/sim.js가 같은 파일을 쓴다). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -9772,9 +9772,9 @@ const CFG = {
   moveMul: 0.7,
   unitSc: 0.65,           // 9.9: 전장 캐릭터 크기·간격 (구우 님 A안: 작게 해서 넓게)           // 9.9: 모두 천천히 걷는다 (미끄러지듯 순식간에 만나지 않게)
   hordeHp: +(typeof process !== 'undefined' && process.env && process.env.HHP || 0.45),   // 이전 저장의 작은 해골에 적용
-  hpMul: +(typeof process !== 'undefined' && process.env && process.env.HPM || 5.0),   // 12/01: 1.95 → 5.0 (1배속 전투 15~25초). 10.1: 1.3 → 2.6 (양쪽 2배). 10.7 구우 님 "1.5배 정도가 적당, 전투가 너무 길다" → 1.95
+  hpMul: +(typeof process !== 'undefined' && process.env && process.env.HPM || 2.6),   // 12/01 영상 검증 개편: 5.0(뻔한 청소 시간 폭증) → 2.6 (일반 7~10초 · 미니보스 12~14초 · 보스 14~17초 + 4대 컴백/가속 장치)
   foeAtkMul: +(typeof process !== 'undefined' && process.env && process.env.FATK || 1.3),   // 10.7: 해골 확률이 덜 올라 쉬워진 만큼 해골 공격만 올린다 (체력을 올리면 전투가 다시 길어진다)
-  bossHpMul: 1.7,         // 10.7: 보스 밤만 길게 (보통 밤 7초, 보스 밤 약 20초)
+  bossHpMul: 0.72,        // 12/01 보스·미니보스 밤 체력 배율 (기본 보스 체력이 높아 2.6×0.72로 12~17초 명승부 구간)
   lives: 1,               // v2: 기본 목숨 1 (시안 8.4는 2). 더 필요하면 항구에서 금화로 산다
   cap: +(typeof process !== 'undefined' && process.env && process.env.CAP || 8),   // 출전 인원 (10.2.1: 5 → 8, 구우 님 "출진 숫자를 자유롭게 많이")
   spinsPerPull: 1,        // 9.9: 레버 한 번 = 한 번 돎(대신 크게). 당길지 말지는 매번 플레이어가 정한다
@@ -11626,7 +11626,7 @@ function makeBattle(run, o) {
   const B = {
     t: 0, units: [], projs: [], events: [], over: false, win: null, quiet: !!o.quiet,
     rng: RNG(o.seed != null ? o.seed : (run.rngs.battle() * 4294967296) >>> 0),   // 전투 안의 난수는 battle 줄기에서 씨앗만 받는다
-    loot: 0, wave: run.wave, kills: 0, eliteKills: 0, hpMul: CFG.hpMul * (isBossWave(run.wave) ? CFG.bossHpMul : 1), W: CFG.field.w, H: CFG.field.h, sepT: 0, mul: mulOf(run),
+    loot: 0, wave: run.wave, kills: 0, eliteKills: 0, hpMul: CFG.hpMul * ((isBossWave(run.wave) || isMiniBossWave(run.wave)) ? CFG.bossHpMul : 1), W: CFG.field.w, H: CFG.field.h, sepT: 0, mul: mulOf(run),
     pot0: run.pot, lost: 0, haste: [0, 0], region: regionOf(run).id,   // 11/29 보스 패턴은 바다마다 다르다
   };
   const pos = formation(run);
@@ -11686,8 +11686,14 @@ function makeBattle(run, o) {
   B.ward = wardOf(ward);
   const m = Math.min(SUPPORT.guardMax, mit);
   if (m) for (const u of B.units) if (u.team === 0) u.guard = Math.min(0.6, (u.guard || 0) + m);
+  // 12/01 컴백 메커니즘(혈투 분노 · 최후의 발악 · 마무리 돌격 · 혈전 가열) 초기 상태
+  B.initCnt = [B.units.filter((u) => u.team === 0).length, B.units.filter((u) => u.team === 1).length];
+  B.initMaxHp = [B.units.filter((u) => u.team === 0).reduce((s, u) => s + u.maxHp, 0) || 1, B.units.filter((u) => u.team === 1).reduce((s, u) => s + u.maxHp, 0) || 1];
+  B.hasBoss = B.units.some((u) => u.team === 1 && (u.big === 2 || u.type === 'mate' || u.type === 'mini' || u.type === 'abyss'));
+  B.hpRatio = [1, 1]; B.mopUp = 0; B.overtime = 0; B.comebacks = 0; B.lastStands = 0;
   return B;
 }
+const COMEBACK = { rageScale: 68, leadMul: 0.35, evenMul: 0.85, trailMul: 1.75, maxBursts: 1, atk: 0.28, haste: 0.25, shield: 0.14, dur: 3.5, counterMul: 1.15, lsAtk: 0.24, lsHaste: 0.30, lsCrit: 0.16, overtimeAt: 13, overtimeRate: 0.20, mopRatio: 3.4 };
 const BRAND = { first: 4, every: 7, dur: 5, dmg: 0.25, heal: 0.5 };   // 저주 낙인: 4초부터 7초마다 가장 센 선원 5초 (방어 관통 · 받는 피해 +25% · 회복 -50%)
 const MIASMA = 0.008;   // 심연 독기: 초당 최대 체력 0.8% × 단계 (2막 1 · 3막 1.3 · 미니보스 1.5 · 막 보스 2)
 const SUPPORT = { wardBase: 0.68, wardLvS: 0.1, wardRankS: 0.15, wardMax: 0.78, guardLv: 0.012, guardRank: 0.02, guardMax: 0.2, healLv: 0.07, healRank: 0.12, cd0: 7, cdLv: 0.25, cdRank: 0.5, cdMin: 3, shield0: 0.06, shieldLv: 0.01 };
@@ -12095,7 +12101,9 @@ function damage(B, src, tg, base, melee, pierced, sure) {   // pierced: 관통�
     if (src.slayer && tg.big) dmg *= 1 + src.slayer;
     if (src.buffT > B.t) dmg *= 1 + COMBO_FX.witch.atk;   // 11/29 마녀 요리사의 저주 수프
     if (src.powT > B.t) dmg *= 1 + (src.powK || 0);   // 11/29 대항해의 함성 (공격 +25%)
-    if (B.rng() < src.critC) { dmg *= 2; crit = true; }
+    if (src.lastStand) dmg *= 1 + COMEBACK.lsAtk;     // 12/01 최후의 발악: 마지막 1인 공격 +22%
+    if (B.mopUp && B.mopWin === src.team) dmg *= 1.55; // 12/01 마무리 돌격: 승부 확정 잔당 처형 +55%
+    if (B.rng() < src.critC + (src.lastStand ? COMEBACK.lsCrit : 0)) { dmg *= 2; crit = true; }
     if (tg.eMod === 'iron' && !melee && !pierced && src.kind === 'shot') dmg *= 0.65;   // 11/29 철갑 대장: 원거리 탄 -35% (관통 탄은 그대로)
     const crack = B.eq && B.eq.coral;   // 11/29 산호 파쇄기: 방어막을 쓴 적·산호 껍질에게 아군 피해 +15%/단계
     if (crack && src.team === 0 && tg.team === 1 && (tg.shield > 0 || tg.hadShield || tg.type === 'shell')) dmg *= 1 + 0.15 * crack;
@@ -12106,7 +12114,7 @@ function damage(B, src, tg, base, melee, pierced, sure) {   // pierced: 관통�
   if (tg.duelT > B.t && tg.duelWith === src) dmg *= 1 - tg.ab.duelGuard;
   if (tg.braceT > B.t) dmg *= 0.7;   // 10.4 마리: 뛰어든 자리에서 버틴다
   if (tg.markT > B.t) dmg *= 1.2;    // 10.2 노아가 찍은 표적
-  if (B.t > BATTLE_T.ramp) dmg *= 1 + (B.t - BATTLE_T.ramp) * 0.2;   // 12/01 체력 ×5.0: 막판 가속 40 → 70초
+  if (B.t > COMEBACK.overtimeAt) dmg *= 1 + (B.t - COMEBACK.overtimeAt) * COMEBACK.overtimeRate;   // 12/01 혈전 가열: 14초부터 초당 피해 +12% (교착 차단)
   dmg = Math.max(1, Math.round(dmg));
   if (tg.tempShield > 0 && tg.tempShieldT > B.t) {   // 11/29 각성·궁극기 임시 보호막: 피해를 먼저 흡수
     const ab = Math.min(tg.tempShield, dmg);
@@ -12137,6 +12145,26 @@ function damage(B, src, tg, base, melee, pierced, sure) {   // pierced: 관통�
     }
   }
   if (tg.combo && tg.team === 0 && src && tg.hp > 0) comboOnHurt(B, tg);   // 11/29 그물 방패벽 반격
+  // 12/01 혈투 분노 게이지(컴백 메커니즘): 맞을수록 차며 지고 있을수록 1.48배 빨리 차서 역전 기회 제공 (최대 2회)
+  if (tg.hp > 0 && !tg.horde && !tg.summoned && (tg.rageBurst || 0) < COMEBACK.maxBursts) {
+    const rMe = (B.hpRatio && B.hpRatio[tg.team]) || 0.5, rFo = (B.hpRatio && B.hpRatio[1 - tg.team]) || 0.5;
+    const mul = rMe < rFo - 0.08 ? COMEBACK.trailMul : rMe > rFo + 0.08 ? COMEBACK.leadMul : COMEBACK.evenMul;
+    tg.rage = (tg.rage || 0) + (dmg / Math.max(1, tg.maxHp)) * COMEBACK.rageScale * mul;
+    if (tg.rage >= 100) {
+      tg.rage = 0; tg.rageBurst = (tg.rageBurst || 0) + 1; B.comebacks = (B.comebacks || 0) + 1;
+      tg.cdT = 0; tg.powT = Math.max(tg.powT || 0, B.t + COMEBACK.dur); tg.powK = Math.max(tg.powK || 0, COMEBACK.atk);
+      tg.hasteT = Math.max(tg.hasteT || 0, B.t + COMEBACK.dur); tg.hasteK = Math.max(tg.hasteK || 0, COMEBACK.haste);
+      tg.tempShield = Math.max(tg.tempShield || 0, Math.round(tg.maxHp * COMEBACK.shield));
+      tg.tempShieldT = Math.max(tg.tempShieldT || 0, B.t + COMEBACK.dur);
+      ev(B, { t: 'comebackRage', id: tg.uid, team: tg.team, x: tg.x, y: tg.y, type: tg.type });
+      if (src && src.alive && src.team !== tg.team) {
+        const cdmg = Math.max(1, Math.round(tg.atk * COMEBACK.counterMul));
+        src.hp -= cdmg; src.taken += cdmg; tg.dealt += cdmg;
+        ev(B, { t: 'hit', id: src.uid, x: src.x, y: src.y, dmg: cdmg, crit: true, team: src.team, src: tg.uid });
+        if (src.hp <= 0) zero(B, src, tg);
+      }
+    }
+  }
   if (tg.hp <= 0) zero(B, tg, src);
   else if (melee && tg.thorn && src && src.alive) {
     src.hp -= tg.thorn; src.taken += tg.thorn; tg.dealt += tg.thorn;
@@ -12634,9 +12662,32 @@ function stepBattle(B, dt) {
     }
   }
   const us = B.units;
+  // 12/01 팀 체력 비율 · 최후의 발악(마지막 1인) · 마무리 돌격(뻔한 청소 차단) · 혈전 가열(14초+)
+  {
+    let h0 = 0, h1 = 0, c0 = 0, c1 = 0, last0 = null, last1 = null;
+    for (const u of us) if (u.alive) {
+      if (u.team === 0) { h0 += u.hp; c0++; last0 = u; }
+      else { h1 += u.hp; c1++; last1 = u; }
+    }
+    B.hpRatio = [h0 / ((B.initMaxHp && B.initMaxHp[0]) || 1), h1 / ((B.initMaxHp && B.initMaxHp[1]) || 1)];
+    if (c0 === 1 && last0 && !last0.lastStand && B.initCnt && B.initCnt[0] >= 2) {
+      last0.lastStand = 1; B.lastStands = (B.lastStands || 0) + 1;
+      ev(B, { t: 'lastStand', id: last0.uid, team: 0, x: last0.x, y: last0.y, type: last0.type });
+    }
+    if (c1 === 1 && last1 && !last1.lastStand && B.initCnt && B.initCnt[1] >= 2 && (last1.big || B.hasBoss)) {
+      last1.lastStand = 1; B.lastStands = (B.lastStands || 0) + 1;
+      ev(B, { t: 'lastStand', id: last1.uid, team: 1, x: last1.x, y: last1.y, type: last1.type });
+    }
+    if (!B.mopUp && B.t >= 4) {
+      const bossAlive = B.hasBoss && us.some((u) => u.alive && u.team === 1 && (u.big === 2 || u.type === 'mini'));
+      if (!bossAlive && h0 > h1 * COMEBACK.mopRatio && c1 > 0 && c1 <= 2 && c0 >= 3) { B.mopUp = 1; B.mopWin = 0; ev(B, { t: 'mopUp', win: 0 }); }
+      else if (h1 > h0 * (bossAlive ? 5.0 : COMEBACK.mopRatio) && c0 > 0 && c0 <= 2 && c1 >= 3) { B.mopUp = 1; B.mopWin = 1; ev(B, { t: 'mopUp', win: 1 }); }
+    }
+    if (!B.overtime && B.t >= COMEBACK.overtimeAt) { B.overtime = 1; ev(B, { t: 'overtime' }); }
+  }
   abyssTick(B, dt);   // 12/01 심연 독기 · 저주 낙인
   // 북꾼: 살아 있는 동안 같은 편의 공격이 빨라진다
-  B.haste = [0, 0];
+  B.haste = [B.mopUp ? 0.45 : 0, B.mopUp ? 0.45 : 0];
   for (const u of us) if (u.alive && u.haste) B.haste[u.team] = Math.max(B.haste[u.team], u.haste);
   for (let tm = 0; tm < 2; tm++) if (B.rally && B.rally[tm] > B.t) B.haste[tm] += 0.4;   // 10.2 진군 북
   // 지금 누가 누구에게 붙어 있나 (근접만)
@@ -12721,7 +12772,7 @@ function stepBattle(B, dt) {
     }
     const inRange = d <= reach + 0.5;
     if (u.skT != null || true) { if (u.skT != null) u.skT -= dt; if (!u.summoned && trySkill(B, u, us)) continue; }   // 10.1 상황 기술
-    if (inRange && u.cdT <= 0) { attack(B, u, tg); u.cdT = u.cd * (0.9 + 0.2 * B.rng()) / (1 + B.haste[u.team] + (u.hasteT > B.t ? u.hasteK || 0 : 0)); }   // 11/29 함대 결속·대항해의 함성 공속
+    if (inRange && u.cdT <= 0) { attack(B, u, tg); u.cdT = u.cd * (0.9 + 0.2 * B.rng()) / (1 + B.haste[u.team] + (u.hasteT > B.t ? u.hasteK || 0 : 0) + (u.lastStand ? COMEBACK.lsHaste : 0)); }   // 11/29 함대 결속·대항해의 함성 공속 + 12/01 최후의 발악 공속
     let dvx = 0, dvy = 0;
     const ex = gx - u.x, ey = gy - u.y, ed = Math.hypot(ex, ey) || 0.001;
     let want = u.kind === 'melee' ? ed > stop : d > reach - 0.5;
@@ -12732,7 +12783,7 @@ function stepBattle(B, dt) {
       if (nm) { const bx = u.x - (nm.x - u.x), by = u.y - (nm.y - u.y); if (bx > (u.team === 0 ? 34 : 8) && bx < B.W - (u.team === 1 ? 34 : 8)) { gx = bx;   /* 9.9: 선원은 벽까지 밀려나지 않게 */ gy = Math.max(6, Math.min(B.H - 6, by)); stop = 0; want = true; u.kiting = true; } }
       else u.kiting = false;
     }
-    if (want) { const ex2 = gx - u.x, ey2 = gy - u.y, ed2 = Math.hypot(ex2, ey2) || 0.001; const spd = u.speed * (u.kiting ? 0.7 : 1) * (B.pace || 1) * Math.min(1, (ed2 - stop + 2) / 8); dvx = (ex2 / ed2) * spd; dvy = (ey2 / ed2) * spd; }
+    if (want) { const ex2 = gx - u.x, ey2 = gy - u.y, ed2 = Math.hypot(ex2, ey2) || 0.001; const spd = u.speed * (u.kiting ? 0.7 : 1) * (B.pace || 1) * (B.mopUp ? 1.45 : 1) * Math.min(1, (ed2 - stop + 2) / 8); dvx = (ex2 / ed2) * spd; dvy = (ey2 / ed2) * spd; }
     // 같은 편 비켜 가기 (걷는 중일 때만 세게)
     let sx = 0, sy = 0;
     for (const o of us) {
@@ -12747,7 +12798,7 @@ function stepBattle(B, dt) {
     const v0x = u.vx || 0, v0y = u.vy || 0, turning = v0x * dvx + v0y * dvy < 0, slowing = Math.hypot(dvx, dvy) < Math.hypot(v0x, v0y);
     const blend = Math.min(1, dt * (slowing ? 45 : 30) * (turning ? 2.5 : 1));   // 10.0.3: 출발 0.1초·멈춤 0.07초에 따라붙는다
     u.vx = v0x + (dvx - v0x) * blend; u.vy = v0y + (dvy - v0y) * blend;
-    const vs = Math.hypot(u.vx, u.vy), cap = u.speed * 1.1 * Math.max(1, B.pace || 1); if (vs > cap) { u.vx *= cap / vs; u.vy *= cap / vs; }
+    const vs = Math.hypot(u.vx, u.vy), cap = u.speed * 1.1 * Math.max(1, B.pace || 1) * (B.mopUp ? 1.45 : 1); if (vs > cap) { u.vx *= cap / vs; u.vy *= cap / vs; }
     u.x += u.vx * dt; u.y += u.vy * dt;
     u.moving = vs > 6 && !inRange;
     if (inRange) u.face = dx >= 0 ? 1 : -1; else if (Math.abs(u.vx) > 4) u.face = u.vx > 0 ? 1 : -1;
@@ -13764,7 +13815,7 @@ return {
   // 12/01 30밤·미니보스·심연 무한·중간 장부·그림 마스터리·역할군·지원 정화
   ROLE_GROUP, ROLE_NAME, roleOf, FUSE_DAMP, STORY_BEATS, storyBeat, MINI_NAME, isMiniBossWave, isEndlessWave, nightOf, abyssLevel,
   debtLive, GOLD_PER_DEBT, goldToDebt, applyLedgerLive, startEndless, autoProtected, symMastery, SYM_MASTERY, masteryText, COIN_RALLY,
-  SUPPORT, wardOf, RIVAL_FROM, MIASMA, BRAND, ENDLESS_SEAS, endlessSea, mapIsMini, ABYSS_PAT, MINI_PAT, BOSS_TYPES,
+  SUPPORT, wardOf, RIVAL_FROM, MIASMA, BRAND, ENDLESS_SEAS, endlessSea, mapIsMini, ABYSS_PAT, MINI_PAT, BOSS_TYPES, COMEBACK,
 };
 });
 </script>
@@ -17985,6 +18036,30 @@ function onBattleEvent(e) {
       if (!params.auto) bossLabel('🔥 보스 광폭화!', fieldStage(e.x, e.y, 56), '#d8501a', 1.3);
       for (let k = 0; k < 10; k++) dust.push({ x: e.x + (SL.vfxRand() - 0.5) * 20, y: FLOOR + e.y - 8, vx: (SL.vfxRand() - 0.5) * 50, vy: -40 - SL.vfxRand() * 30, t: 0, life: 0.6, col: k % 2 ? '#ff5a3a' : '#ffb04a' });
       shake(true); sfx('boss', null, 0);
+      break;
+    }
+    case 'comebackRage': {   // 12/01 혈투 분노 폭발 (컴백 메커니즘)
+      const vw = view(e.id); vw.flash = 0.32; vw.squash = 1;
+      cleaves.push({ x: e.x, y: e.y, r: 22, t: 0, wave: 1, col: e.team === 0 ? '#ffd35a' : '#ff5a4a' });
+      for (let k = 0; k < 8; k++) dust.push({ x: e.x + (SL.vfxRand() - 0.5) * 14, y: FLOOR + e.y - 8, vx: (SL.vfxRand() - 0.5) * 44, vy: -32 - SL.vfxRand() * 26, t: 0, life: 0.48, col: e.team === 0 ? '#ffe07a' : '#ff6858' });
+      if (!params.auto && flyLayer.childElementCount < 8) skillLabel('🔥 분노 폭발!', fieldStage(e.x, e.y, 34), e.team === 0 ? '#ffd35a' : '#ff7b6b');
+      sfx('bigHit', null, 90);
+      break;
+    }
+    case 'lastStand': {   // 12/01 최후의 발악 (마지막 1인 각성)
+      const vw = view(e.id); vw.flash = 0.38;
+      cleaves.push({ x: e.x, y: e.y, r: 28, t: 0, wave: 1, col: e.team === 0 ? '#7fe0ff' : '#ff4060' });
+      if (!params.auto) bossLabel('⚡ 최후의 발악!', fieldStage(e.x, e.y, 44), e.team === 0 ? '#2b6b9e' : '#b81d38', 1.2);
+      shake(); sfx('starUp', null, 120);
+      break;
+    }
+    case 'mopUp': {   // 12/01 마무리 돌격 (뻔한 청소 시간 단축)
+      if (!params.auto) floatNum('⚔️ 마무리 돌격!', fieldStage(FW / 2, 14, 24), '#ffd35a');
+      break;
+    }
+    case 'overtime': {   // 12/01 혈전 가열 (14초+ 교착 방지)
+      if (!params.auto) floatNum('🔥 혈전 가열! 피해 급증', fieldStage(FW / 2, 14, 24), '#ff6a5e');
+      sfx('drum', null, 200);
       break;
     }
     case 'bind': MVFX.play('snare', e.x, e.y, { scale: 0.85, speed: 1.3, flip: true, gap: 280 }); playPose(view(e.src), ['skill_1', 'skill_2', 'skill_3'], 0.1); break;   // 11/29 그물 해골 적중
