@@ -20326,6 +20326,67 @@ $('#btnDeploy').addEventListener('click', () => armCrewAction('swap'));
 $('#btnCrewCancel').addEventListener('click', () => { crewAction = null; renderCrewTools(); });
 $('#btnHelp').addEventListener('click', showHelp);
 $('#btnSet').addEventListener('click', settingsScreen);
+/* 12/01 밸런스 정밀 분석용 현재 판 스냅샷 (로컬 서버 logs/live_run_log.json 저장 또는 다운로드) */
+function buildRunBalanceSnapshot() {
+  const playLogs = (() => { try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch (e) { return []; } })();
+  if (!run) return { savedAt: new Date().toISOString(), phase, hasRun: false, meta, playLogs };
+  const cap = SL.capOf(run), mul = SL.mulOf(run), ang = SL.angerOf(run);
+  const crewRows = run.crew.map((u, idx) => {
+    const s = SL.crewStats(run, u);
+    const dps = s.cd > 0 ? +(s.atk / s.cd).toFixed(1) : 0;
+    return {
+      slot: idx < cap ? idx + 1 : 'bench',
+      id: u.id, type: u.type, name: (SL.evoOf(u) || SL.CREW[u.type] || {}).name || u.type,
+      combo: u.combo || null, level: u.level, xp: u.xp, star: SL.starOf(u),
+      branch: u.branch || null, inherit: u.inherit || [], ascend: u.ascend || 0,
+      shiny: !!u.shiny, hero: !!u.hero,
+      traits: (u.traits || []).map((t) => `${t.id}:${t.tier}`),
+      hp: Math.round(s.hp), atk: +s.atk.toFixed(1), cd: +s.cd.toFixed(2), dps,
+    };
+  });
+  const deployed = crewRows.filter((c) => c.slot !== 'bench');
+  const crewTotHp = deployed.reduce((a, c) => a + c.hp, 0);
+  const crewTotDps = +deployed.reduce((a, c) => a + c.dps, 0).toFixed(1);
+  const foeCounts = {};
+  let foeTotHp = 0, foeTotDps = 0;
+  for (const f of run.foes || []) {
+    foeCounts[f.type] = (foeCounts[f.type] || 0) + 1;
+    const fs = SL.foeStats(run.wave, f.type, mul * (1 + (run.angerFoe || 0)));
+    foeTotHp += Math.round(fs.hp);
+    foeTotDps += fs.cd > 0 ? fs.atk / fs.cd : 0;
+  }
+  return {
+    savedAt: new Date().toISOString(),
+    phase,
+    overview: {
+      wave: run.wave, act: SL.actOf(run.wave), region: run.region, regionName: (SL.regionOf(run) || {}).name,
+      diff: run.diff, lever: run.lever || 'old',
+      gold: run.gold, pot: run.pot, lives: run.lives, cap,
+      pullsTonight: run.pulls, angerN: run.angerN, angerStage: ang.id, angerFoe: run.angerFoe || 0,
+      skullsTonight: run.skullsTonight || 0, abyssIn: run.abyssIn || 0,
+      mulOf: +mul.toFixed(3), powerRatio: +(SL.powerRatio ? SL.powerRatio(run) : 0).toFixed(2),
+      dangerSignal: SL.dangerSignal ? SL.dangerSignal(run) : null,
+      nightCurses: run.nightCurses || [],
+    },
+    stats: run.stats,
+    relics: (run.relics || []).map((id) => ({ id, name: (SL.RELICS[id] || {}).name || id })),
+    devices: (run.devices || []).map((d) => ({ id: d.id, uses: d.uses })),
+    syms: run.syms,
+    reel: run.reel || null,
+    ledger: run.ledger || {},
+    powerSummary: {
+      deployedCount: deployed.length, benchCount: crewRows.length - deployed.length,
+      maxCrewLv: crewRows.reduce((m, c) => Math.max(m, c.level), 0),
+      avgDeployedLv: deployed.length ? +(deployed.reduce((a, c) => a + c.level, 0) / deployed.length).toFixed(2) : 0,
+      crewTotHp, crewTotDps,
+      foeCount: (run.foes || []).length, foeCounts,
+      foeTotHp, foeTotDps: +foeTotDps.toFixed(1),
+    },
+    crew: crewRows,
+    lastBattle: run.lastBattle || null,
+    playLogs: playLogs.slice(-10),
+  };
+}
 /* 설정: 볼륨 네 가지, 화면 흔들림, 기본 전투 속도 */
 function settingsScreen() {
   if (!modal.hidden && !modal.querySelector('.settings')) return;
@@ -20344,7 +20405,8 @@ function settingsScreen() {
     <label class="srow"><span>도트 또렷하게</span><input type="checkbox" id="sCrisp" ${save.crisp ? 'checked' : ''}><em>화면 배율을 딱 떨어지게 맞춰 점 크기가 고르게 (화면이 조금 작아질 수 있음)</em></label>
     <div class="srow"><span>소리 시험</span><button type="button" id="sTest">동전 소리 듣기</button></div>
     <div class="srow"><span>튜토리얼</span><button type="button" id="sCoach">${save.coachDone ? '다음 출항 때 다시 보기' : '다음 출항 때 나옵니다'}</button></div>
-    <div class="srow"><span>플레이 기록</span><button type="button" id="sLog">기록 보기·복사</button></div>
+    <div class="srow"><span>플레이 기록</span><button type="button" id="sLog">기록 보기·복사</button><button type="button" id="sDumpRun" style="background:#e6b85c;color:#1a1308;font-weight:800;">📊 현재 판 로그 저장</button></div>
+    <div id="sDumpMsg" style="font-size:13px;color:#8ee6b0;min-height:0;margin:-4px 0 4px;"></div>
     <div class="srow"><span>다른 기기로 옮기기</span><button type="button" id="sExport">코드 만들기</button><button type="button" id="sImport">코드 넣기</button></div>
     <div class="srow"><span>처음부터 다시</span><button type="button" id="sRestart" ${run && !run.result && phase !== 'boot' ? '' : 'disabled'}>이번 항해 새로 시작</button><button type="button" id="sWipe" class="danger">모든 기록 지우기</button></div>
   </div><div class="port-btns"><button class="big" type="button" id="sClose">닫기</button></div>`;
@@ -20363,6 +20425,33 @@ function settingsScreen() {
   $('#sCoach').addEventListener('click', (e) => { save.coachDone = 0; save.tut = {}; persist(); sfx('uiClick'); e.target.textContent = '다음 출항 때 나옵니다'; });
   $('#sCrisp').addEventListener('change', (e) => { save.crisp = e.target.checked ? 1 : 0; persist(); fit(); });
   $('#sLog').addEventListener('click', () => { sfx('uiClick'); logBox(); });
+  $('#sDumpRun').addEventListener('click', async () => {
+    sfx('uiClick');
+    const msgEl = $('#sDumpMsg');
+    const snap = buildRunBalanceSnapshot();
+    try {
+      const res = await fetch('/api/save-run-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(snap),
+      });
+      const out = await res.json();
+      if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`);
+      if (msgEl) msgEl.textContent = `✅ 저장 완료! (${out.file}) — 채팅에 "저장했어"라고 말씀해 주세요.`;
+      return;
+    } catch (e) { /* 로컬 서버 외 환경(웹 링크)에서는 파일 다운로드 폴백 */ }
+    try {
+      const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `skull_lever_run_w${(run && run.wave) || 0}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      if (msgEl) msgEl.textContent = '✅ JSON 파일로 다운로드 완료! 파일을 올려주시거나 알려주세요.';
+    } catch (e2) {
+      if (msgEl) msgEl.textContent = '⚠ 저장 실패: ' + (e2.message || e2);
+    }
+  });
   $('#sExport').addEventListener('click', () => { sfx('uiClick'); transferBox('out'); });
   $('#sImport').addEventListener('click', () => { sfx('uiClick'); transferBox('in'); });
   $('#sFull').addEventListener('click', () => { sfx('uiClick'); toggleFull(); });
