@@ -9469,7 +9469,7 @@ return { PAL, S, INFO, DIGITS };
 </script>
 <script>
 /* 규칙 */
-self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":15,"pullsPerNight":12,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":5,"coinLine":25,"shiny":0.08,"hpMul":0.97,"foeAtkMul":1.18,"bossHpMul":1.06,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.1,3.58,4.08,4.65,5.25,5.6,6.55,7.35,8.2,9.1,10],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[6,7,8],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":1,"extra":4,"potMul":1.4,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":3,"curses":1,"potMul":1.8,"forge":1},"doom":{"name":"파멸","at":5,"elite":2,"foeStep":0.35,"potMul":2.2,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
+self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":15,"pullsPerNight":12,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":5,"coinLine":25,"shiny":0.08,"hpMul":1.95,"foeAtkMul":1.24,"bossHpMul":1.08,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.22,3.78,4.35,4.98,5.65,6.05,7.1,8,8.95,9.95,10.95],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[11,13,15],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":1,"extra":4,"potMul":1.4,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":3,"curses":1,"potMul":1.8,"forge":1},"doom":{"name":"파멸","at":5,"elite":2,"foeStep":0.35,"potMul":2.2,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
 /* 해골 레버 (가제) — 규칙과 전투 계산. 화면 없이도 돌아간다 (tools/sim.js가 같은 파일을 쓴다). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -10844,7 +10844,7 @@ const cellMul = (run, c, r) => (run.reel && run.reel.mult && run.reel.mult[c] &&
 /* 11/28 다중 줄 잭팟: 한 번의 평가에서 맞은 선원 줄을 모아 물량 대신 품질로 압축한다 (25판 실측: 판당 270명, 4당김에 41명).
    1줄 = Lv1 1명 / 2줄 = Lv2 강화 1명 / 3줄 = 빛나는 Lv3 ★2 정예(특성 II) / 4줄+ = 황금 Lv4 ★2 영웅(특성 III) + 금화 20+5×밤.
    한 당기기(연쇄 포함)에 줄·보너스(쌍둥이·레버·대각선·공명)로 오는 선원은 PULL_SPAWN_MAX명까지 */
-const PULL_SPAWN_MAX = 2, JACKPOT_LV_MAX = 5;
+const PULL_SPAWN_MAX = 6, JACKPOT_LV_MAX = 5;   // 11/29 구우 님: 다중 줄·보너스 소환 상한 완화 (2→6, 시원하게 터지되 적 체력·공격 스케일로 균형)
 const JACKPOT = {
   2: { level: 2 },
   3: { level: 3, shiny: true, tier: 2 },
@@ -15531,7 +15531,7 @@ function drawSmash(g, s) {
   if (!s.landed && k > 0.4) { s.landed = 1; puff(s.x + s.dir * (r - 2), s.y, s.big ? 7 : 4); }
 }
 let swings = [], dust = [], beams = [], hitStop = 0, lastStop = 0;
-let rings = [], bones = [], beatTeam = [-9, -9], gathers = [], chargeT = -9, bolts = [], cleaves = [];
+let rings = [], bones = [], decals = [], blood = [], soulWisps = [], beatTeam = [-9, -9], gathers = [], chargeT = -9, bolts = [], cleaves = [];
 let tierRings = [];   // 11/29 각성기·궁극기 충격파 고리 { x, y, r, t, T, col, w }
 let telegraphs = [];   // 11/29 바닥 예고: 보스 패턴(빨간 점멸 + 채워지는 게이지), 포격 착탄 점선, 발동 섬광(flash)
 /* 9.7: 해골이 죽으면 그림이 조각나 뼈처럼 흩어진다 (그림을 3×4 조각으로 잘라 튕긴다) */
@@ -15580,28 +15580,82 @@ const BONE_SPR = (() => {
     ]),
   };
 })();
+function addDecal(x, y, team, big) {
+  const r = big === 2 ? 9.5 : big ? 6 : 3.8;
+  decals.push({
+    x: x + (SL.vfxRand() - 0.5) * 4, y: FLOOR + y - 0.5 + (SL.vfxRand() - 0.5) * 2,
+    rx: r * (0.85 + SL.vfxRand() * 0.4), ry: r * 0.38 * (0.8 + SL.vfxRand() * 0.35),
+    col: team === 0 ? (SL.vfxRand() < 0.5 ? '#5e0f17' : '#7a161f') : (big === 2 ? '#3f1218' : SL.vfxRand() < 0.5 ? '#1f2b22' : '#3a1a1d'),
+    t: 0, life: 16, big: big || 0,
+  });
+  if (decals.length > 48) decals.shift();
+}
+function goreSplash(x, y, team, n, big, dir) {
+  const cols = team === 0 ? ['#9e1922', '#c82830', '#5e0f17'] : ['#24382c', '#6e1c22', '#dcd2ba'];
+  const d = dir || (team === 0 ? -1 : 1);
+  for (let i = 0; i < n; i++) {
+    blood.push({
+      x: x + (SL.vfxRand() - 0.5) * (big ? 8 : 4),
+      y: FLOOR + y - 8 - SL.vfxRand() * 9,
+      vx: d * (14 + SL.vfxRand() * (big ? 44 : 28)) + (SL.vfxRand() - 0.5) * 18,
+      vy: -(16 + SL.vfxRand() * (big ? 46 : 30)),
+      sz: big && i < 2 ? 2.4 : 1.5 + SL.vfxRand() * 0.9,
+      col: cols[i % cols.length],
+      floor: FLOOR + y - 0.5 + (SL.vfxRand() - 0.5) * 3,
+      t: 0, life: 0.45 + SL.vfxRand() * 0.35, team, splat: i < 2,
+    });
+  }
+  if (blood.length > 110) blood.splice(0, blood.length - 110);
+}
+function spawnSoulWisp(x, y, team, big) {
+  const n = big === 2 ? 3 : 1;
+  for (let i = 0; i < n; i++) {
+    soulWisps.push({
+      x: x + (i - (n - 1) / 2) * 7, y: FLOOR + y - 10,
+      vy: -(14 + SL.vfxRand() * 8), phase: SL.vfxRand() * Math.PI * 2,
+      col: team === 0 ? '#d8e8f0' : '#7ef0c8', core: team === 0 ? '#ff6a6a' : '#fff3c4',
+      t: 0, life: big === 2 ? 1.35 : 0.95, sc: big === 2 ? 1.25 : 0.9,
+    });
+  }
+  if (soulWisps.length > 24) soulWisps.splice(0, soulWisps.length - 24);
+}
 function shatter(spr, x, y, big) {
   const kd = shatter.dir || 1, kp = shatter.pow || 1;
-  const parts = big
-    ? [BONE_SPR.skull, BONE_SPR.bone, BONE_SPR.bone, BONE_SPR.rib, BONE_SPR.rib, BONE_SPR.bone]
-    : [BONE_SPR.skull, BONE_SPR.bone, BONE_SPR.rib];
+  const parts = big === 2
+    ? [BONE_SPR.skull, BONE_SPR.skull, BONE_SPR.bone, BONE_SPR.bone, BONE_SPR.bone, BONE_SPR.bone, BONE_SPR.rib, BONE_SPR.rib, BONE_SPR.rib, BONE_SPR.rib, BONE_SPR.bone, BONE_SPR.rib]
+    : big
+      ? [BONE_SPR.skull, BONE_SPR.bone, BONE_SPR.bone, BONE_SPR.bone, BONE_SPR.rib, BONE_SPR.rib, BONE_SPR.rib]
+      : [BONE_SPR.skull, BONE_SPR.bone, BONE_SPR.bone, BONE_SPR.rib];
   parts.forEach((cv, i) => {
-    const sc = big ? 0.72 : 0.56;
+    const sc = big === 2 ? 0.85 : big ? 0.72 : 0.58;
     const pw = cv.width * sc, ph = cv.height * sc;
-    const px = x + (SL.vfxRand() - 0.5) * (big ? 10 : 6);
-    const py = FLOOR + y - (i === 0 ? 15 : 8 + SL.vfxRand() * 6);
+    const px = x + (SL.vfxRand() - 0.5) * (big ? 12 : 6);
+    const py = FLOOR + y - (i === 0 ? 15 : 8 + SL.vfxRand() * 7);
     bones.push({
       fl: SL.vfxRand() < 0.5 ? 1 : 0, cv, x: px - pw / 2, y: py - ph / 2, w: pw, h: ph,
-      vx: kd * (18 + SL.vfxRand() * 28) * kp + (SL.vfxRand() - 0.5) * 20,
-      vy: -(i === 0 ? 44 : 26) - SL.vfxRand() * 34,
-      rot: (SL.vfxRand() - 0.5) * 1.2, vr: (SL.vfxRand() - 0.5) * 11,
-      t: 0, floor: FLOOR + y - 1 - SL.vfxRand() * 2, life: 0.75 + SL.vfxRand() * 0.28,
+      vx: kd * (18 + SL.vfxRand() * (big === 2 ? 46 : 32)) * kp + (SL.vfxRand() - 0.5) * 26,
+      vy: -(i === 0 ? 48 : 28) - SL.vfxRand() * (big === 2 ? 48 : 36),
+      rot: (SL.vfxRand() - 0.5) * 1.4, vr: (SL.vfxRand() - 0.5) * 13,
+      t: 0, floor: FLOOR + y - 1 - SL.vfxRand() * 2, life: 1.35 + SL.vfxRand() * 0.65,
     });
   });
-  if (bones.length > 64) bones.splice(0, bones.length - 64);   // 9.9: 뼈 조각이 싸움을 덮지 않게
+  if (bones.length > 88) bones.splice(0, bones.length - 88);
 }
 function puff(x, y, n, col) { for (let i = 0; i < n; i++) dust.push({ x, y: FLOOR + y, vx: (SL.vfxRand() - 0.5) * 40, vy: -10 - SL.vfxRand() * 18, t: 0, life: 0.35 + SL.vfxRand() * 0.25, col: col || '#8a6238' }); }
 function renderBattle(g, dt) {
+  // 11/29 다크 해적 전투 바닥 얼룩(핏자국·저주 점액·보스 균열) — 유닛 발밑에 깔린다
+  for (let i = decals.length - 1; i >= 0; i--) {
+    const dc = decals[i]; dc.t += dt; if (dc.t > dc.life) { decals.splice(i, 1); continue; }
+    const a = dc.t > dc.life - 1.0 ? Math.max(0, (dc.life - dc.t) / 1.0) : 1;
+    g.save();
+    g.globalAlpha = 0.55 * a; g.fillStyle = dc.col;
+    g.beginPath(); g.ellipse(dc.x, dc.y, dc.rx, dc.ry, 0, 0, Math.PI * 2); g.fill();
+    if (dc.big === 2) {
+      g.globalAlpha = 0.45 * a; g.strokeStyle = '#1a0a0c'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(dc.x - dc.rx * 0.9, dc.y); g.lineTo(dc.x + dc.rx * 0.9, dc.y); g.moveTo(dc.x, dc.y - dc.ry); g.lineTo(dc.x + 3, dc.y + dc.ry); g.stroke();
+    }
+    g.restore();
+  }
   // 쓰러진 유닛: 뒤로 넘어가며 사라진다
   for (let i = ghosts.length - 1; i >= 0; i--) {
     const gh = ghosts[i];
@@ -15809,7 +15863,28 @@ function renderBattle(g, dt) {
     const b = bones[i]; b.t += dt; if (b.t > b.life) { bones.splice(i, 1); continue; }
     b.vy += 260 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
     if (b.y + b.h / 2 > b.floor) { b.y = b.floor - b.h / 2; b.vy *= -0.35; b.vx *= 0.6; b.vr *= 0.5; }
-    g.save(); g.globalAlpha = b.t > b.life - 0.3 ? (b.life - b.t) / 0.3 : 1; g.translate(snapD(b.x + b.w / 2), snapD(b.y + b.h / 2)); g.rotate(Math.round(b.rot / (Math.PI / 4)) * (Math.PI / 4)); if (b.fl) g.scale(-1, 1); g.drawImage(b.cv, -b.w / 2, -b.h / 2, b.w, b.h); g.restore();
+    g.save(); g.globalAlpha = b.t > b.life - 0.35 ? (b.life - b.t) / 0.35 : 1; g.translate(snapD(b.x + b.w / 2), snapD(b.y + b.h / 2)); g.rotate(Math.round(b.rot / (Math.PI / 4)) * (Math.PI / 4)); if (b.fl) g.scale(-1, 1); g.drawImage(b.cv, -b.w / 2, -b.h / 2, b.w, b.h); g.restore();
+  }
+  // 11/29 혈흔·심해 저주 비말 파티클 (바닥 착지 시 작은 얼룩)
+  for (let i = blood.length - 1; i >= 0; i--) {
+    const p = blood[i]; p.t += dt; if (p.t > p.life) { blood.splice(i, 1); continue; }
+    p.vy += 240 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.y >= p.floor) {
+      p.y = p.floor; p.vy = 0; p.vx *= 0.2;
+      if (p.splat) { p.splat = false; addDecal(p.x, p.floor - FLOOR, p.team, 0); }
+    }
+    g.globalAlpha = p.t > p.life - 0.2 ? (p.life - p.t) / 0.2 : 0.92;
+    g.fillStyle = p.col; g.fillRect(Math.round(p.x), Math.round(p.y), Math.round(p.sz), Math.round(p.sz)); g.globalAlpha = 1;
+  }
+  // 11/29 쓰러진 선원·대장·보스 영혼 연기 승천
+  for (let i = soulWisps.length - 1; i >= 0; i--) {
+    const w = soulWisps[i]; w.t += dt; if (w.t > w.life) { soulWisps.splice(i, 1); continue; }
+    const k = w.t / w.life, sx = w.x + Math.sin(w.phase + w.t * 5.5) * 3.5, sy = w.y + w.vy * w.t;
+    g.save(); g.globalAlpha = (1 - k) * 0.78;
+    g.fillStyle = w.col; g.fillRect(Math.round(sx - 2 * w.sc), Math.round(sy - 2 * w.sc), Math.round(4 * w.sc), Math.round(4 * w.sc));
+    g.fillStyle = w.core; g.fillRect(Math.round(sx - 1), Math.round(sy - 1), 2, 2);
+    g.globalAlpha = (1 - k) * 0.35; g.fillStyle = w.col; g.fillRect(Math.round(sx - 1), Math.round(sy + 3), 2, 3);
+    g.restore();
   }
   if (killTotal > 0 && phase === 'battle') drawText(g, 'x' + killTotal, FW - 16, 6, '#ffd27a', 1.6);   // 처치 수
   for (let i = swings.length - 1; i >= 0; i--) { const sw = swings[i]; sw.t += dt; if (sw.t >= sw.dur) { swings.splice(i, 1); continue; } drawSwing(g, sw); }
@@ -17155,8 +17230,16 @@ function onBattleEvent(e) {
           for (let k = 0; k < 3 && nums.some(n => n.t < 0.8 && Math.abs(n.x - nx) < 10 && Math.abs(n.y - n.t * 16 - ny) < 6); k++) ny -= 7;   // 10.1: 같은 자리면 한 칸 위로 (10.2: 최대 3칸, 탑처럼 쌓이지 않게)
           nums.push({ x: nx, y: ny, str: String(e.dmg) + (e.crit ? '!' : ''), col, t: 0, big: e.crit, id: e.id, dmg: e.dmg });
         } }
-      if (e.crit) { addFx('impacts/crit-hit', e.x, e.y, { height: 18 }); MVFX.play('crit', e.x, e.y, { scale: 0.8, speed: 1.45, flip: e.team === 0, gap: 160 }); sfx('bigHit', null, 80); }
-      else { if (FXS.length < 9) addFx('impacts/hit-spark', e.x, e.y, { height: e.melee ? 13 : 10, life: 0.17 }); AUD.sfx('attack_hit', () => sfx('hit', null, 55), 70); }
+      if (e.crit) {
+        addFx('impacts/crit-hit', e.x, e.y, { height: 18 });
+        MVFX.play('crit', e.x, e.y, { scale: 0.8, speed: 1.45, flip: e.team === 0, gap: 160 });
+        goreSplash(e.x, e.y, e.team, 6, 1, e.team === 0 ? -1 : 1);
+        sfx('bigHit', null, 80);
+      } else {
+        if (FXS.length < 9) addFx('impacts/hit-spark', e.x, e.y, { height: e.melee ? 13 : 10, life: 0.17 });
+        goreSplash(e.x, e.y, e.team, e.melee ? 3 : 2, 0, e.team === 0 ? -1 : 1);
+        AUD.sfx('attack_hit', () => sfx('hit', null, 55), 70);
+      }
       break;
     }
     case 'charge': { shake(); sfxC('drum', 'bigHit', 0); chargeT = nowT; MVFX.play('whirl', FW / 2 - 24, 52, { scale: 0.9, speed: 1.35, gap: 500 }); if (!params.auto) floatNum('돌격!', fieldStage(FW / 2 - 20, 40, 30), '#ffd27a'); break; }   // 9.7: 행군 끝, 돌격!
@@ -17247,21 +17330,46 @@ function onBattleEvent(e) {
       break;
     }
     case 'die': {
-      if (e.team === 1 && gaitOf(e.type).float) { ghosts.push({ spr: SL.FOES[e.type] ? foeSpr(e.type) : sprOf(e.type), x: e.x, y: e.y, flip: true, t: 0.25 }); for (let k = 0; k < 3; k++) addFx('spawn/poof', e.x + (k - 1) * 5, e.y - 6 - k * 3); MVFX.play('soul', e.x, e.y, { scale: 0.72, speed: 1.35, flip: true, gap: 260 }); }   // 9.7: 유령은 안개로 흩어진다
-      else {
+      if (e.team === 1 && gaitOf(e.type).float) {
+        ghosts.push({ spr: SL.FOES[e.type] ? foeSpr(e.type) : sprOf(e.type), x: e.x, y: e.y, flip: true, t: 0.25 });
+        spawnSoulWisp(e.x, e.y, 1, e.big || 1);
+        MVFX.play('soul', e.x, e.y, { scale: 0.72, speed: 1.35, flip: true, gap: 260 });
+      } else {
         const unit = B.units[e.id - 1], spr = unit ? battleSpr(unit) : SL.FOES[e.type] ? foeSpr(e.type) : sprOf(e.type);
-        if (e.team === 1) killFeel(e);
-        if (e.team === 0 || (!save.noFrames && IMG[`${spr}@die_1`])) ghosts.push({ spr, x: e.x, y: e.y, flip: unit ? unit.face < 0 : e.team === 1, t: 0 });
-        else shatter(spr, e.x, e.y, e.big);
+        if (e.team === 1) {
+          killFeel(e);
+          // 11/29 다크 해적 처치 연출: 스프라이트 유무와 무관하게 모든 해골 처치 시 뼈 파편 + 심해 저주 비말 + 바닥 얼룩
+          shatter.dir = 1; shatter.pow = e.big === 2 ? 1.45 : e.big ? 1.2 : 1.0;
+          shatter(spr, e.x, e.y, e.big);
+          goreSplash(e.x, e.y, 1, e.big === 2 ? 16 : e.big ? 9 : 5, e.big, 1);
+          addDecal(e.x, e.y, 1, e.big);
+          if (e.big) spawnSoulWisp(e.x, e.y, 1, e.big);
+        } else {
+          // 11/29 아군 쓰러짐: 뒤로 넘어짐 + 진홍 혈흔 비말 + 바닥 핏자국 + 영혼 승천 + 미세 히트스톱
+          ghosts.push({ spr, x: e.x, y: e.y, flip: unit ? unit.face < 0 : false, t: 0 });
+          goreSplash(e.x, e.y, 0, 9, 1, -1);
+          addDecal(e.x, e.y, 0, 1);
+          spawnSoulWisp(e.x, e.y, 0, 1);
+          hitStop = Math.max(hitStop, 0.05);
+        }
       }
-      puff(e.x, e.y, e.big ? 6 : 2, e.team === 1 ? '#7d7066' : '#8a6238');   // 11/28: 흰 돌처럼 보이던 밝은 알갱이 대신 옅은 먼지 연기만
+      puff(e.x, e.y, e.big ? 6 : 2, e.team === 1 ? '#5c524a' : '#6e141b');
       if (e.team === 1 && e.bounty && e.big && FXS.length < 34) addFx('spawn/coin-drop', e.x, e.y, { coins: 10, life: 1.0 });
-      else if (e.team === 1 && e.bounty) { for (let k = 0; k < 4; k++) dust.push({ x: e.x + (k - 1.5) * 3, y: FLOOR + e.y - 10, vx: (k - 1.5) * 14, vy: -30 - k * 4, t: 0, life: 0.45, col: k % 2 ? '#f5c542' : '#ffe27a' }); }   // 11/23: 작은 해골은 연기 구름(동전 상자 효과) 대신 금화 몇 개만 튄다. 큰 놈만 동전 상자
-      else if (e.team === 0) addFx('spawn/poof', e.x, e.y);   // 11/23 구우 님 "폭탄 터질 때 안개 때문에 싸우는 게 안 보인다": 해골이 쓰러질 땐 하얀 연기 없이 (뼈 흩어짐만)
+      else if (e.team === 1 && e.bounty) { for (let k = 0; k < 4; k++) dust.push({ x: e.x + (k - 1.5) * 3, y: FLOOR + e.y - 10, vx: (k - 1.5) * 14, vy: -30 - k * 4, t: 0, life: 0.45, col: k % 2 ? '#f5c542' : '#ffe27a' }); }
       if (e.team === 1) AUD.sfx('enemy_death', () => sfx('unitDie', null, 70), 70); else sfx('lose', null, 70);
       if (e.big || e.team === 0) shake(e.big === 2);
-      if (e.team === 1 && e.big === 2) { addFx('explosions/plasma-explosion', e.x, e.y, { height: 40 }); addFx('spawn/coin-drop', e.x, e.y, { coins: 18, life: 1.4 }); MVFX.play('bossboom', e.x, e.y, { scale: 1.2, speed: 1.1 }); MVFX.play('jackpot', e.x, e.y, { scale: 1.05, speed: 1.0 }); hitStop = Math.max(hitStop, 0.1); shake(true); sfxC('boom', 'bigHit', 0); }
-      else if (e.team === 1 && e.big) { addFx('impacts/blunt-hit', e.x, e.y, { height: 22 }); MVFX.play('keg', e.x, e.y, { scale: 0.82, speed: 1.35, gap: 180 }); hitStop = Math.max(hitStop, 0.08); }
+      if (e.team === 1 && e.big === 2) {
+        addFx('explosions/plasma-explosion', e.x, e.y, { height: 40 });
+        addFx('spawn/coin-drop', e.x, e.y, { coins: 18, life: 1.4 });
+        cleaves.push({ x: e.x, y: e.y, r: 42, t: 0, wave: 1, col: '#c8202a' });
+        MVFX.play('bossboom', e.x, e.y, { scale: 1.2, speed: 1.1 });
+        hitStop = Math.max(hitStop, 0.14); shake(true); sfxC('boom', 'bigHit', 0);
+      } else if (e.team === 1 && e.big) {
+        addFx('impacts/blunt-hit', e.x, e.y, { height: 22 });
+        cleaves.push({ x: e.x, y: e.y, r: 22, t: 0, col: '#a8222a' });
+        MVFX.play('keg', e.x, e.y, { scale: 0.82, speed: 1.35, gap: 180 });
+        hitStop = Math.max(hitStop, 0.09);
+      }
       break;
     }
     case 'boom': {
@@ -17337,7 +17445,7 @@ async function doSail() {
   sfx('battleStart');
   B = SL.makeBattle(run); killTotal = 0;
   coach.emit('sail');
-  bv.clear(); ghosts = []; nums = []; acc = 0; swings = []; dust = []; beams = []; telegraphs = []; tierRings = []; hitStop = 0;
+  bv.clear(); ghosts = []; nums = []; acc = 0; swings = []; dust = []; beams = []; telegraphs = []; tierRings = []; decals = []; blood = []; soulWisps = []; hitStop = 0;
   const done = new Promise((res) => { battleDone = res; });
   await done;
   await wait(0.5);
@@ -17349,10 +17457,12 @@ async function doSail() {
   betResult = out.bets; renderBets();
   saveLogRun(out.over || '');
   if (out.win) {
-    AUD.sfx('victory', () => sfx('win')); [70, 150, 230, 310].forEach((x, i) => addFx('ui/confetti', x, 30 + (i % 2) * 20));
-    [88, 146, 204].forEach((x, i) => setTimeout(() => MVFX.play(i === 1 ? 'firework' : 'jackpot', x, 42 + (i % 2) * 14, { scale: 1.0, speed: 1.05 }), i * 160));
-    // 11/28 승리 시 바닥 뼈 잔해는 빠르게 정리하고 살아남은 선원 2~3명이 개성 있게 환호
-    for (const bn of bones) bn.life = Math.min(bn.life, bn.t + 0.35);
+    AUD.sfx('victory', () => sfx('win'));
+    // 11/29 구우 님: 지저분한 흰색 무지개 폭죽(ui/confetti · firework) 완전 제거 → 어두운 해적 톤 금빛 불티만 은은하게
+    for (let k = 0; k < 14; k++) dust.push({ x: 60 + SL.vfxRand() * 170, y: FLOOR + 20 + SL.vfxRand() * 55, vx: (SL.vfxRand() - 0.5) * 16, vy: -22 - SL.vfxRand() * 22, t: 0, life: 0.75 + SL.vfxRand() * 0.45, col: k % 3 ? '#f5c542' : '#fff3c4' });
+    // 승리 시 바닥 뼈 잔해·얼룩은 서서히 정리
+    for (const bn of bones) bn.life = Math.min(bn.life, bn.t + 0.8);
+    for (const dc of decals) dc.life = Math.min(dc.life, dc.t + 1.2);
     if (B && !params.auto) {
       const CHEER = { cut: '깔끔해!', anc: '끄떡없지!', gun: '명중!', can: '화끈하군!', monk: '키키!', drum: '둥둥♪', bard: '랄라♪', cook: '한 상!', surg: '무사해!', nav: '순풍!', jack: '대박!', fencer: '완벽해!', buckshot: '통쾌해!', coral: '단단해!', twin: '야호!', curse: '흥…' };
       const alive = B.units.filter((u) => u.alive && u.team === 0).slice(0, 3);
