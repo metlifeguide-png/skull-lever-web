@@ -1307,7 +1307,7 @@ html.rot, html.rot body { overflow: hidden; }
     <canvas id="fx" width="286" height="222"></canvas>
     <div id="betBar" hidden></div>
     <div id="capWarn" hidden>
-      <div class="cw-head"><div id="crewStatus" role="status"></div><span class="cw-rule">같은 종 XP×2 · 다른 종 XP×1 · 짝=조합</span><button id="btnBenchToggle" type="button" title="대기 선원 칸 접기/펼치기" aria-expanded="true" hidden>접기 ▼</button></div>
+      <div class="cw-head"><div id="crewStatus" role="status"></div><span class="cw-rule">같은 종 XP 100% · 다른 종 약 1/3 · 짝=조합</span><button id="btnBenchToggle" type="button" title="대기 선원 칸 접기/펼치기" aria-expanded="true" hidden>접기 ▼</button></div>
       <div id="lineupList" aria-label="출전 선원" hidden></div>
       <div id="benchList" aria-label="대기 선원" hidden></div>
       <div class="cw-row">
@@ -9506,7 +9506,7 @@ return { PAL, S, INFO, DIGITS };
 </script>
 <script>
 /* 규칙 */
-self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":30,"pullsPerNight":99,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":5,"coinLine":25,"shiny":0.08,"hpMul":2.6,"foeAtkMul":1.28,"bossHpMul":0.72,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.3,3.85,4.45,5.05,5.7,6.4,6.95,7.5,8.1,8.85,9.8,10.6,11.4,12.3,13.3,14.5,15.4,16.4,17.5,18.9,20.5,21.8,23.2,24.9,26.6,28.5],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":1,"extra":4,"potMul":1.4,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":3,"curses":1,"potMul":1.8,"forge":1},"doom":{"name":"파멸","at":5,"elite":2,"foeStep":0.45,"potMul":2.2,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
+self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":1,"cap":8,"maxWave":30,"pullsPerNight":99,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":4,"wild":6},"reelCap":{"crew":0.26,"wild":0.09},"coinValue":5,"coinLine":25,"shiny":0.08,"hpMul":2.6,"foeAtkMul":1.28,"bossHpMul":0.72,"hordeHp":0.45,"waveScale":[0.95,1.35,1.92,2.62,3.3,3.85,4.45,5.05,5.7,6.4,7.65,8.35,9.1,9.95,11,11.95,12.95,14,15.2,16.6,18,19.4,20.9,22.5,24.3,26,27.8,29.8,32,34.5],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":1,"potMul":1},"warn":{"name":"경고","at":3,"elite":1,"extra":4,"potMul":1.4,"shinyMul":2,"gaugeMul":1.5},"frenzy":{"name":"광란","at":4,"elite":3,"curses":1,"potMul":1.8,"forge":1},"doom":{"name":"파멸","at":5,"elite":2,"foeStep":0.45,"potMul":2.2,"potMulStep":0.3,"potMulMax":3,"legend":1,"note":"파멸 판돈 배율 = potMul + potMulStep × (파멸 몇 번째 - 1), potMulMax에서 멈춘다"}},"killRewardCap":{"base":35,"perWave":12,"note":"밤마다 처치 보상(현상금+약탈) 상한 = base + perWave × (밤-1)"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":12,"softStep":0.06,"hard":20,"note":"빛나는 선원: 12번 연속 안 나오면 다음부터 6%p씩 오르고, 20번째에는 반드시"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
 /* 해골 레버 (가제) — 규칙과 전투 계산. 화면 없이도 돌아간다 (tools/sim.js가 같은 파일을 쓴다). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -10052,7 +10052,7 @@ const markSlots = (level) => (level >= 5 ? 3 : level >= 3 ? 2 : 1);
 const RELICS = {
   cross: { name: '은 십자가', icon: ['skull', '-'], text: '빚쟁이의 분노가 한 번 늦게 온다' },
   dawn: { name: '새벽 종', icon: ['skull', '0'], text: '밤마다 첫 당기기에는 해골이 나오지 않는다' },
-  insure: { name: '꽝 보험', icon: ['lever', '='], text: '선원이 안 나온 당기기는 빚쟁이의 분노를 올리지 않는다' },
+  insure: { name: '꽝 보험', icon: ['lever', '='], text: '선원이 안 나온 당기기는 빚쟁이의 분노를 올리지 않는다 (밤당 2회)' },
   compass: { name: '낡은 나침반', icon: ['nudge', '+1'], text: '밀기 +1회' },
   spyglass: { name: '망원경', icon: ['nudge', '?'], text: '밀면 나올 그림이 릴 위에 보인다' },
   feed: { name: '앵무새 모이', icon: ['wild', 'x1.5'], text: '앵무새가 1.5배 자주 나온다' },   // 11/28: 2배 → 1.5배 (QA 승률 +48.6%p 사기 보물)
@@ -10768,7 +10768,9 @@ function startWave(run) {
   run.foes = []; run.allies = []; run.pot = 0; run.pulls = 0; run.curse = 0; run.skullsTonight = 0;
   run.tonight = run.buffsNext || {}; run.buffsNext = {};
   // v2 빚쟁이의 분노: 밤마다 처음부터. angerN = 분노가 센 당기기 수 (성수·은도금 레버·은 십자가는 한 번 늦게, 저주 12단계는 한 번 일찍)
-  run.angerN = ((run.cfx && run.cfx.angerShift) || 0) + (leverOf(run).angerEarly || 0) - (run.tonight.holy ? 1 : 0) - rk(run, 'skull1') - (has(run, 'cross') ? 1 : 0);
+  // 11/29: 성수·은 십자가·장부가 겹쳐도 -1까지만 (실플레이: -3에서 시작해 공짜 당기기 폭주)
+  run.angerN = Math.max(-1, ((run.cfx && run.cfx.angerShift) || 0) + (leverOf(run).angerEarly || 0) - (run.tonight.holy ? 1 : 0) - rk(run, 'skull1') - (has(run, 'cross') ? 1 : 0));
+  run.insureUsed = 0; run.nightCrewBorn = 0;   // 11/29 꽝 보험 횟수 · 이번 밤 릴 선원 소환 수
   run.angerFoe = 0; run.nightCurses = []; run.bountyTonight = 0; run.abyssIn = 0;
   run.nudges = Math.max(0, 1 + (has(run, 'compass') ? 1 : 0) + (run.tonight.nudge || 0) + rk(run, 'nudge') + ((run.cfx && run.cfx.nudge) || 0));
   run.grid = null; run.next = null;
@@ -10815,6 +10817,7 @@ function nextSkullP(run) { return Math.max(0, skullP(run) - (run.wardNext || 0))
    위험(적)은 당길 때 바로 오고, 보상(판돈 배율·빛나는 선원·보물 게이지·릴 개조권·전설 보물)은 그 밤을 이겨야 받는다.
    calm 1~2번 / warn 3번 / frenzy 4번 / doom 5번부터 (숫자는 balance_table.json anger) */
 const ANGER_IDS = ['calm', 'warn', 'frenzy', 'doom', 'ruin'];
+const DOOM_FOE_GROW = 1.42;   // 11/29 파멸 해골 강화 복리 배율 (당길 때마다 ×1.42)
 function angerStage(pulls) {
   const A = BAL.anger, n = Math.max(0, Math.floor(+pulls || 0));
   const ruinAt = (A.ruin && A.ruin.at) || Infinity;
@@ -10829,7 +10832,8 @@ function angerStage(pulls) {
     gaugeMul: level >= 1 ? A.warn.gaugeMul : 1,       // 경고부터: 보물 게이지 +50%
     forge: level >= 2 ? A.frenzy.forge : 0,           // 광란부터: 이기면 릴 개조권
     legend: level >= 3 ? A.doom.legend : 0,           // 파멸: 이기면 전설(희귀) 보물 선택권
-    foeUp: id === 'doom' || id === 'ruin' ? A.doom.foeStep * deep : 0,  // 파멸: 당길 때마다 해골 체력·공격 +45%
+    // 11/29 파멸 복리: 1.42^deep - 1 (5회 +42% · 6회 +102% · 7회 +186% · 8회 +306%). 예전 단리 foeStep×deep
+    foeUp: id === 'doom' || id === 'ruin' ? Math.round((Math.pow(DOOM_FOE_GROW, deep) - 1) * 100) / 100 : 0,
   };
 }
 const angerOf = (run) => angerStage((run && run.angerN) || 0);
@@ -11044,7 +11048,9 @@ const cellMul = (run, c, r) => (run.reel && run.reel.mult && run.reel.mult[c] &&
 /* 11/28 다중 줄 잭팟: 한 번의 평가에서 맞은 선원 줄을 모아 물량 대신 품질로 압축한다 (25판 실측: 판당 270명, 4당김에 41명).
    1줄 = Lv1 1명 / 2줄 = Lv2 강화 1명 / 3줄 = 빛나는 Lv3 ★2 정예(특성 II) / 4줄+ = 황금 Lv4 ★2 영웅(특성 III) + 금화 20+5×밤.
    한 당기기(연쇄 포함)에 줄·보너스(쌍둥이·레버·대각선·공명)로 오는 선원은 PULL_SPAWN_MAX명까지 */
-const PULL_SPAWN_MAX = 6, JACKPOT_LV_MAX = 5;   // 11/29 구우 님: 다중 줄·보너스 소환 상한 완화 (2→6, 시원하게 터지되 적 체력·공격 스케일로 균형)
+const PULL_SPAWN_MAX = 3, JACKPOT_LV_MAX = 5;   // 11/29 실플레이 로그(밤11~12 적 21마리·소환 폭주): 6 → 3
+/* 11/29 한 밤에 릴(줄·보너스)로 오는 선원 상한. 넘친 몫은 선원 대신 판돈 +NIGHT_CREW_GOLD */
+const NIGHT_CREW_CAP = 8, NIGHT_CREW_GOLD = 25;
 const JACKPOT = {
   2: { level: 2 },
   3: { level: 3, shiny: true, tier: 2 },
@@ -11056,7 +11062,12 @@ const jackpotGold = (run) => 20 + 5 * run.wave;
 function evaluate(run, fresh, changed, events, depth, pS, box) {
   const g = run.grid;
   box = box || { n: 0 };
-  const spawn = (sym, o) => { if (box.n >= PULL_SPAWN_MAX) return null; box.n++; return addCrew(run, sym, o); };
+  const spawn = (sym, o) => {
+    if (box.n >= PULL_SPAWN_MAX) return null;
+    if ((run.nightCrewBorn || 0) >= NIGHT_CREW_CAP) { run.pot += NIGHT_CREW_GOLD; events.push({ t: 'overflowGold', overflowGold: NIGHT_CREW_GOLD }); return null; }
+    box.n++; run.nightCrewBorn = (run.nightCrewBorn || 0) + 1;
+    return addCrew(run, sym, o);
+  };
   for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
     if (!fresh[c][r]) continue;
     if (g[c][r] === 'skull') {
@@ -11115,7 +11126,7 @@ function evaluate(run, fresh, changed, events, depth, pS, box) {
     for (const h of hits) cnt[h.sym] = (cnt[h.sym] || 0) + 1;
     let sym = hits[0].sym;
     for (const h of hits) if (cnt[h.sym] > cnt[sym]) sym = h.sym;
-    const jk = Math.min(4, unitLines), J = JACKPOT[jk];
+    const jk = depth === 0 ? Math.min(4, unitLines) : 1, J = JACKPOT[jk];   // 11/29: 연쇄 화약으로 맞은 줄은 잭팟 없이 Lv1 한 명
     let o;
     if (J) {
       o = { level: J.level, shiny: !!J.shiny, hero: !!J.hero, tier: J.tier || 0 };
@@ -11139,7 +11150,7 @@ function evaluate(run, fresh, changed, events, depth, pS, box) {
     for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) cnt[g[c][r]] = (cnt[g[c][r]] || 0) + 1;
     for (const k in cnt) if (CREW[k] && cnt[k] + (cnt.wild || 0) >= 5) { const u = spawn(k); if (u) events.push({ t: 'bonus', unit: u, why: 'resonance' }); }
   }
-  if (unitLines > 0 && has(run, 'powder') && depth < 2) {   // 11/28: 연쇄는 최대 2번 (예전 5번)
+  if (unitLines > 0 && has(run, 'powder') && depth < 1) {   // 11/29: 연쇄는 최대 1번 (11/28 2번, 예전 5번)
     const nf = mask(false), nc = mask(false), removed = [];
     for (let c = 0; c < 3; c++) {
       const keep = [];
@@ -11209,8 +11220,12 @@ function pull(run) {
   const lines = evaluate(run, fresh, changed, events, 0, pS);
   orderTick(run, events);
   if (!scripted && dryLevel(run) === CFG.dryFrom) recruitAfterDrySpins(run, events);
-  if (!(has(run, 'insure') && lines === 0)) run.curse++;
-  if (has(run, 'insure') && lines === 0) run.angerN -= 1;   // 꽝 보험: 선원이 안 나온 당기기는 분노를 올리지 않는다 (= anger0. 주문서 '분노 늦춤'이 이번에 깎은 몫은 남긴다)
+  // 11/29 꽝 보험은 밤당 2회, 선원 줄·금화 3줄·와일드 3줄·건조 구제가 하나도 없는 진짜 꽝에만 (실플레이: 무한 공짜 당기기)
+  const insured = has(run, 'insure') && (run.insureUsed || 0) < 2 && lines === 0
+    && !events.some((e) => e.t === 'coinLine' || e.t === 'wildLine' || (e.t === 'bonus' && e.why === 'recruit'));
+  if (insured) run.insureUsed = (run.insureUsed || 0) + 1;
+  if (!insured) run.curse++;
+  if (insured) run.angerN -= 1;   // 꽝 보험: 선원이 안 나온 당기기는 분노를 올리지 않는다 (= anger0. 주문서 '분노 늦춤'이 이번에 깎은 몫은 남긴다)
   else if (!scripted) angerRisk(run, events, spy, ward);                 // 튜토리얼의 정해 둔 당기기는 분노 해골을 보내지 않는다
   run.stats.bestPot = Math.max(run.stats.bestPot, run.pot);
   if (rule === 'gust') run.gustDue = 1;
@@ -11286,7 +11301,7 @@ function mergeModes(a, b, combo) {
   if (combo) return ['combo'];
   return a && b && a.type === b.type ? ['same'] : ['other'];
 }
-/* 먹이는 선원 a가 주는 경험치: 같은 선원 = 2 + 쌓은 경험치의 75% + 1 (Lv1 → 3), 다른 선원 = 그 절반 (Lv1 → 1) */
+/* 먹이는 선원 a가 주는 경험치: 같은 선원 = 2 + 쌓은 경험치의 75% + 1 (Lv1 → 3), 다른 선원 = 그 35% (약 1/3, Lv1 → 1) */
 function mergeXp(a, same) {
   const sameXp = 2 + Math.floor((xpWorth(a) - 2) * 0.75) + 1;
   return same ? sameXp : Math.max(1, Math.floor(sameXp * 0.35));   // 11/28: 다른 선원 먹이기 50% → 35% (무지성 몰빵 효율↓, 같은 선원·조합 가치↑)
@@ -11335,7 +11350,7 @@ function mergePreview(run, aId, bId, mode) {   // mode는 예전 화면 호환�
   const marks = (b.marks || []).map((m) => ({ id: m.id, lv: m.lv }));
   if (combo) notes.unshift(`조합! ${COMBOS[combo].name}`);
   else if (starOf({ level }) > starOf(b)) notes.unshift(`★${starOf({ level })} 승급!`);
-  if (!combo && !same && !(fz && fz.mode !== 'full')) notes.push('다른 선원: 경험치 절반');
+  if (!combo && !same && !(fz && fz.mode !== 'full')) notes.push('다른 선원: 경험치 약 1/3');
   if (train) notes.unshift('훈련: 문신 대신 경험치 2배');
   const inherit = (b.inherit || []).map((h) => Object.assign({}, h));
   if (inh) { inherit.push({ type: a.type, branch: a.branch, st: a.level >= EVO_LV[1] ? 2 : 1 }); notes.unshift(`능력 물려받기: ${inheritName(inherit[inherit.length - 1])}`); }
@@ -12103,7 +12118,7 @@ function damage(B, src, tg, base, melee, pierced, sure) {   // pierced: 관통�
     if (src.slayer && tg.big) dmg *= 1 + src.slayer;
     if (src.buffT > B.t) dmg *= 1 + COMBO_FX.witch.atk;   // 11/29 마녀 요리사의 저주 수프
     if (src.powT > B.t) dmg *= 1 + (src.powK || 0);   // 11/29 대항해의 함성 (공격 +25%)
-    if (src.lastStand) dmg *= 1 + COMEBACK.lsAtk;     // 12/01 최후의 발악: 마지막 1인 공격 +22%
+    if (src.lastStand) dmg *= 1 + COMEBACK.lsAtk;     // 12/01 최후의 발악: 마지막 1인 공격 +24%
     if (B.mopUp && B.mopWin === src.team) dmg *= 1.55; // 12/01 마무리 돌격: 승부 확정 잔당 처형 +55%
     if (B.rng() < src.critC + (src.lastStand ? COMEBACK.lsCrit : 0)) { dmg *= 2; crit = true; }
     if (tg.eMod === 'iron' && !melee && !pierced && src.kind === 'shot') dmg *= 0.65;   // 11/29 철갑 대장: 원거리 탄 -35% (관통 탄은 그대로)
@@ -12116,7 +12131,7 @@ function damage(B, src, tg, base, melee, pierced, sure) {   // pierced: 관통�
   if (tg.duelT > B.t && tg.duelWith === src) dmg *= 1 - tg.ab.duelGuard;
   if (tg.braceT > B.t) dmg *= 0.7;   // 10.4 마리: 뛰어든 자리에서 버틴다
   if (tg.markT > B.t) dmg *= 1.2;    // 10.2 노아가 찍은 표적
-  if (B.t > COMEBACK.overtimeAt) dmg *= 1 + (B.t - COMEBACK.overtimeAt) * COMEBACK.overtimeRate;   // 12/01 혈전 가열: 14초부터 초당 피해 +12% (교착 차단)
+  if (B.t > COMEBACK.overtimeAt) dmg *= 1 + (B.t - COMEBACK.overtimeAt) * COMEBACK.overtimeRate;   // 12/01 혈전 가열: 13초부터 초당 피해 +20% (교착 차단)
   dmg = Math.max(1, Math.round(dmg));
   if (tg.tempShield > 0 && tg.tempShieldT > B.t) {   // 11/29 각성·궁극기 임시 보호막: 피해를 먼저 흡수
     const ab = Math.min(tg.tempShield, dmg);
@@ -12147,23 +12162,35 @@ function damage(B, src, tg, base, melee, pierced, sure) {   // pierced: 관통�
     }
   }
   if (tg.combo && tg.team === 0 && src && tg.hp > 0) comboOnHurt(B, tg);   // 11/29 그물 방패벽 반격
-  // 12/01 혈투 분노 게이지(컴백 메커니즘): 맞을수록 차며 지고 있을수록 1.48배 빨리 차서 역전 기회 제공 (최대 2회)
+  // 12/01 혈투 분노 게이지(컴백 메커니즘): 맞을수록 차며 지고 있을수록 1.75배(앞서면 0.35배) 빨리 차서 역전 기회 제공 (최대 1회)
   if (tg.hp > 0 && !tg.horde && !tg.summoned && (tg.rageBurst || 0) < COMEBACK.maxBursts) {
     const rMe = (B.hpRatio && B.hpRatio[tg.team]) || 0.5, rFo = (B.hpRatio && B.hpRatio[1 - tg.team]) || 0.5;
     const mul = rMe < rFo - 0.08 ? COMEBACK.trailMul : rMe > rFo + 0.08 ? COMEBACK.leadMul : COMEBACK.evenMul;
     tg.rage = (tg.rage || 0) + (dmg / Math.max(1, tg.maxHp)) * COMEBACK.rageScale * mul;
     if (tg.rage >= 100) {
       tg.rage = 0; tg.rageBurst = (tg.rageBurst || 0) + 1; B.comebacks = (B.comebacks || 0) + 1;
-      tg.cdT = 0; tg.powT = Math.max(tg.powT || 0, B.t + COMEBACK.dur); tg.powK = Math.max(tg.powK || 0, COMEBACK.atk);
-      tg.hasteT = Math.max(tg.hasteT || 0, B.t + COMEBACK.dur); tg.hasteK = Math.max(tg.hasteK || 0, COMEBACK.haste);
-      tg.tempShield = Math.max(tg.tempShield || 0, Math.round(tg.maxHp * COMEBACK.shield));
+      // 11/29 H5: 이미 끝난 함성·공속·보호막 값이 분노로 되살아나지 않게 (살아 있는 것만 비교)
+      const powK0 = tg.powT > B.t ? tg.powK || 0 : 0, hasteK0 = tg.hasteT > B.t ? tg.hasteK || 0 : 0, shield0 = tg.tempShieldT > B.t ? tg.tempShield || 0 : 0;
+      tg.cdT = 0; tg.powT = Math.max(tg.powT || 0, B.t + COMEBACK.dur); tg.powK = Math.max(powK0, COMEBACK.atk);
+      tg.hasteT = Math.max(tg.hasteT || 0, B.t + COMEBACK.dur); tg.hasteK = Math.max(hasteK0, COMEBACK.haste);
+      tg.tempShield = Math.max(shield0, Math.round(tg.maxHp * COMEBACK.shield));
       tg.tempShieldT = Math.max(tg.tempShieldT || 0, B.t + COMEBACK.dur);
       ev(B, { t: 'comebackRage', id: tg.uid, team: tg.team, x: tg.x, y: tg.y, type: tg.type });
       if (src && src.alive && src.team !== tg.team) {
-        const cdmg = Math.max(1, Math.round(tg.atk * COMEBACK.counterMul));
-        src.hp -= cdmg; src.taken += cdmg; tg.dealt += cdmg;
-        ev(B, { t: 'hit', id: src.uid, x: src.x, y: src.y, dmg: cdmg, crit: true, team: src.team, src: tg.uid });
-        if (src.hp <= 0) zero(B, src, tg);
+        // 11/29 H5: 반격도 src의 막기·보호막을 거친다. 멀리서(55 넘게) 쏜 공격자에겐 충격파 50%
+        let cdmg = tg.atk * COMEBACK.counterMul * (Math.hypot(src.x - tg.x, src.y - tg.y) > 55 ? 0.5 : 1);
+        if (!(src.brandT > B.t) && src.guard) cdmg *= 1 - src.guard;
+        cdmg = Math.max(1, Math.round(cdmg));
+        if (src.tempShield > 0 && src.tempShieldT > B.t) {
+          const ab = Math.min(src.tempShield, cdmg);
+          src.tempShield -= ab; cdmg -= ab;
+          ev(B, { t: 'absorb', id: src.uid, x: src.x, y: src.y, amt: Math.round(ab), left: Math.round(src.tempShield) });
+        }
+        if (cdmg > 0) {
+          src.hp -= cdmg; src.taken += cdmg; tg.dealt += cdmg;
+          ev(B, { t: 'hit', id: src.uid, x: src.x, y: src.y, dmg: cdmg, crit: true, team: src.team, src: tg.uid });
+          if (src.hp <= 0) zero(B, src, tg);
+        }
       }
     }
   }
@@ -12664,32 +12691,35 @@ function stepBattle(B, dt) {
     }
   }
   const us = B.units;
-  // 12/01 팀 체력 비율 · 최후의 발악(마지막 1인) · 마무리 돌격(뻔한 청소 차단) · 혈전 가열(14초+)
+  // 12/01 팀 체력 비율 · 최후의 발악(마지막 1인) · 마무리 돌격(뻔한 청소 차단) · 혈전 가열(13초+)
   {
     let h0 = 0, h1 = 0, c0 = 0, c1 = 0, last0 = null, last1 = null;
     for (const u of us) if (u.alive) {
       if (u.team === 0) { h0 += u.hp; c0++; last0 = u; }
       else { h1 += u.hp; c1++; last1 = u; }
-    }
+    } else if (u.reserve) { if (u.team === 0) h0 += u.hp; else h1 += u.hp; }   // 11/29 H4: 아직 안 들어온 대기 적 체력도 센다 (초반 hpRatio 왜곡)
+    const hasReserve = us.some((u) => u.reserve);   // 11/29 H4: 대기 적이 남아 있으면 마무리 돌격·적 최후의 발악 보류
     B.hpRatio = [h0 / ((B.initMaxHp && B.initMaxHp[0]) || 1), h1 / ((B.initMaxHp && B.initMaxHp[1]) || 1)];
     if (c0 === 1 && last0 && !last0.lastStand && B.initCnt && B.initCnt[0] >= 2) {
       last0.lastStand = 1; B.lastStands = (B.lastStands || 0) + 1;
       ev(B, { t: 'lastStand', id: last0.uid, team: 0, x: last0.x, y: last0.y, type: last0.type });
     }
-    if (c1 === 1 && last1 && !last1.lastStand && B.initCnt && B.initCnt[1] >= 2 && (last1.big || B.hasBoss)) {
+    // 11/29 H5: 적 최후의 발악은 보스급(거대·1막 보스·중간 보스·심연)만 (보스 처치 후 남은 잡졸 오발동 차단)
+    if (!hasReserve && c1 === 1 && last1 && !last1.lastStand && B.initCnt && B.initCnt[1] >= 2 && (last1.big || last1.type === 'mate' || last1.type === 'mini' || last1.type === 'abyss')) {
       last1.lastStand = 1; B.lastStands = (B.lastStands || 0) + 1;
       ev(B, { t: 'lastStand', id: last1.uid, team: 1, x: last1.x, y: last1.y, type: last1.type });
     }
-    if (!B.mopUp && B.t >= 4) {
-      const bossAlive = B.hasBoss && us.some((u) => u.alive && u.team === 1 && (u.big === 2 || u.type === 'mini'));
+    if (!B.mopUp && B.t >= 4 && !hasReserve) {
+      const bossAlive = B.hasBoss && us.some((u) => u.alive && u.team === 1 && (u.big === 2 || u.type === 'mate' || u.type === 'mini'));   // 11/29 H2: 1막 보스(mate) 포함
+      const allyLastStand = us.some((u) => u.alive && u.team === 0 && u.lastStand);   // 11/29 H3: 아군 최후의 발악 중엔 적 마무리 돌격 없음
       if (!bossAlive && h0 > h1 * COMEBACK.mopRatio && c1 > 0 && c1 <= 2 && c0 >= 3) { B.mopUp = 1; B.mopWin = 0; ev(B, { t: 'mopUp', win: 0 }); }
-      else if (h1 > h0 * (bossAlive ? 5.0 : COMEBACK.mopRatio) && c0 > 0 && c0 <= 2 && c1 >= 3) { B.mopUp = 1; B.mopWin = 1; ev(B, { t: 'mopUp', win: 1 }); }
+      else if (!allyLastStand && h1 > h0 * (bossAlive ? 5.0 : COMEBACK.mopRatio) && c0 > 0 && c0 <= 2 && c1 >= 3) { B.mopUp = 1; B.mopWin = 1; ev(B, { t: 'mopUp', win: 1 }); }
     }
     if (!B.overtime && B.t >= COMEBACK.overtimeAt) { B.overtime = 1; ev(B, { t: 'overtime' }); }
   }
   abyssTick(B, dt);   // 12/01 심연 독기 · 저주 낙인
   // 북꾼: 살아 있는 동안 같은 편의 공격이 빨라진다
-  B.haste = [B.mopUp ? 0.45 : 0, B.mopUp ? 0.45 : 0];
+  B.haste = [B.mopUp && B.mopWin === 0 ? 0.45 : 0, B.mopUp && B.mopWin === 1 ? 0.45 : 0];   // 11/29 H1: 마무리 돌격 공속 +45%는 이기는 편만
   for (const u of us) if (u.alive && u.haste) B.haste[u.team] = Math.max(B.haste[u.team], u.haste);
   for (let tm = 0; tm < 2; tm++) if (B.rally && B.rally[tm] > B.t) B.haste[tm] += 0.4;   // 10.2 진군 북
   // 지금 누가 누구에게 붙어 있나 (근접만)
@@ -14155,7 +14185,7 @@ const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save
 const RUN_KEY = 'skull-lever-v2-trial-run-v1';
 function saveRun() {
   noteCrew();
-  if (!run || run.result || noSave) return;
+  if (!run || (run.result && !run.endlessPending) || noSave) return;   // 11/29 H8: 밤 30 승리 후 '완료 / 심연 출항' 고르는 중은 저장
   try { localStorage.setItem(RUN_KEY, SL.serialize(run)); } catch (e) { /* 저장소를 못 쓰면 그냥 진행 */ }
 }
 function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) { /* 무시 */ } }
@@ -14354,7 +14384,7 @@ const AUD = (() => {
   // 바다 환경음 루프 (파도·바람 / 폭풍·비). 폭풍 띠는 BGM 자체에 폭우·천둥이 섞여 있어 은은하게만
   const AMB = { storm: ['sfx_amb_storm', 0.06, 0.09], wreck: ['sfx_amb_storm', 0.12, 0.16], maw: ['sfx_amb_storm', 0.12, 0.16], bay: ['sfx_amb_sea', 0.11, 0.14], fog: ['sfx_amb_sea', 0.11, 0.14], coral: ['sfx_amb_sea', 0.11, 0.14], blood: ['sfx_amb_storm', 0.14, 0.18], bones: ['sfx_amb_sea', 0.11, 0.14], kraken: ['sfx_amb_storm', 0.15, 0.19] };
   let ambEl = null, ambKey = '';
-  const ambSpec = () => (!want || save.muted || phase === 'boot' || !run || run.result ? null : AMB[run.region] || AMB.bay);
+  const ambSpec = () => (!want || save.muted || phase === 'boot' || phase === 'ledger' || !run || run.result ? null : AMB[run.region] || AMB.bay);
   const ambVol = (sp) => clamp(vols().master * Math.max(vols().music, vols().sfx) * sp[1], 0, sp[2]);
   function ambStop() { if (ambEl) { try { ambEl.pause(); ambEl.src = ''; } catch (e) { /* 무시 */ } } ambEl = null; ambKey = ''; }
   function syncAmb() {
@@ -14522,7 +14552,7 @@ function tintSpr(id, col, a, alpha) {
 }
 function tintAllFrames(dstId, srcId, col, a, alpha) {
   IMG[dstId] = tintSpr(srcId, col, a, alpha); IMGW[dstId] = IMGW[srcId];
-  const suffixes = ['@idle_0', '@idle_1', '@walk_0', '@walk_1', '@walk_2', '@walk_3', '@atk_0', '@atk_1', '@atk_2', '@hit', '@die_0', '@die_1', '@win_0', '@win_1'];
+  const suffixes = ['@idle_0', '@idle_1', '@walk_0', '@walk_1', '@walk_2', '@walk_3', '@atk_0', '@atk_1', '@atk_2', '@hit', '@die_0', '@die_1', '@win_0', '@win_1', '@skill_0', '@skill_1', '@skill_2', '@skill_3', '@stun'];
   for (const s of suffixes) {
     if (IMG[srcId + s] && !ARTS[dstId + s]) {
       IMG[dstId + s] = tintSpr(srcId + s, col, a, alpha);
@@ -15565,7 +15595,7 @@ const ARMS = {
   u_drum: { front: { poly: [[19, 9], [25, 0], [31, 6], [31, 21], [19, 22]], pv: [21, 18] }, back: { poly: [[1, 17], [13, 17], [15, 27], [1, 27]], pv: [6, 18] } },
 };
 const ARMC = {};
-const NOARMS = new Set(['f_wisp', 'f_phantom', 'f_splitter', 'f_boss_wreck', 'f_mate_fog', 'u_twin']);   // 유령·쌍둥이는 통째로
+const NOARMS = new Set(['f_wisp', 'f_phantom', 'f_splitter', 'f_boss_wreck', 'f_boss_bones', 'f_mate_fog', 'u_twin']);   // 유령·쌍둥이는 통째로
 function autoArms(spr, src) {
   const W = src.width, H = src.height, D = src.getContext('2d').getImageData(0, 0, W, H).data, op = (x, y) => D[(y * W + x) * 4 + 3] > 0;
   let sx = 0, n = 0, wl = [];
@@ -15846,7 +15876,7 @@ function renderBatchTags() {
   if (!want) return;
   for (const [id, e] of want) {
     const v = pv.get('c' + id);
-    if (!v || v.bench || !v.bounds) continue;
+    if (!v || !v.bounds) continue;   // 11/29 H7: 대기석 선원도 태그 표시
     let n = batchTags.get(id);
     if (!n) { n = el('div', 'batch-tag'); flyLayer.appendChild(n); batchTags.set(id, n); }
     const star = e.toStar > e.fromStar, lv = e.toLv > e.fromLv;
@@ -17523,6 +17553,7 @@ function landUnit(u, from) {
 async function playLine(e, n, tasks) {
   // v2 빚쟁이의 분노 (화면 전면 개편은 Task 3. 여기서는 멈추지 않고 보이게만)
   if (e.t === 'ward') { floatNum(`성수 국자: 해골을 막았다 · 판돈 +${e.amt}`, stagePos($('#potIcon')), '#9ff0b4'); setPot(potShown + e.amt); await wait(0.15); return; }   // 11/28
+  if (e.t === 'overflowGold') { floatNum(`선원 정원 초과 · 판돈 +${e.overflowGold}`, stagePos($('#potIcon')), '#ffe066'); setPot(potShown + e.overflowGold); await wait(0.15); return; }   // 11/29 밤당 릴 선원 상한
   if (e.t === 'anger' && e.ally) {   // 11/28 배신자의 깃발: 분노가 보낸 대장이 우리 편으로
     const pos = SL.formation({ crew: [], allies: run.allies, relics: run.relics, ledger: run.ledger })['a' + e.ally.id];
     sfx('boss'); floatNum('배신자의 깃발: 해골 대장이 배신했다!', { x: 640, y: 430 }, '#6fd08c');
@@ -18266,7 +18297,7 @@ async function doSail() {
   B = SL.makeBattle(run); killTotal = 0; abyssMarks = [];
   if (B.abyss && !params.auto) banner(`☠ 심연 독기<small>초당 체력 -${(SL.MIASMA * B.abyss * 100).toFixed(1)}% · 저주 낙인 · 지원 선원이 정화</small>`, 'bad', 1.6);   // 12/01
   coach.emit('sail');
-  bv.clear(); ghosts = []; nums = []; acc = 0; swings = []; dust = []; beams = []; telegraphs = []; tierRings = []; decals = []; blood = []; soulWisps = []; hitStop = 0;
+  bv.clear(); ghosts = []; nums = []; acc = 0; swings = []; dust = []; beams = []; telegraphs = []; tierRings = []; decals = []; blood = []; soulWisps = []; absorbOrbs = []; hitStop = 0;
   const done = new Promise((res) => { battleDone = res; });
   await done;
   await wait(0.5);
@@ -18323,6 +18354,7 @@ async function doSail() {
 }
 /* 12/01 밤 30 최종 보스 격파: 항해 완료(승리 기록) 또는 심연 무한 출항(밤 31+). 심연으로 가면 완주 몫 빚은 지금 갚는다 */
 async function finalChoice() {
+  run.endlessPending = 1; saveRun();   // 11/29 H8: 탭을 닫았다 열어도 밤 30 전투 전으로 돌아가지 않고 이 선택부터
   coach.abort();
   await storyScene('c_maw');
   if (params.auto) { clearRun(); endRunNow('win'); return; }   // 자동 시험은 늘 완료
@@ -18332,9 +18364,9 @@ async function finalChoice() {
     <div class="port-btns"><button class="big" type="button" id="fcDone">항해 완료 (승리 기록)</button><button type="button" id="fcDeep">심연 무한 출항 (밤 ${SL.CFG.maxWave + 1}+)</button></div>`;
   modal.hidden = false;
   await new Promise((res) => {
-    $('#fcDone').addEventListener('click', () => { sfx('uiClick'); clearRun(); endRunNow('win'); res(); });
+    $('#fcDone').addEventListener('click', () => { sfx('uiClick'); run.endlessPending = 0; clearRun(); endRunNow('win'); res(); });
     $('#fcDeep').addEventListener('click', async () => {
-      sfx('boss');
+      sfx('boss'); run.endlessPending = 0;
       const paid = SL.debtPaid(run);
       meta.debt += paid; meta.paidTotal += paid; meta.cleared['v_' + run.diff] = 1; saveMeta();
       save.wins++; save.best = Math.max(save.best, SL.CFG.maxWave + 1); persist();
@@ -18938,8 +18970,9 @@ async function introWave() {
   const crewLine = !boss && first && run.wave === 1 ? '이번 선원: ' + run.syms.map((k) => SL.CREW[k].name).join(', ') : '';
   const tipLine = !boss && !mini && !first && !params.auto ? nightTip() : '';
   await banner(`${deep ? '심연 밤' : '밤'} ${run.wave}${sub ? `<small>${sub}</small>` : ''}${crewLine ? `<small class="crewline">${crewLine}</small>` : ''}${tipLine ? `<small class="ntip">${tipLine}</small>` : ''}`, boss || mini ? 'bad' : '', boss || mini ? 1.3 : first ? 1.8 : tipLine ? 1.6 : 0.8);
-  if (first && !deep) await storyScene('a_' + run.region);
-  if (boss && !deep) await storyScene('b_' + run.region);
+  const abyssSea = ['blood', 'bones', 'kraken'].includes(run.region);   // 11/29 H6: 심연 3해역은 심연 밤(31+)에도 첫 진입·보스 컷신
+  if (first && (!deep || abyssSea)) await storyScene('a_' + run.region);
+  if (boss && (!deep || abyssSea)) await storyScene('b_' + run.region);
   const beat = !params.auto && SL.storyBeat(run.wave);   // 12/01 다크 해적 스토리 1~2줄 (자동 페이드)
   if (beat) await banner(`${beat.title}<small class="beat">${beat.lines.join('<br>')}</small>`, boss || mini ? 'bad' : '', 1.6 + 0.5 * beat.lines.length);
   if (rule) await banner(`${rule.name}<small>${rule.text}</small>`, 'bad', 2.6);
@@ -19390,7 +19423,7 @@ const SCENES = {
   ],
   c_coral: [['lever', '', '산호 무덤지기가 남긴 잉크병. 빚쟁이의 계약서는 이 숲의 피로 쓰였다. 피가 마르면 계약서도 바랜다.']],
   c_storm: [
-    ['f_boss', '폭풍 갑판장', '그 레버도 선장이 만든 거다. 당길 때마다 너도 빚을 지는 거야.'],
+    ['f_boss_storm', '폭풍 갑판장', '그 레버도 선장이 만든 거다. 당길 때마다 너도 빚을 지는 거야.'],
     ['lever', '', '그래도 레버를 놓을 수는 없다. 이것 말고는 선원들을 부를 방법이 없으니까.'],
   ],
   c_wreck: [['lever', '', '쌍둥이 유령선장의 배가 가라앉자 바다 한가운데 소용돌이가 입을 벌렸다. 모든 빚이 모이는 곳이다.']],
@@ -19453,6 +19486,15 @@ const STORY = {
   pois: ['약과 독을 같은 병에 담아 다니는 선의.', '해골이 된 선원을 되돌리는 약을 찾고 있다.'],
   twin: ['한 사람 몫의 빚을 둘이 나눠 진 쌍둥이 형제.', '계약서에는 이름이 하나만 적혀 있다.'],
   jack: ['빚쟁이와 내기해서 딱 한 번 이긴 도박꾼.', '그때 딴 것이 지금 선장이 쥔 레버라고 한다.'],
+  // 11/29 C1: 2막 선원 8종
+  fencer: ['항구마다 결투 신청서를 붙이고 다니는 검객.', '빚쟁이 선장에게 보낸 결투장은 아직 답이 없다.'],
+  buckshot: ['갑판 끝에서 산탄을 퍼붓는 덩치 큰 총잡이.', '총값을 빚으로 샀다가 그 빚이 장부에 올랐다.'],
+  coral: ['바다 밑에서 몇 해를 버티다 산호를 두르고 올라온 거인.', '계약서는 바닷물에 녹았지만 이름은 산호에 새겨져 남았다.'],
+  rope: ['밧줄 하나로 물에 빠진 동료를 건져 올리는 갑판원.', '끝내 못 건진 한 사람이 빚쟁이의 배에 있다.'],
+  surg: ['흔들리는 갑판에서도 손이 떨리지 않는 배 외과의.', '해골이 된 환자를 살리려다 장부에 이름이 올랐다.'],
+  bard: ['노래 한 곡에 노를 다시 잡게 만드는 음유시인.', '빚쟁이 선장의 노래를 지어 주고 받은 금화가 빚이 됐다.'],
+  alch: ['화약에 무엇을 섞을지 늘 고민하는 연금술사.', '빚쟁이의 금고를 날려 버릴 화약을 만들고 있다.'],
+  lookout: ['돛대 꼭대기에서 수평선만 보며 사는 망대지기.', '빚쟁이의 배가 오는 걸 맨 먼저 본 사람이다.'],
 };
 const IMGK = {};
 function silhouette(id, sc) {
@@ -19561,14 +19603,15 @@ function titleScreen() {
   $('#ruleBar').hidden = true;
   resetView(); setPhase('boot'); run = null;
   const saved = loadRun(), L = meta.ledger;
+  const canCont = saved && (!saved.result || saved.endlessPending);   // 11/29 H8: 밤 30 완료/심연 선택 중 저장도 이어하기
   modal.className = 'title';
   const rec = save.runs ? `<p class="t-rec">항해 ${save.runs}회 · 완주 ${save.wins || 0}회 · 최고 밤 ${Math.min(save.best || 0, SL.CFG.maxWave)}${(save.best || 0) > SL.CFG.maxWave ? ' (완주)' : ''}${meta.hcBest ? ` · ${uiIco('skull', 'red sm')}하드코어 최고 ${meta.hcBest}점` : ''}</p>` : '';
   const today = SL.dateKey(new Date()), dBest = (save.daily || {})[today];
   modal.innerHTML = `<svg class="title-crest" viewBox="0 0 180 48" aria-hidden="true"><use href="#uico-title-crest"/></svg><h1>해골 레버</h1><p class="sub">당길수록 내 선원도, 해골도 늘어난다</p>${rec}
     <div class="menu">
-      ${saved && !saved.result ? `<button class="big" type="button" id="tCont">이어서 하기<small>${saved.hardcore ? uiIco('skull', 'red sm') + '하드코어 · ' : ''}밤 ${saved.wave} · 목숨 ${saved.lives} · 금화 ${saved.gold}</small></button>` : ''}
+      ${canCont ? `<button class="big" type="button" id="tCont">이어서 하기<small>${saved.hardcore ? uiIco('skull', 'red sm') + '하드코어 · ' : ''}밤 ${saved.wave} · 목숨 ${saved.lives} · 금화 ${saved.gold}</small></button>` : ''}
       <div class="start-pick" id="tStart"></div>
-      <button class="${saved && !saved.result ? '' : 'big'}" type="button" id="tNew">출항</button>
+      <button class="${canCont ? '' : 'big'}" type="button" id="tNew">출항</button>
       <button type="button" id="tDaily" title="오늘 날짜로 정해진 같은 시드·지도·릴 · 장부 0 · 거친 바다">${uiIco('logbook')}오늘의 항해<small>${today} · 거친 바다 · 장부 0${dBest ? ` · 최고 ${dailyReach(dBest)}` : ''}</small></button>
       <button type="button" id="tLedger">빚 장부<small>쓸 수 있는 빚 ${meta.debt}</small></button>
       <button type="button" id="tCodex" ${L.codex ? '' : 'disabled'}>선원 명부${L.codex ? '' : '<small>빚 장부에서 열기</small>'}</button>
@@ -19580,14 +19623,14 @@ function titleScreen() {
   if (cont) cont.addEventListener('click', () => { modal.className = ''; modal.hidden = true; sfx('uiClick'); resumeGame(saved); });
   const sail = () => {
     sfx('uiClick');
-    if (saved && !saved.result) confirmBox('저장된 항해가 사라집니다. 새로 출항할까요?', () => { clearRun(); mapScreen(); }, titleScreen);
+    if (canCont) confirmBox('저장된 항해가 사라집니다. 새로 출항할까요?', () => { clearRun(); mapScreen(); }, titleScreen);
     else mapScreen();
   };
   $('#tNew').addEventListener('click', sail);
   renderStartPick($('#tStart'), sail);   // 11/29 대표 선원 고르기 (계승 에이스는 누르면 바로 항로 지도로)
   $('#tDaily').addEventListener('click', () => {
     sfx('uiClick');
-    if (saved && !saved.result) confirmBox('저장된 항해가 사라집니다. 오늘의 항해로 출항할까요?', () => { clearRun(); startDaily(); }, titleScreen);
+    if (canCont) confirmBox('저장된 항해가 사라집니다. 오늘의 항해로 출항할까요?', () => { clearRun(); startDaily(); }, titleScreen);
     else startDaily();
   });
   $('#tLedger').addEventListener('click', () => { sfx('uiClick'); ledgerScreen(); });
@@ -19890,7 +19933,7 @@ function codexScreen() {
     const lv = meta.seen[k] || 0, d = SL.CREW[k], c = el('div', 'entry' + (lv ? '' : ' unknown'));
     const pic = el('div', 'pic'); pic.appendChild(lv ? portrait('u_' + k, 60, 56) : silhouette('u_' + k, 3)); c.appendChild(pic);
     const E = SL.EVO[k];
-    const tx = el('div', 'tx', lv ? `<h4>${d.name}</h4><small>${d.skill}</small><p>${STORY[k][0]}</p>${lv >= 5 ? `<p>${STORY[k][1]}</p>` : '<p class="dim">레벨 5에 다음 이야기</p>'}<p class="tree">Lv3 ${E.a.n1} → Lv6 ${E.a.n2}<br>Lv3 ${E.b.n1} → Lv6 ${E.b.n2}</p>` : `<h4>???</h4><p class="dim">아직 만나지 못했다</p>`);
+    const tx = el('div', 'tx', lv ? `<h4>${d.name}</h4><small>${d.skill}</small><p>${(STORY[k] || ['', ''])[0]}</p>${lv >= 5 ? `<p>${(STORY[k] || ['', ''])[1]}</p>` : '<p class="dim">레벨 5에 다음 이야기</p>'}<p class="tree">Lv3 ${E.a.n1} → Lv6 ${E.a.n2}<br>Lv3 ${E.b.n1} → Lv6 ${E.b.n2}</p>` : `<h4>???</h4><p class="dim">아직 만나지 못했다</p>`);
     c.appendChild(tx); grid.appendChild(c);
   }
   const wrap = el('div', 'codex-wrap'); modal.appendChild(wrap);
@@ -19962,7 +20005,7 @@ function showHelp(after) {
     · 이긴 밤마다 <b>장부 빚</b> 적립. 준비 화면 <b>빚 장부</b> 버튼으로 항해 중에도 찍기 · 금화 ${10 * SL.GOLD_PER_DEBT} → 빚 10.<br>
     · 바다마다 그곳에만 나오는 해골. 해골을 누르면 특징.<br>
     · 밤 ${SL.CFG.maxWave} 빚쟁이 선장 격파 → 항해 완료 또는 <b>심연 무한 출항</b>(밤 ${SL.CFG.maxWave + 1}+). 보스에게 지면 목숨 -1, 그 밤 다시.
-    <small>Pixel effects: pixelfx. Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (MIT License). includes code adapted from Sprite Fusion pixel art VFX (c) 2026 Hugo Duprez (MIT) and Hollow Crown (c) 2026 rehan-remade (MIT).<br>Sound effects: Gamemaster Audio Pro Sound Collection (commercial license) &amp; plinkfx by Maximilian Feix (CC0/MIT).<br>Music (CC BY 4.0): Scott Buckley (www.scottbuckley.com.au) — Titan; Kevin MacLeod (incompetech.com) — Gathering Darkness, Echoes of Time v2, Apprehension, The Dread, Unseen Horrors, Nerves, Black Vortex; PeriTune / Sei Mutsuki (peritune.com) — Nightmare, Gothic Dark.</small></div>
+    <small>Pixel effects: pixelfx. Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (MIT License). includes code adapted from Sprite Fusion pixel art VFX (c) 2026 Hugo Duprez (MIT) and Hollow Crown (c) 2026 rehan-remade (MIT).<br>Sound effects: Gamemaster Audio Pro Sound Collection (commercial license) &amp; plinkfx by Maximilian Feix (CC0/MIT).<br>Music (CC BY 4.0): Scott Buckley (www.scottbuckley.com.au) — Three Sheets to the Wind, Permafrost, Omega, Goliath; Kevin MacLeod (incompetech.com) — Ossuary 2 - Turn, Gathering Darkness, Echoes of Time v2, Stormfront, Unseen Horrors, Clash Defiant, Black Vortex, Dark Times; PeriTune (peritune.com) — Nightmare, Entangle.</small></div>
     <button class="big" type="button" id="btnClose">닫기</button>`;
   modal.hidden = false;
   $('#btnClose').addEventListener('click', () => { modal.hidden = true; if (typeof after === 'function') after(); });
@@ -20578,6 +20621,7 @@ async function resumeGame(r) {
   if (run.grid) for (let c = 0; c < 3; c++) { reels[c].T = 0; reels[c].p = 0; setRest(c, run.grid[c], run.next ? run.next[c] : null); }
   lastAngerN = -99;
   renderTop(); renderDecide(); renderCard();
+  if (run.endlessPending && run.result === 'win') { await finalChoice(); return; }   // 11/29 H8: 밤 30 완료/심연 선택부터 다시
   if (run.stage === 'port') { await toPort(); return; }
   if (run.wave === 1 && !run.mapNode && !run.pulls) await firstNode();   // 1층 칸을 고르기 전에 멈춘 저장
   setPhase('prep'); busy = false;
