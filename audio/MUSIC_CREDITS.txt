@@ -2,17 +2,21 @@
 
 모든 수록 BGM은 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 또는 상업 이용 허용 정식 약관으로 배포된 실제 작곡가의 음원이며, 아래 크레딧을 게임 내 크레딧 화면 및 스토어 설명에 표기하는 조건으로 **스팀(Steam) 유료 상업 출시가 100% 합법**입니다.
 
-> **OST 컨셉 (2026-11-29 전면 개편)**: 다크 해적·오컬트 로그라이크 게임풍 (*다키스트 던전 / 인스크립션* 계열 — 피치카토·하프시코드·다크 아코디언·오르간·고딕 보스 록). 타이틀·빚장부는 구우 님 합격 기준곡 *Titan* 유지.
+> **OST 컨셉 (2026-11-29 정박 4/4 개편)**: 3박자 왈츠·신파 오케스트라 완전 배제. *다키스트 던전 / 인스크립션* 계열의 **정박(4/4) 다크 던전·오컬트·고딕 게임 OST**. 타이틀·빚장부는 구우 님 합격 기준곡 *Titan* 유지.
 
 ---
+
+## Kevin MacLeod (incompetech.com) — CC BY 4.0
+Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/)
+
+- "Ossuary 2 - Turn" — Kevin MacLeod (incompetech.com) — [1막 항해 1곡 (정박 4/4 다크 던전 북·현 뜯기): `audio/bgm/bgm_harbor_act1.mp3`]
+- "Dark Walk" — Kevin MacLeod (incompetech.com) — [1막 항해 2곡 (정박 4/4 은밀한 다크 베이스·긴장 펄스): `audio/bgm/bgm_eerie_act1.mp3`]
 
 ## PeriTune / Sei Mutsuki (https://peritune.com) — CC BY 4.0 / Commercial Free
 Music by PeriTune (https://peritune.com) – licensed under CC BY 4.0 / PeriTune Free Material Terms.
 
-- "Enchanter" by PeriTune — [1막 항해 1곡 (어두운 선술집 피치카토·하프시코드): `audio/bgm/bgm_harbor_act1.mp3`]
-- "Cryptic Canvas" by PeriTune — [1막 항해 2곡 (기괴한 다크 아코디언·우드베이스 왈츠): `audio/bgm/bgm_eerie_act1.mp3`]
-- "Dark Moon" by PeriTune — [2막 항해 1곡 (고딕 하프시코드·오컬트 비트): `audio/bgm/bgm_harbor_act2.mp3`]
-- "Carnival Dark" by PeriTune — [2막 항해 2곡 (저주받은 도박판 다크 아코디언·오르간): `audio/bgm/bgm_eerie_act2.mp3`]
+- "Dark Moon" by PeriTune — [2막 항해 1곡 (정박 4/4 고딕 하프시코드·오컬트 비트): `audio/bgm/bgm_harbor_act2.mp3`]
+- "Suspense 2" by PeriTune — [2막 항해 2곡 (정박 4/4 저음 스릴러·오컬트 펄스): `audio/bgm/bgm_eerie_act2.mp3`]
 - "Undertaker" by PeriTune — [3막 항해 1곡 (심연의 파이프오르간·오컬트 펄스): `audio/bgm/bgm_harbor_act3.mp3`]
 - "Entangle" by PeriTune — [3막 항해 2곡 (날카로운 고딕 하프시코드·현악): `audio/bgm/bgm_battle_act2.mp3`]
 - "Nightmare" by PeriTune — [1막 보스 (공포 오르간·광기 타악): `audio/bgm/bgm_boss_act1.mp3`]
@@ -33,5 +37,6 @@ Music by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au
 - 이전 로컬 AI BGM 백업: `audio/bgm_ai_backup/`
 - 이전 효과음(8종) 백업: `audio/sfx_old_backup/`
 
-## 효과음 (SFX — 2026-11-29 전면 개편)
+## 효과음 (SFX — 2026-11-29 전면 개편 및 BGM 충돌 방지 믹싱)
 - `audio/sfx/sfx_*.mp3` (19종): Gamemaster Audio Pro Sound Collection v1.3 (유료 상업 라이선스 정품 구매 · 주문번호 `GMA2237760639`) 원음을 게임 톤에 맞게 피치·필터·레이어 믹싱하여 빌드 내 포함 배포(원본 `.wav` 단독 재배포 금지 준수).
+- 기본 SFX 볼륨 `0.22` / 동전 `0.16` / 게인 배율 `0.82×` / 동시 재생 풀 2개·전투 쿨타임 제한으로 BGM 침범 방지.
