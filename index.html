@@ -14339,17 +14339,18 @@ const AUD = (() => {
   }
   // 배경음: 막(1·2·3) 단위로 끊김 없이 이어서 재생하고, 보스 밤(5·10·15)과 막 전환 시에만 크로스페이드
   // 11/29 정박(4/4) 다크 해적·오컬트 게임풍 OST (왈츠·신파 배제 · 타이틀 Titan 유지)
-  // 12/01 바다 구역(맵)별 음산·공포 테마. 같은 구역 안에서는 끊지 않고 이어서
+  // 12/01 구우 님 직접 청음 선별 14개 장면 BGM (심연 3해역 전용 트랙 분리)
   const ZONES = {
-    tavern: ['bgm_tavern'],          // 타이틀 · 빚 장부 · 항해 종료
+    tavern: ['bgm_tavern'],          // 타이틀 · 빚 장부 · 항해 종료 (Three Sheets to the Wind)
     sea_bay: ['bgm_sea_bay'], sea_fog: ['bgm_sea_fog'], sea_coral: ['bgm_sea_coral'],
     sea_storm: ['bgm_sea_storm'], sea_wreck: ['bgm_sea_wreck'], sea_maw: ['bgm_sea_maw'],
-    miniboss: ['bgm_miniboss'],      // 밤 5 · 15 · 25 (심연 35 · 45 …)
-    boss1: ['bgm_boss_act1'], boss2: ['bgm_boss_act2'], boss3: ['bgm_boss_final'],   // 밤 10 · 20 · 30 (심연 40 …은 최종 곡)
+    sea_blood: ['bgm_sea_blood'], sea_bones: ['bgm_sea_bones'], sea_kraken: ['bgm_sea_kraken'],   // 심연 3해역 전용
+    miniboss: ['bgm_miniboss'],      // 밤 5 · 15 · 25 (Clash Defiant)
+    boss1: ['bgm_boss_act1'], boss2: ['bgm_boss_act2'], boss3: ['bgm_boss_final'],   // 밤 10 · 20 · 30 (Nightmare / Black Vortex / Omega)
   };
-  const SEA_ZONE = { bay: 'sea_bay', fog: 'sea_fog', coral: 'sea_coral', storm: 'sea_storm', wreck: 'sea_wreck', maw: 'sea_maw', blood: 'sea_storm', bones: 'sea_wreck', kraken: 'sea_maw' };   // 11/29 심연 3해역은 기존 곡 재사용
-  // 바다 환경음 루프 (파도·바람 / 폭풍·비). BGM 아래 은은하게 (0.11 · 상한 0.14)
-  const AMB = { storm: ['sfx_amb_storm', 0.11, 0.14], wreck: ['sfx_amb_storm', 0.11, 0.14], maw: ['sfx_amb_storm', 0.11, 0.14], bay: ['sfx_amb_sea', 0.11, 0.14], fog: ['sfx_amb_sea', 0.11, 0.14], coral: ['sfx_amb_sea', 0.11, 0.14], blood: ['sfx_amb_storm', 0.11, 0.14], bones: ['sfx_amb_sea', 0.11, 0.14], kraken: ['sfx_amb_storm', 0.11, 0.14] };
+  const SEA_ZONE = { bay: 'sea_bay', fog: 'sea_fog', coral: 'sea_coral', storm: 'sea_storm', wreck: 'sea_wreck', maw: 'sea_maw', blood: 'sea_blood', bones: 'sea_bones', kraken: 'sea_kraken' };
+  // 바다 환경음 루프 (파도·바람 / 폭풍·비). 폭풍 띠는 빗소리·바람이 잘 들리게 살짝 보강
+  const AMB = { storm: ['sfx_amb_storm', 0.19, 0.24], wreck: ['sfx_amb_storm', 0.12, 0.16], maw: ['sfx_amb_storm', 0.12, 0.16], bay: ['sfx_amb_sea', 0.11, 0.14], fog: ['sfx_amb_sea', 0.11, 0.14], coral: ['sfx_amb_sea', 0.11, 0.14], blood: ['sfx_amb_storm', 0.14, 0.18], bones: ['sfx_amb_sea', 0.11, 0.14], kraken: ['sfx_amb_storm', 0.15, 0.19] };
   let ambEl = null, ambKey = '';
   const ambSpec = () => (!want || save.muted || phase === 'boot' || !run || run.result ? null : AMB[run.region] || AMB.bay);
   const ambVol = (sp) => clamp(vols().master * Math.max(vols().music, vols().sfx) * sp[1], 0, sp[2]);
@@ -14423,7 +14424,7 @@ const AUD = (() => {
     const t = list[idx % list.length];
     if (!ok || bad.has(t)) { drop(false); synthOn(); return; }
     drop(smooth);
-    const a = new Audio(`audio/bgm/${t}.mp3?v=horror1`);
+    const a = new Audio(`audio/bgm/${t}.mp3?v=curated1`);
     a.loop = list.length <= 1;
     a.volume = 0;
     el = a; cur = t; curZone = z; zIdx = idx % list.length;
@@ -14566,9 +14567,18 @@ const FOE_TINT = {
   rival_gun: ['u_buckshot', '#7a1f5a', 0.42],   // 11/29 타락한 라이벌: 산탄수 전 동작에 붉은·보라 저주 색
 };
 for (const k in FOE_TINT) { if (ARTS['f_' + k]) continue; const [b, col, a, al] = FOE_TINT[k]; if (IMG[b]) tintAllFrames('f_' + k, b, col, a, al); }
-// 보스: 1막 보스는 대장 그림, 2·3막 보스는 선장 그림에 바다 색
-const BOSS_TINT = { fog: ['f_mate', '#b8c8d8', 0.6], coral: ['f_boss', '#ff8fa8', 0.5], storm: ['f_boss', '#ffe36a', 0.45], wreck: ['f_boss', '#7fe0a0', 0.5] };
-for (const k in BOSS_TINT) { const [b, col, a] = BOSS_TINT[k], id = (b === 'f_mate' ? 'f_mate_' : 'f_boss_') + k; if (ARTS[id]) continue; tintAllFrames(id, b, col, a); }
+// 12/01 9개 바다 배경별 보스·미니보스 1:1 외형 매칭 (전용 그림이 있으면 원색 유지, 나머지는 바다 색조 변형 생성)
+const BOSS_TINT = {
+  bay: ['f_mate', '#f0c250', 0.38], fog: ['f_mate', '#b8c8d8', 0.6], coral: ['f_boss', '#ff8fa8', 0.5],
+  storm: ['f_boss', '#ffe36a', 0.45], wreck: ['f_boss', '#7fe0a0', 0.5],
+  blood: ['f_boss', '#d62839', 0.55], bones: ['f_boss_wreck', '#e2dfd0', 0.55],
+};
+for (const k in BOSS_TINT) { const [b, col, a] = BOSS_TINT[k], id = (b === 'f_mate' ? 'f_mate_' : 'f_boss_') + k; if (ARTS[id]) continue; if (IMG[b]) tintAllFrames(id, b, col, a); }
+const MINI_TINT = {
+  fog: ['f_mini_wreck', '#9cb8cc', 0.48], coral: ['f_mini_gold', '#ff8fb0', 0.48], storm: ['f_mini_wreck', '#ffd859', 0.45],
+  blood: ['f_mini_gold', '#d62839', 0.52], bones: ['f_mini_wreck', '#e4e0d2', 0.52], kraken: ['f_mini_scribe', '#7f5af0', 0.50],
+};
+for (const k in MINI_TINT) { const [b, col, a] = MINI_TINT[k], id = 'f_mini_' + k; if (ARTS[id]) continue; if (IMG[b]) tintAllFrames(id, b, col, a); }
 // 새 선원 6명 (시안 9.1): 진짜 그림이 올 때까지 기존 그림에 색을 입혀 쓴다
 const CREW_TINT = { drum: ['u_cook', '#e08a3a', 0.5], harp: ['u_net', '#e06a9a', 0.5], shld: ['u_anc', '#8fa8d8', 0.55], pois: ['u_nav', '#6fd08a', 0.55], jack: ['u_gun', '#b06ae0', 0.5] };
 for (const k in CREW_TINT) { if (ARTS['u_' + k]) continue; const [b, col, a] = CREW_TINT[k]; tintAllFrames('u_' + k, b, col, a); }
@@ -14663,15 +14673,27 @@ for (const id of Object.keys(IMG)) {
   };
   for (const id in EMBLEMS) { IMG[id] = drawRows(EMBLEMS[id]); IMGW[id] = drawRows(EMBLEMS[id], null, true); }
 })();
-const MINI_SPR = { bay: 'f_mini_gold', coral: 'f_mini_gold', blood: 'f_mini_gold', fog: 'f_mini_wreck', storm: 'f_mini_wreck', wreck: 'f_mini_wreck', bones: 'f_mini_wreck', maw: 'f_mini_scribe', kraken: 'f_mini_scribe' };
+const MINI_SPR = {
+  bay: 'f_mini_gold', fog: 'f_mini_fog', coral: 'f_mini_coral', storm: 'f_mini_storm',
+  wreck: 'f_mini_wreck', maw: 'f_mini_scribe', blood: 'f_mini_blood', bones: 'f_mini_bones', kraken: 'f_mini_kraken',
+};
+const BOSS_SPR_BY_SEA = {
+  bay: 'f_mate_bay', fog: 'f_mate_fog', coral: 'f_boss_coral', storm: 'f_boss_storm',
+  wreck: 'f_boss_wreck', maw: 'f_boss', blood: 'f_boss_blood', bones: 'f_boss_bones', kraken: 'f_abyss',
+};
 function foeSpr(type) {
   const sea = run ? run.region : '';
-  if (type === 'mate') return IMG['f_mate_' + sea] ? 'f_mate_' + sea : 'f_mate';
-  if (type === 'boss') return IMG['f_boss_' + sea] ? 'f_boss_' + sea : 'f_boss';
-  if (type === 'mini') {   // 11/29 바다마다 진짜 미니보스 그림 (없으면 색칠 폴백)
+  if (type === 'mate' || type === 'boss') {
+    const bySea = BOSS_SPR_BY_SEA[sea];
+    if (bySea && IMG[bySea]) return bySea;
+    if (IMG['f_boss_' + sea]) return 'f_boss_' + sea;
+    if (IMG['f_mate_' + sea]) return 'f_mate_' + sea;
+    return type === 'mate' ? 'f_mate' : 'f_boss';
+  }
+  if (type === 'mini') {   // 12/01 9개 바다마다 배경에 맞춘 미니보스 그림
     const own = MINI_SPR[sea];
     if (own && IMG[own]) return own;
-    return IMG['f_mini'] ? 'f_mini' : (IMG['f_mate_' + sea] ? 'f_mate_' + sea : 'f_mate');
+    return IMG['f_mini_gold'] ? 'f_mini_gold' : (IMG['f_mini'] ? 'f_mini' : 'f_mate');
   }
   if (type === 'abyss') return IMG['f_abyss'] ? 'f_abyss' : 'f_boss';
   const id = sprOf(type);
@@ -19336,12 +19358,18 @@ const SCENES = {
   a_storm: [['u_anc', 'anc', '번개 냄새가 난다. 놈들이 빠르다. 내 뒤에 서라.']],
   a_wreck: [['u_gun', 'gun', '가라앉은 배에도 총잡이는 남아 있군. 결투라면 지지 않아.']],
   a_maw: [['u_curse', 'curse', '여기가 소용돌이. 내가 서명한 곳이야. 이번엔 계약서를 찢으러 왔다.']],
-  b_bay: [['f_boss', '수금원 두목', '이자는 오늘 밤까지다. 못 내면 뼈로 받아 가지.']],
-  b_fog: [['f_boss', '안개 선장', '지도를 넘겨라, 노아. 내가 가르친 대로 해.']],
-  b_coral: [['f_boss', '산호 무덤지기', '산호는 피를 먹고 자란다. 너희 피도 계약서의 잉크가 될 거다.']],
-  b_storm: [['f_boss', '폭풍 갑판장', '레버를 당겨 봐라. 당길 때마다 빚이 불어나는 소리가 들리지?']],
-  b_wreck: [['f_boss', '쌍둥이 유령선장', '우리는 빚쟁이의 첫 선원. 처음 서명했고 마지막까지 남는다.']],
+  a_blood: [['u_cut', 'cut', '핏빛 달이 떴다. 여기 놈들은 독하게 물어뜯어. 먼저 베고 숨 돌리자.']],
+  a_bones: [['u_anc', 'anc', '고래뼈 묘지다. 놈들이 단단하니 화력을 집중해서 뚫어야 한다.']],
+  a_kraken: [['u_nav', 'nav', '크라켄의 심연이에요. 독기가 짙으니 지원 선원 정화가 필수예요.']],
+  b_bay: [['f_mate_bay', '수금원 두목', '이자는 오늘 밤까지다. 못 내면 뼈로 받아 가지.']],
+  b_fog: [['f_mate_fog', '안개 선장', '지도를 넘겨라, 노아. 내가 가르친 대로 해.']],
+  b_coral: [['f_boss_coral', '산호 무덤지기', '산호는 피를 먹고 자란다. 너희 피도 계약서의 잉크가 될 거다.']],
+  b_storm: [['f_boss_storm', '폭풍 갑판장', '레버를 당겨 봐라. 당길 때마다 빚이 불어나는 소리가 들리지?']],
+  b_wreck: [['f_boss_wreck', '쌍둥이 유령선장', '우리는 빚쟁이의 첫 선원. 처음 서명했고 마지막까지 남는다.']],
   b_maw: [['f_boss', '빚쟁이 선장', '드디어 왔군, 선장. 장부의 마지막 줄이 바로 너다.']],
+  b_blood: [['f_boss_blood', '혈월의 약탈왕', '핏빛 달 아래 계약은 피로 갚는다. 갑판을 붉게 적셔 주지.']],
+  b_bones: [['f_boss_bones', '백골 리바이어던', '고래뼈 아래 잠든 배들의 원한을 받아라.']],
+  b_kraken: [['f_abyss', '심연의 크라켄 군주', '심연의 끝까지 왔군. 이제 내 촉수가 장부를 대신한다.']],
   c_bay: [
     ['lever', '', '수금원 두목의 장부 조각을 주웠다. 네 이름 바로 위에 낯익은 이름이 적혀 있다. 외눈 마리의 아버지.'],
     ['u_cut', 'cut', '아버지는 아직 이 바다 어딘가에 있어. 끝까지 따라간다.'],

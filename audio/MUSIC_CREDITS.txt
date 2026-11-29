@@ -1,41 +1,34 @@
-# 「해골 레버 (Skull Lever)」 Music Credits & License Record
+# 해골 레버 v2 (Skull Lever v2) — 오디오 라이선스 및 크레딧
+# 모든 수록 음원은 상업적 유료 게임(Steam 포함) 배포가 합법적인 CC-BY 4.0 / CC0 / 유료 라이선스 음원입니다.
+# 최종 갱신: 2026-11-29 (구우 님 14개 장면 직접 청음 선별판 · 전 트랙 -17.5 LUFS · 44.1kHz · 128kbps MP3)
 
-모든 수록 BGM은 **유료 정품 상업 라이선스 에셋(Gamemaster Audio Pro)** 및 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 정식 음원이며, 아래 크레딧을 게임 내 크레딧 화면 및 스토어 설명에 표기하는 조건으로 **스팀(Steam) 유료 상업 출시가 100% 합법**입니다.
+## 1. Scott Buckley (CC BY 4.0 — https://www.scottbuckley.com.au/)
+- "Three Sheets to the Wind" — [타이틀 · 빚 장부: `audio/bgm/bgm_tavern.mp3`]
+- "Vanguard" — [1막 · 해골만: `audio/bgm/bgm_sea_bay.mp3`]
+- "Juggernaut" — [폭풍 띠: `audio/bgm/bgm_sea_storm.mp3`]
+- "Permafrost" — [유령선 묘지: `audio/bgm/bgm_sea_wreck.mp3`]
+- "Omega" — [3막 최종 보스 (밤 30+): `audio/bgm/bgm_boss_final.mp3`]
+- "Goliath" — [심연 3 · 크라켄의 심연: `audio/bgm/bgm_sea_kraken.mp3`]
 
-> **OST 컨셉 (2026-11-29 맵별 음산·공포 개편)**: 바다(맵) 구역마다 고유한 음산·공포 BGM이 재생되며, 유료 애셋(`sfx_master_library_20261129`)의 공포 음악·유령선·심연 드론을 최우선으로 믹싱·배치하고, 미니보스·찐보스전 전용 공포 테마를 분리했습니다. 타이틀·빚장부는 구우 님 합격 기준곡 *Titan* 유지.
-
----
-
-## Gamemaster Audio Pro Sound Collection v1.3 (유료 상업 라이선스 정품 · 주문번호 `GMA2237760639`)
-- `audio/bgm/bgm_sea_bay.mp3` — **해골만 전용**: `Darkness Falls` + `LowDrone1` 가공·마스터링(128kbps MP3 빌드 포함 배포)
-- `audio/bgm/bgm_sea_wreck.mp3` — **유령선 묘지 전용**: `Strange Ghostly Ambience` + `Dungeon Ambient` + `The Dread` 레이어 마스터링
-- `audio/bgm/bgm_sea_maw.mp3` — **소용돌이 심연 전용**: `Dark Portal Wind` + `LowDrone1` + `Unseen Horrors` 레이어 마스터링
-- `audio/bgm/bgm_sea_fog.mp3` / `bgm_sea_coral.mp3` / `bgm_sea_storm.mp3` / `bgm_miniboss.mp3` — 동굴·심해·뇌운·저음 공포 드론 레이어
-- `audio/sfx/sfx_*.mp3` (19종) — 다크 해적 전 구간 효과음 (원본 `.wav` 단독 재배포 금지 준수)
-
-## Kevin MacLeod (incompetech.com) — CC BY 4.0
-Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/)
-
+## 2. Kevin MacLeod — incompetech.com (CC BY 4.0)
 - "Gathering Darkness" — [안개 해협: `audio/bgm/bgm_sea_fog.mp3`]
 - "Echoes of Time v2" — [산호 무덤: `audio/bgm/bgm_sea_coral.mp3`]
-- "Apprehension" — [폭풍 띠: `audio/bgm/bgm_sea_storm.mp3`]
-- "The Dread" — [유령선 묘지 레이어: `audio/bgm/bgm_sea_wreck.mp3`]
-- "Unseen Horrors" — [소용돌이 심연 레이어: `audio/bgm/bgm_sea_maw.mp3`]
-- "Nerves" — [미니보스 (밤 5·15·25): `audio/bgm/bgm_miniboss.mp3`]
+- "Unseen Horrors" (Dark Portal Wind + LowDrone1 가공 레이어) — [소용돌이 심연: `audio/bgm/bgm_sea_maw.mp3`]
+- "Clash Defiant" — [미니보스 (밤 5·15·25): `audio/bgm/bgm_miniboss.mp3`]
 - "Black Vortex" — [2막 찐보스 (밤 20): `audio/bgm/bgm_boss_act2.mp3`]
+- "Dark Times" — [심연 2 · 고래뼈 묘지: `audio/bgm/bgm_sea_bones.mp3`]
 
-## PeriTune / Sei Mutsuki (https://peritune.com) — CC BY 4.0 / Commercial Free
-- "Nightmare" by PeriTune — [1막 찐보스 (밤 10): `audio/bgm/bgm_boss_act1.mp3`]
-- "Gothic Dark" by PeriTune — [3막 최종 보스 (밤 30+): `audio/bgm/bgm_boss_final.mp3`]
+## 3. PeriTune — peritune.com (CC BY 4.0)
+- "Nightmare" — [1막 찐보스 (밤 10): `audio/bgm/bgm_boss_act1.mp3`]
+- "Entangle" — [심연 1 · 핏빛 바다: `audio/bgm/bgm_sea_blood.mp3`]
 
-## Scott Buckley (www.scottbuckley.com.au) — CC BY 4.0
-- "Titan" by Scott Buckley — [타이틀 · 빚 장부 (유지): `audio/bgm/bgm_tavern.mp3`]
+## 4. 효과음(SFX) 및 바다 환경음
+- GameMaster Audio Pro Sound Collection (유료 상업 라이선스 · 가공된 128kbps MP3만 빌드 배포, 원본 WAV 미포함)
+- OpenGameArt CC0 SFX Pack
 
----
-
-## 백업 보관
+## 5. 이전 BGM 백업 보관 (삭제 없음)
+- 직전 공포 드론 OST 백업: `audio/bgm_horror1_backup/`
 - 이전 한스 짐머 OST 백업: `audio/bgm_zimmer_backup/`
-- 이전 Kevin MacLeod 다크 OST 백업: `audio/bgm_dark1_backup/`
-- 이전 켈틱/파티풍 OST 백업: `audio/bgm_party_backup/`
-- 이전 로컬 AI BGM 백업: `audio/bgm_ai_backup/`
-- 이전 효과음 백업: `audio/sfx_old_backup/`
+- 이전 다크 OST 백업: `audio/bgm_dark1_backup/`
+- 이전 오컬트 4/4 백업: `audio/bgm_legacy_unused/`
+- 폭풍 띠 빗소리·천둥 믹스 시안 3종: `audio/candidates_storm/`
