@@ -1312,8 +1312,8 @@ html.rot, html.rot body { overflow: hidden; }
       <div id="benchList" aria-label="대기 선원" hidden></div>
       <div class="cw-row">
         <button id="btnEven" type="button" title="대기 선원 최대 5명 → 같은 종 중 가장 낮은 Lv부터 골고루 (같은 종이 없으면 출전 중 가장 낮은 Lv)">균등 분배</button>
-        <button id="btnAuto" type="button" title="대기 선원 최대 5명 → 같은 종 중 최고 Lv (같은 종이 없으면 출전 중 최고 Lv)">최고 Lv 몰아주기</button>
-        <button id="btnFeedSelected" type="button" title="대기 선원 최대 5명 → 고른 선원">선택 선원에 몰아주기</button>
+        <button id="btnAuto" type="button" title="대기 선원 최대 5명 → 출전 중 최고 Lv 선원에게 집중 몰아주기 (동률 시 같은 종 우선)">최고 Lv 몰아주기</button>
+        <button id="btnFeedSelected" type="button" title="대기 선원 최대 5명 → 지금 고른 선원 1명에게 몰아주기">선택 선원에 몰아주기</button>
         <button id="btnManualMerge" type="button" title="① 키울 선원 고르기 → ② 먹일 재료 누르기 (갑판 선원을 먼저 눌러 두면 ①은 건너뜀)">선원 키우기</button>
         <button id="btnDeploy" type="button" hidden>출전 교대</button>
         <button id="btnCrewCancel" type="button" hidden>취소</button>
@@ -11426,9 +11426,11 @@ function autoTarget(run, feeder, mode, force) {
   const same = lineup.filter((u) => u.type === feeder.type);
   const role = roleOf(feeder.type), rest = lineup.filter((u) => !comboFor(feeder, u));
   const sameRole = rest.filter((u) => roleOf(u.combo && COMBOS[u.combo] ? COMBOS[u.combo].base : u.type) === role);
-  const pool = same.length ? same : sameRole.length ? sameRole : rest;
+  // 12/01 최고 Lv 몰아주기('high')는 역할/종 분산 없이 출전 중 진짜 최고 레벨 선원에게 집중 (동률 시 같은 종 → 레벨업 직전 우선)
+  const pool = mode === 'high' ? (rest.length ? rest : lineup) : (same.length ? same : sameRole.length ? sameRole : rest);
   const left = (u) => xpNeed(u.level) - u.xp;
-  const sorter = mode === 'high' ? (x, y) => y.level - x.level || left(x) - left(y)
+  const sorter = mode === 'high'
+    ? (x, y) => y.level - x.level || (y.type === feeder.type ? 1 : 0) - (x.type === feeder.type ? 1 : 0) || left(x) - left(y)
     : mode === 'even' ? (x, y) => x.level - y.level || x.xp - y.xp
     : (x, y) => left(x) - left(y) || y.level - x.level;
   return pool.slice().sort(sorter)[0] || null;
@@ -15854,13 +15856,16 @@ function renderBatchTags() {
     n.style.transform = `translate(${FIELD_X + v.x * PX}px,${FIELD_Y + (v.bounds.top - 14) * PX}px) translate(-50%,-100%)`;
   }
 }
+function batchDonors(fixed) {
+  return benchCrew().filter((u) => u !== fixed && !SL.autoProtected(u)).slice(0, FEED_LIMIT);
+}
 /* 자동 분배(doAutoMerge)를 복사본에서 그대로 돌려 본다 → 어떤 출전 선원이 어떻게 변하는지 */
 function previewBatchMerge(mode) {
   const out = new Map();
   if (!run || phase !== 'prep' || busy || !modal.hidden || crewAction) return out;
   const fixed = mode === 'selected' ? findCrewKey(pinKey) : null;
   if (mode === 'selected' && (!fixed || fixed.level >= SL.CFG.maxLevel)) return out;
-  const donors = benchCrew().filter((u) => u !== fixed).slice(0, FEED_LIMIT);
+  const donors = batchDonors(fixed);
   const sim = Object.assign({}, run, { crew: JSON.parse(JSON.stringify(run.crew)), stats: Object.assign({}, run.stats) });
   const live = new Map(run.crew.map((u) => [u.id, u]));
   for (const donor of donors) {
@@ -17789,7 +17794,7 @@ function doMerge(aId, bId, mode, spot, batch = false) {
     floatNum(p.fuseSpec ? `✦ ${p.fuseSpec.title}특화 융합!` : '✦ 특화 강화!', fieldStage(v2.x, v2.y, 42), EVO_PAL.teal);
     MVFX.play('combo', v2.x, v2.y, { scale: 1.1, speed: 1.2 }); sfx('starUp');
   }, 180);
-  sfx('merge');
+  if (!batch) sfx('merge');
   if (!batch && v) {
     addFx('holy/heal', v.x, v.y);
     if (p.starUp > 0) { sfx('starUp'); addFx('ui/level-up', v.x, v.y, { text: '★' + p.star }); MVFX.play('combo', v.x, v.y, { scale: 1.08, speed: 1.2 }); }
@@ -17798,8 +17803,7 @@ function doMerge(aId, bId, mode, spot, batch = false) {
     floatNum(p.up ? `Lv ${p.level}!` : `경험치 +${p.xp}`, fieldStage(v.x, v.y, 24), p.up ? '#f5c542' : '#6fd08c');
     if (p.notes.length) setTimeout(() => floatNum(p.notes.join(', '), fieldStage(v.x, v.y, 34), '#fff0a8'), 250);
   }
-  pinKey = 'c' + bId;
-  if (!batch) { hideTip('merge'); afterChange(); coach.emit('merge'); }
+  if (!batch) { pinKey = 'c' + bId; hideTip('merge'); afterChange(); coach.emit('merge'); }
   return p;
 }
 /* 11/29 Lv6·9·12 첫 도달: 갑판 위 진화 토스트 + 광선 (합성·전투·주문서 어디서 올랐든 한 번) */
@@ -17885,7 +17889,9 @@ function renderCrewTools() {
   }
   const even = $('#btnEven'), highest = $('#btnAuto'), selected = $('#btnFeedSelected'), merge = $('#btnManualMerge'), deploy = $('#btnDeploy');
   even.hidden = highest.hidden = selected.hidden = !bench.length;
-  even.disabled = highest.disabled = locked || !bench.some((u) => SL.autoTarget(run, u, 'even'));
+  const freeDonors = batchDonors(null);
+  even.disabled = locked || !freeDonors.some((u) => SL.autoTarget(run, u, 'even'));
+  highest.disabled = locked || !freeDonors.some((u) => SL.autoTarget(run, u, 'high'));
   // 11/28 대기 칸 접기/펼치기: 대기 선원은 갑판 뒤쪽에 서 있으므로 아래 카드 목록은 기본 접힘
   const toggle = $('#btnBenchToggle');
   toggle.hidden = !bench.length;
@@ -17893,7 +17899,9 @@ function renderCrewTools() {
   toggle.setAttribute('aria-expanded', String(!benchFolded));
   box.classList.toggle('folded', benchFolded);
   if (benchFolded) list.hidden = true;
-  selected.disabled = locked || !picked || picked.level >= SL.CFG.maxLevel || !bench.some((u) => u !== picked);
+  const selDonors = picked ? batchDonors(picked) : [];
+  selected.disabled = locked || !picked || picked.level >= SL.CFG.maxLevel || !selDonors.length;
+  selected.title = picked ? `대기 선원 최대 5명 → ${pickedName}에게 몰아주기` : '먼저 키울 선원을 클릭하세요';
   merge.disabled = locked || run.crew.length < 2;
   deploy.hidden = !picked || !bench.includes(picked);
   deploy.disabled = locked;
@@ -17901,16 +17909,16 @@ function renderCrewTools() {
 }
 /* 11/28 대기 선원 먹이기 세 가지:
    'even' = 균등 분배 (선원마다 같은 선원 중 가장 낮은 Lv → 없으면 출전 전체에서 가장 낮은 Lv)
-   'high' = 최고 Lv 몰아주기 (선원마다 같은 선원 중 최고 Lv → 없으면 출전 전체 최고 Lv)
+   'high' = 최고 Lv 몰아주기 (출전 중 최고 Lv 선원에게 집중 몰아주기 · 동률 시 같은 종 우선)
    'selected' = 고른 선원 하나에 몰아주기 */
 function doAutoMerge(mode = 'high') {
   if (phase !== 'prep' || busy || !modal.hidden || crewAction) return;
   const fixed = mode === 'selected' ? findCrewKey(pinKey) : null;
   if (mode === 'selected' && (!fixed || fixed.level >= SL.CFG.maxLevel)) return;
   const bench = benchCrew().filter((u) => u !== fixed);
-  const donors = bench.filter((u) => !SL.autoProtected(u)).slice(0, FEED_LIMIT);   // 11/29 B1: 고정 몰아주기도 특화 정예는 재료로 쓰지 않는다
+  const donors = batchDonors(fixed);   // 12/01 미리보기·버튼 활성·실행 3곳 동일 기준 (특화 정예 자동 보호)
   if (!donors.length && bench.length) { crewNote = '특화 정예는 자동 재료 제외 · 직접 끌어 합치기'; afterChange(); return; }
-  let fed = 0;
+  let fed = 0, lastTarget = fixed;
   for (const donor of donors) {
     const target = fixed || SL.autoTarget(run, donor, mode === 'even' ? 'even' : 'high');
     if (!target || target.level >= SL.CFG.maxLevel) continue;
@@ -17918,6 +17926,7 @@ function doAutoMerge(mode = 'high') {
     const vd = pv.get('c' + donor.id), lv0 = target.level, s0 = SL.crewStats(run, target);
     const p = doMerge(donor.id, target.id, undefined, undefined, true);
     if (!p) continue;
+    lastTarget = target;
     const s1 = SL.crewStats(run, target), pc = (a, b) => (b > 0 ? Math.round((a / b - 1) * 100) : 0);
     const lines = [`+${p.xp} XP`];
     if (target.level > lv0) lines.push(`▲ Lv ${lv0}→${target.level}`);
@@ -17928,6 +17937,7 @@ function doAutoMerge(mode = 'high') {
     fed++;
   }
   if (!fed) return;
+  if (lastTarget) pinKey = 'c' + lastTarget.id;
   crewNote = `${fed}명 합성 완료`;
   hideTip('merge');
   afterChange();
