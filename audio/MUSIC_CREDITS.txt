@@ -4,15 +4,15 @@
 
 ## 1. Scott Buckley (CC BY 4.0 — https://www.scottbuckley.com.au/)
 - "Three Sheets to the Wind" — [타이틀 · 빚 장부: `audio/bgm/bgm_tavern.mp3`]
-- "Vanguard" — [1막 · 해골만: `audio/bgm/bgm_sea_bay.mp3`]
-- "Juggernaut" — [폭풍 띠: `audio/bgm/bgm_sea_storm.mp3`]
 - "Permafrost" — [유령선 묘지: `audio/bgm/bgm_sea_wreck.mp3`]
 - "Omega" — [3막 최종 보스 (밤 30+): `audio/bgm/bgm_boss_final.mp3`]
 - "Goliath" — [심연 3 · 크라켄의 심연: `audio/bgm/bgm_sea_kraken.mp3`]
 
 ## 2. Kevin MacLeod — incompetech.com (CC BY 4.0)
+- "Ossuary 2 - Turn" — [1막 · 해골만: `audio/bgm/bgm_sea_bay.mp3`]
 - "Gathering Darkness" — [안개 해협: `audio/bgm/bgm_sea_fog.mp3`]
 - "Echoes of Time v2" — [산호 무덤: `audio/bgm/bgm_sea_coral.mp3`]
+- "Stormfront" (+ 폭우·천둥 낙뢰 마스터링 레이어) — [폭풍 띠: `audio/bgm/bgm_sea_storm.mp3`]
 - "Unseen Horrors" (Dark Portal Wind + LowDrone1 가공 레이어) — [소용돌이 심연: `audio/bgm/bgm_sea_maw.mp3`]
 - "Clash Defiant" — [미니보스 (밤 5·15·25): `audio/bgm/bgm_miniboss.mp3`]
 - "Black Vortex" — [2막 찐보스 (밤 20): `audio/bgm/bgm_boss_act2.mp3`]

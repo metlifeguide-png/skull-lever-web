@@ -14349,8 +14349,8 @@ const AUD = (() => {
     boss1: ['bgm_boss_act1'], boss2: ['bgm_boss_act2'], boss3: ['bgm_boss_final'],   // 밤 10 · 20 · 30 (Nightmare / Black Vortex / Omega)
   };
   const SEA_ZONE = { bay: 'sea_bay', fog: 'sea_fog', coral: 'sea_coral', storm: 'sea_storm', wreck: 'sea_wreck', maw: 'sea_maw', blood: 'sea_blood', bones: 'sea_bones', kraken: 'sea_kraken' };
-  // 바다 환경음 루프 (파도·바람 / 폭풍·비). 폭풍 띠는 빗소리·바람이 잘 들리게 살짝 보강
-  const AMB = { storm: ['sfx_amb_storm', 0.19, 0.24], wreck: ['sfx_amb_storm', 0.12, 0.16], maw: ['sfx_amb_storm', 0.12, 0.16], bay: ['sfx_amb_sea', 0.11, 0.14], fog: ['sfx_amb_sea', 0.11, 0.14], coral: ['sfx_amb_sea', 0.11, 0.14], blood: ['sfx_amb_storm', 0.14, 0.18], bones: ['sfx_amb_sea', 0.11, 0.14], kraken: ['sfx_amb_storm', 0.15, 0.19] };
+  // 바다 환경음 루프 (파도·바람 / 폭풍·비). 폭풍 띠는 BGM 자체에 폭우·천둥이 섞여 있어 은은하게만
+  const AMB = { storm: ['sfx_amb_storm', 0.06, 0.09], wreck: ['sfx_amb_storm', 0.12, 0.16], maw: ['sfx_amb_storm', 0.12, 0.16], bay: ['sfx_amb_sea', 0.11, 0.14], fog: ['sfx_amb_sea', 0.11, 0.14], coral: ['sfx_amb_sea', 0.11, 0.14], blood: ['sfx_amb_storm', 0.14, 0.18], bones: ['sfx_amb_sea', 0.11, 0.14], kraken: ['sfx_amb_storm', 0.15, 0.19] };
   let ambEl = null, ambKey = '';
   const ambSpec = () => (!want || save.muted || phase === 'boot' || !run || run.result ? null : AMB[run.region] || AMB.bay);
   const ambVol = (sp) => clamp(vols().master * Math.max(vols().music, vols().sfx) * sp[1], 0, sp[2]);
@@ -14424,7 +14424,7 @@ const AUD = (() => {
     const t = list[idx % list.length];
     if (!ok || bad.has(t)) { drop(false); synthOn(); return; }
     drop(smooth);
-    const a = new Audio(`audio/bgm/${t}.mp3?v=curated1`);
+    const a = new Audio(`audio/bgm/${t}.mp3?v=mx1snd1j`);
     a.loop = list.length <= 1;
     a.volume = 0;
     el = a; cur = t; curZone = z; zIdx = idx % list.length;
