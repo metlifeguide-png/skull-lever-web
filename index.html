@@ -1161,6 +1161,79 @@ html.rot, html.rot body { overflow: hidden; }
 
 #flyLayer .num.sk.ult { font-size: 23px; color: #f5c542; padding: 2px 10px; background: rgba(24, 14, 6, .78); border: 2px solid #d6a420; text-shadow: 0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; box-shadow: 0 0 12px rgba(245, 197, 66, .45); }
 #flyLayer .num.sk.ult.king { font-size: 27px; color: #fff3c4; border-color: #f5c542; background: linear-gradient(90deg, rgba(104, 24, 20, .88), rgba(74, 46, 10, .92), rgba(104, 24, 20, .88)); box-shadow: 0 0 18px rgba(245, 197, 66, .7); }
+
+/* 11/29 항로 갈림길 지도: 1280×720 한 화면 (스크롤 없음). 제목·다음 밤 한 줄 압축, 지도 높이 200 */
+#modal.route-pick { padding: 58px 0 8px; gap: 8px; overflow: hidden; }
+#modal.route-pick .rm-head { display: flex; align-items: baseline; gap: 14px; }
+#modal.route-pick h2 { font-size: 32px; line-height: 1.1; }
+#modal.route-pick .rm-head p { font-size: 16px; }
+#modal.route-pick .next-night { grid-template-columns: auto auto 1fr; gap: 2px 10px; padding: 4px 14px; max-width: 1100px; font-size: 15px; line-height: 1.3; }
+#modal.route-pick .next-night .nn-f { grid-column: auto; }
+#modal.route-pick .next-night .nn-f i { font-size: 13px; }
+#modal.route-pick .next-night .nn-rule { grid-column: 1 / 4; font-size: 14px; }
+#modal.route-pick .sea-map { height: 208px; background: rgba(10, 16, 24, .92); }
+#modal.route-pick .sea-map .act-lab { font-size: 13px; }
+#modal.route-pick .mnode { width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 16px; line-height: 28px; }
+#modal.route-pick .mnode.boss { width: 42px; height: 42px; margin: -21px 0 0 -21px; font-size: 21px; line-height: 36px; }
+#modal.route-pick .map-legend { font-size: 13px; }
+#modal.route-pick .map-picks { gap: 14px; }
+#modal.route-pick .map-picks .pick { width: 290px; min-height: 0; padding: 8px 12px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 2px; align-items: center; text-align: left; }
+#modal.route-pick .map-picks .pick .mico { grid-row: 1 / 3; font-size: 32px; }
+#modal.route-pick .map-picks .pick h4 { font-size: 22px; }
+#modal.route-pick .map-picks .pick span { font-size: 14px; line-height: 1.3; }
+#modal.route-pick .map-picks .pick:hover { transform: translateY(-3px); }
+
+/* 11/29 빚 장부 4갈래 순차 스킬 트리 (1280×720 한 화면, 스크롤 없음). 황동금 #f5c542 · 청록 #52c4b0 · 다크우드 */
+#modal.ledger-tree { justify-content: flex-start; padding: 56px 0 10px; gap: 10px; background: rgba(12, 7, 4, .97); overflow: hidden; }
+#modal.ledger-tree .lt-top { width: 1126px; display: flex; align-items: center; gap: 16px; }
+#modal.ledger-tree .lt-top h2 { font-size: 34px; line-height: 1; white-space: nowrap; }
+#modal.ledger-tree .lt-debt { font-size: 17px; color: var(--dim); white-space: nowrap; }
+#modal.ledger-tree .lt-debt b { font-size: 22px; font-weight: 400; color: var(--gold); }
+.lt-tabs { margin-left: auto; display: flex; gap: 6px; }
+.lt-tab { display: flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 17px; color: var(--bone); background: #1e140d; border: 3px solid #000; box-shadow: inset 0 0 0 1px #4a3a26; }
+.lt-tab small { font-family: var(--f-ui); font-size: 13px; color: var(--dim); }
+.lt-tab canvas { image-rendering: pixelated; }
+.lt-tab.on { color: #fff3d1; background: linear-gradient(#5a3e14, #3a2610); box-shadow: inset 0 0 0 2px #f5c542; }
+.lt-tab.on small { color: #f5c542; }
+.lt-tab:hover:not(.on) { filter: brightness(1.18); }
+.lt-board { position: relative; flex: none; box-sizing: content-box; width: 1120px; height: 360px; border: 3px solid #000; box-shadow: inset 0 0 0 1px #4a3a26; background: radial-gradient(ellipse at 30% 50%, rgba(58, 40, 22, .55), rgba(16, 10, 6, .9)), #140d08; }
+.lt-board svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.lt-node { position: absolute; width: 150px; height: 48px; box-sizing: border-box; display: grid; grid-template-columns: 26px 1fr; grid-template-rows: 1fr auto; column-gap: 6px; align-items: center; padding: 3px 18px 3px 6px; text-align: left; font-size: 15px; line-height: 1.1; color: #b6a387; background: #221710; border: 2px solid #4e3c28; }
+.lt-node .lt-ico { grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; font-style: normal; }
+.lt-node .lt-ico .uico { width: 22px; height: 22px; margin: 0; vertical-align: 0; }
+.lt-node .lt-ico canvas { max-width: 26px; max-height: 26px; image-rendering: pixelated; }
+.lt-node b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt-node .lt-pips { font-family: var(--f-ui); font-size: 10px; font-style: normal; letter-spacing: 1px; color: #6e5a40; }
+.lt-node .lt-star { position: absolute; right: 4px; top: 2px; font-size: 13px; font-style: normal; color: #b8811c; }
+.lt-node .lt-lock { position: absolute; right: 3px; bottom: 3px; margin: 0; }
+.lt-node:hover:not(.sel) { filter: brightness(1.18); }
+.lt-node.lock { color: #75664f; background: #19120c; border-color: #3a2e22; }
+.lt-node.lock .lt-ico { opacity: .45; filter: grayscale(1); }
+.lt-node.avail { color: #dff8f2; border-color: #52c4b0; box-shadow: 0 0 0 1px rgba(82, 196, 176, .35); }
+.lt-node.own { color: #f0dfb8; background: #2e2112; border-color: #b8811c; }
+.lt-node.own .lt-pips, .lt-node.full .lt-pips { color: #f5c542; }
+.lt-node.full { color: #fff3d1; background: linear-gradient(#4a3510, #2c1f0c); border-color: #f5c542; }
+.lt-node.keystone { border-width: 4px; border-style: double; border-color: #8a6a2a; }
+.lt-node.keystone .lt-star { color: #f5c542; }
+.lt-node.keystone.lock { border-color: #4e3c28; }
+.lt-node.keystone.lock .lt-star { color: #6e5528; }
+.lt-node.keystone.avail { border-color: #52c4b0; }
+.lt-node.keystone.own, .lt-node.keystone.full { border-color: #f5c542; box-shadow: 0 0 10px rgba(245, 197, 66, .4); }
+.lt-node.sel { outline: 2px solid #fff0a8; outline-offset: 2px; }
+.lt-detail { width: 1126px; min-height: 112px; box-sizing: border-box; display: flex; align-items: center; gap: 18px; padding: 10px 16px; background: linear-gradient(#261910, #1b110b); border: 3px solid #000; box-shadow: inset 0 0 0 1px rgba(245, 197, 66, .25); }
+.lt-detail .ld-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lt-detail h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 24px; font-weight: 400; color: var(--gold); }
+.lt-detail h3 small { font-family: var(--f-ui); font-size: 16px; color: var(--dim); }
+.lt-detail .ld-badge { display: inline-flex; align-items: center; padding: 1px 8px; font-size: 13px; font-style: normal; line-height: 1.4; border: 1px solid; }
+.lt-detail .ld-badge.key { color: #f5c542; background: #4a3510; border-color: #f5c542; }
+.lt-detail .ld-badge.kit { color: #ffe29a; background: #3b2710; border-color: rgba(245, 197, 66, .45); }
+.lt-detail .ld-badge.always { color: #a8f0e0; background: #1d3530; border-color: rgba(111, 208, 184, .35); }
+#modal .lt-detail p { font-size: 16px; line-height: 1.35; color: var(--text); }
+#modal .lt-detail p.ld-next { color: #9ce6d4; }
+#modal .lt-detail p.ld-need { color: #ffb09a; }
+.lt-detail .ld-btns { flex: none; width: 240px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+#modal .lt-detail .ld-btns .big { font-size: 22px; padding: 8px 14px; }
+#modal .lt-detail .ld-btns button:not([class]) { font-size: 17px; padding: 4px 14px; }
 </style>
 </head>
 <body>
@@ -10215,18 +10288,19 @@ function curseFx(t) {
 /* 빚 장부 (시안 9.1): 절반은 새것을 여는 칸(kind), 절반은 숫자 강화. cost = base * grow^단계 */
 const LEDGER = {
   // 새 얼굴: 선원이 합류한다
-  c_drum: { name: '북 치는 바질', kind: 'crew', ref: 'drum', max: 1, base: 80, grow: 1, fx: () => '합류: 출전해 있으면 모든 선원의 공격 속도 +12%' },
+  // 11/29 4갈래 순차 트리: need = 같은 트리 안의 부모 칸 (LEDGER_TREES 참고). 키·효과·값은 그대로
+  c_drum: { name: '북 치는 바질', kind: 'crew', ref: 'drum', max: 1, base: 80, grow: 1, fx: () => '합류: 출전해 있으면 모든 선원의 공격 속도 +12%', need: 'codex' },
   c_pois: { name: '독약사 미라', kind: 'crew', ref: 'pois', max: 1, base: 140, grow: 1, fx: () => '합류: 맞은 적이 독으로 계속 피해를 입는다', need: 'c_drum' },
   c_jack: { name: '도박꾼 잭', kind: 'crew', ref: 'jack', max: 1, base: 220, grow: 1, fx: () => '합류: 판돈이 클수록 강해진다', need: 'c_pois' },
-  c_shld: { name: '방패잡이 올가', kind: 'crew', ref: 'shld', max: 1, base: 100, grow: 1, fx: () => '합류: 전투마다 처음 4번의 타격을 막는다' },
+  c_shld: { name: '방패잡이 올가', kind: 'crew', ref: 'shld', max: 1, base: 100, grow: 1, fx: () => '합류: 전투마다 처음 4번의 타격을 막는다', need: 'codex' },
   c_harp: { name: '작살잡이 로사', kind: 'crew', ref: 'harp', max: 1, base: 160, grow: 1, fx: () => '합류: 맨 뒤의 적부터 노리고 보스에게 강하다', need: 'c_shld' },
   c_twin: { name: '쌍둥이 톰과 팀', kind: 'crew', ref: 'twin', max: 1, base: 240, grow: 1, fx: () => '합류: 줄이 맞으면 둘이 함께 온다', need: 'c_harp' },
   // 항로 개척: 새 바다
   sea_fog: { name: '안개 해협 항로', kind: 'sea', ref: 'fog', max: 1, base: 100, grow: 1, fx: () => '1막에서 안개 해협으로 갈 수 있다 (새 해골 2종, 새 보스)' },
-  sea_storm: { name: '폭풍 띠 항로', kind: 'sea', ref: 'storm', max: 1, base: 180, grow: 1, fx: () => '후보가 세 곳이면 폭풍 띠는 항상 나온다. 유령선 묘지 개척의 조건' },
+  sea_storm: { name: '폭풍 띠 항로', kind: 'sea', ref: 'storm', max: 1, base: 180, grow: 1, fx: () => '후보가 세 곳이면 폭풍 띠는 항상 나온다. 유령선 묘지 개척의 조건', need: 'sea_fog' },
   sea_wreck: { name: '유령선 묘지 항로', kind: 'sea', ref: 'wreck', max: 1, base: 260, grow: 1, fx: () => '2막에 유령선 묘지가 나온다 (새 해골 2종, 새 보스)', need: 'sea_storm' },
   // 레버 수집: 출항할 때 고르는 규칙
-  lv_gold: { name: '황금 레버', kind: 'lever', ref: 'gold', max: 1, base: 120, grow: 1, fx: () => LEVERS.gold.text },
+  lv_gold: { name: '황금 레버', kind: 'lever', ref: 'gold', max: 1, base: 120, grow: 1, fx: () => LEVERS.gold.text, need: 'nudge' },
   lv_bone: { name: '뼈 레버', kind: 'lever', ref: 'bone', max: 1, base: 160, grow: 1, fx: () => LEVERS.bone.text, need: 'lv_gold' },
   lv_heavy: { name: '무거운 레버', kind: 'lever', ref: 'heavy', max: 1, base: 200, grow: 1, fx: () => LEVERS.heavy.text, need: 'lv_bone' },
   lv_parrot: { name: '앵무새 레버', kind: 'lever', ref: 'parrot', max: 1, base: 240, grow: 1, fx: () => LEVERS.parrot.text, need: 'lv_heavy' },
@@ -10240,7 +10314,7 @@ const LEDGER = {
   xp0: { name: '선원 교육', max: 3, base: 120, grow: 1.8, fx: (r) => `매일 밤 첫 합성에 경험치 +${r}`, need: 'codex' },
   vet: { name: '노련한 선원', max: 3, base: 180, grow: 1.8, fx: (r) => `시작 선원 2명이 레벨 ${1 + r}로 시작`, need: 'xp0' },
   // v2 메타 다이어트: 숫자 강화는 한 칸에 +10~15%p 안쪽, 나머지는 '여는 것' 위주
-  shiny: { name: '반짝이는 바다', max: 3, base: 70, grow: 1.8, fx: (r) => `빛나는 선원이 나올 확률 +${3 * r}%p`, need: 'codex' },
+  shiny: { name: '반짝이는 바다', max: 3, base: 70, grow: 1.8, fx: (r) => `빛나는 선원이 나올 확률 +${3 * r}%p`, need: 'xp0' },
   // 레버와 해골
   nudge: { name: '기름칠한 레버', max: 3, base: 60, grow: 2.0, fx: (r) => `밤마다 밀기 +${r}회` },
   holy: { name: '첫 밤의 성수', max: 1, base: 60, grow: 1, fx: () => '항해 첫 밤은 성수를 마신 채 시작 (평온 해골 없음, 분노 한 번 늦게)' },
@@ -10249,28 +10323,61 @@ const LEDGER = {
   // 금화와 항구
   shop: { name: '항구 단골', max: 3, base: 50, grow: 2.0, fx: (r) => `항구 진열 +${r}칸 (하룻밤 물품)` },
   reroll: { name: '단골 할인', max: 1, base: 70, grow: 1, fx: () => '항구 다시 진열 첫 번은 공짜', need: 'shop' },
-  gold0: { name: '선금', max: 4, base: 50, grow: 1.7, fx: (r) => `항해를 금화 ${30 * r}으로 시작`, need: 'shop' },
-  interest: { name: '고리대금', max: 3, base: 90, grow: 1.9, fx: (r) => `항구에 들를 때 금화 10마다 +1 (최대 +${5 * r})`, need: 'shop' },
-  coinv: { name: '금화 냄새', max: 3, base: 70, grow: 1.8, fx: (r) => `금화 그림의 판돈 +${12 * r}%`, need: 'interest' },
+  gold0: { name: '선금', max: 4, base: 50, grow: 1.7, fx: (r) => `항해를 금화 ${30 * r}으로 시작`, need: 'reroll' },
+  interest: { name: '고리대금', max: 3, base: 90, grow: 1.9, fx: (r) => `항구에 들를 때 금화 10마다 +1 (최대 +${5 * r})`, need: 'gold0' },
+  coinv: { name: '금화 냄새', max: 3, base: 70, grow: 1.8, fx: (r) => `금화 그림의 판돈 +${12 * r}%`, need: 'gold0' },
   bountyL: { name: '현상금 허가증', max: 3, base: 70, grow: 1.8, fx: (r) => `해골 현상금 +${10 * r}%`, need: 'coinv' },
-  pot: { name: '두둑한 판돈', max: 4, base: 60, grow: 1.65, fx: (r) => `이긴 밤 판돈 +${6 * r}%`, need: 'coinv' },
-  // 출항 준비
-  pick: { name: '선원 모집 공고', kind: 'sys', max: 1, base: 80, grow: 1, fx: () => '출항 때 첫 선원 1명을 3명 중에서 고른다', need: 'codex' },
+  pot: { name: '두둑한 판돈', max: 4, base: 60, grow: 1.65, fx: (r) => `이긴 밤 판돈 +${6 * r}%`, need: 'interest' },
+  // 출항 준비 (11/29: 항구 단골 → 모집 공고 → 보물 지도 → 유예 도장 → 확장 갑판 순차)
+  pick: { name: '선원 모집 공고', kind: 'sys', max: 1, base: 80, grow: 1, fx: () => '출항 때 첫 선원 1명을 3명 중에서 고른다', need: 'shop' },
   relic0: { name: '보물 지도 조각', max: 1, base: 180, grow: 1, fx: (r) => `출항할 때 보물 ${r}개를 고르고 시작`, need: 'pick' },
-  life: { name: '유예 도장', max: 1, base: 120, grow: 1, fx: (r) => `목숨 +${r}`, need: 'nudge' },
+  life: { name: '유예 도장', max: 1, base: 120, grow: 1, fx: (r) => `목숨 +${r}`, need: 'relic0' },
   deck: { name: '확장 갑판', max: 2, base: 260, grow: 2.0, fx: (r) => `출전 인원 +${r}`, need: 'life' },
   // 11/29 바다 원정 공략 (kind 'gear' = 키트 택1과 무관하게 상시 적용). need = 먼저 살 장부 칸 · diffNeed = 먼저 깰 난이도
   eq_fog: { name: '안개 등불', kind: 'gear', max: 3, base: 90, grow: 1.8, need: 'sea_fog', fx: (r) => `안개 해협 사거리 감소 -${r * 10}%p 완화 · 유령 사격 회피 -${r * 12}%p` },
-  eq_coral: { name: '산호 파쇄기', kind: 'gear', max: 3, base: 110, grow: 1.8, diffNeed: 'calm', fx: (r) => `산호 무덤 적 부활 -${r * 8}%p · 방어막/껍질 적 피해 +${r * 15}%` },
-  eq_storm: { name: '피뢰침 돛대', kind: 'gear', max: 3, base: 120, grow: 1.8, diffNeed: 'calm', fx: (r) => `폭풍 띠 적 가속 -${r * 8}%p 완화 · 보스 기술 피해 -${r * 8}%` },
+  eq_coral: { name: '산호 파쇄기', kind: 'gear', max: 3, base: 110, grow: 1.8, need: 'sea_fog', diffNeed: 'calm', fx: (r) => `산호 무덤 적 부활 -${r * 8}%p · 방어막/껍질 적 피해 +${r * 15}%` },
+  eq_storm: { name: '피뢰침 돛대', kind: 'gear', max: 3, base: 120, grow: 1.8, need: 'sea_storm', diffNeed: 'calm', fx: (r) => `폭풍 띠 적 가속 -${r * 8}%p 완화 · 보스 기술 피해 -${r * 8}%` },
   eq_wreck: { name: '유령 관측경', kind: 'gear', max: 3, base: 140, grow: 1.8, need: 'sea_wreck', fx: (r) => `묘지 유령 근접 회피 -${r * 12}%p · 보스 기술 예고 +${(r * 0.12).toFixed(2)}초` },
   // 11/29 전술 · 조합 연구소 (상시 적용, 난이도를 깰수록 열린다)
-  cb_hp: { name: '선상 결속', kind: 'gear', max: 3, base: 120, grow: 1.8, diffNeed: 'calm', fx: (r) => `조합·★2 이상 선원 체력 +${r * 8}%` },
-  cb_atk: { name: '합동 교범', kind: 'gear', max: 3, base: 160, grow: 1.85, diffNeed: 'rough', fx: (r) => `특수 조합 선원 공격력 +${r * 8}%` },
-  forge0: { name: '개조 예비권', kind: 'gear', max: 2, base: 150, grow: 2.0, diffNeed: 'calm', fx: (r) => `출항 시 릴 개조권 ${r}장 보유 시작` },
-  join_lv: { name: '현지 증원 훈련', kind: 'gear', max: 3, base: 130, grow: 1.8, diffNeed: 'rough', fx: (r) => `2막 합류 선원 시작 레벨 +${r}` },
-  ace_slot: { name: '에이스 전당', kind: 'gear', max: 2, base: 180, grow: 2.0, diffNeed: 'calm', fx: (r) => `계승 에이스 보관 상한 +${r * 2}명 · 유지 특성 +${r}개` },
+  cb_hp: { name: '선상 결속', kind: 'gear', max: 3, base: 120, grow: 1.8, need: 'vet', diffNeed: 'calm', fx: (r) => `조합·★2 이상 선원 체력 +${r * 8}%` },
+  cb_atk: { name: '합동 교범', kind: 'gear', max: 3, base: 160, grow: 1.85, need: 'cb_hp', diffNeed: 'rough', fx: (r) => `특수 조합 선원 공격력 +${r * 8}%` },
+  forge0: { name: '개조 예비권', kind: 'gear', max: 2, base: 150, grow: 2.0, need: 'smith', diffNeed: 'calm', fx: (r) => `출항 시 릴 개조권 ${r}장 보유 시작` },
+  join_lv: { name: '현지 증원 훈련', kind: 'gear', max: 3, base: 130, grow: 1.8, need: 'shiny', diffNeed: 'rough', fx: (r) => `2막 합류 선원 시작 레벨 +${r}` },
+  ace_slot: { name: '에이스 전당', kind: 'gear', max: 2, base: 180, grow: 2.0, need: 'vet', diffNeed: 'calm', fx: (r) => `계승 에이스 보관 상한 +${r * 2}명 · 유지 특성 +${r}개` },
 };
+/* 11/29 빚 장부 4갈래 순차 스킬 트리. 노드 = [키, 단계(열), 줄, 키스톤?]
+   - 단계: 0 뿌리 · 1 입문 · 2 심화 · 3 정예 · 4+ 최종 키스톤 (레버 수집 사슬만 5열). 부모(LEDGER[k].need)는 늘 같은 트리의 왼쪽 열
+   - 모든 LEDGER 키는 정확히 한 트리에 한 번만 나온다 (test_task2 [13]에서 검사) */
+const LEDGER_TREES = [
+  { id: 'crew', name: '선원 · 전술', icon: 'u_cut', nodes: [
+    ['codex', 0, 2.5],
+    ['xp0', 1, 1], ['c_drum', 1, 3], ['c_shld', 1, 4.5],
+    ['vet', 2, 0], ['shiny', 2, 1.8], ['c_pois', 2, 3], ['c_harp', 2, 4.5],
+    ['cb_hp', 3, 0], ['ace_slot', 3, 0.9, 1], ['join_lv', 3, 1.8, 1], ['c_jack', 3, 3, 1], ['c_twin', 3, 4.5, 1],
+    ['cb_atk', 4, 0, 1],
+  ] },
+  { id: 'lever', name: '레버 · 운명', icon: 'lever', nodes: [
+    ['holy', 0, 0.5], ['reel', 0, 2], ['nudge', 0, 3.6],
+    ['skull0', 1, 0.5], ['smith', 1, 2], ['lv_gold', 1, 3.6],
+    ['skull1', 2, 0.5, 1], ['forge0', 2, 2, 1], ['lv_bone', 2, 3.6],
+    ['lv_heavy', 3, 3.6],
+    ['lv_parrot', 4, 3.6],
+    ['lv_debt', 5, 3.6, 1],
+  ] },
+  { id: 'gold', name: '금화 · 출항', icon: 'coin', nodes: [
+    ['shop', 0, 2.2],
+    ['reroll', 1, 1], ['pick', 1, 3.6],
+    ['gold0', 2, 1], ['relic0', 2, 3.6],
+    ['interest', 3, 0.3], ['coinv', 3, 1.7], ['life', 3, 3.6, 1],
+    ['pot', 4, 0.3, 1], ['bountyL', 4, 1.7, 1], ['deck', 4, 3.6, 1],
+  ] },
+  { id: 'sea', name: '항로 · 원정', icon: 'chest', nodes: [
+    ['sea_fog', 0, 2.2],
+    ['eq_fog', 1, 0.4, 1], ['eq_coral', 1, 1.6, 1], ['sea_storm', 1, 3.2],
+    ['eq_storm', 2, 2.4, 1], ['sea_wreck', 2, 4],
+    ['eq_wreck', 3, 4, 1],
+  ] },
+];
 const LEDGER_KITS = [
   { id: 'crew', name: '선원 단련', keys: ['xp0', 'vet', 'shiny', 'life', 'deck'] },
   { id: 'reels', name: '릴과 부적', keys: ['nudge', 'holy', 'skull0', 'skull1'] },
@@ -13263,7 +13370,7 @@ return {
   DAILY, dateKey, dailySeed, dailyOpts, newDailyRun, dailyScore, hardcoreScore,
   buildAceSnapshot, applyAce, leadSyms, ACE_LV, ACE_MAX, COMBO_FX, attack, damage, witchHeal, BOSS_PAT, BOSS_T, previewBaseFoes,
   ELITE_MODS, BOSS_PAT_RAGE, BOSS_KIND, SYNERGY_SQUADS, BOSS_ESCORT, tacticFoes, bossPats, bossFire, voyageLedger,
-  finishBattle, relicChoices, takeRelic, serialize, deserialize, BETS, makeBets, betState, battleReport, previewWave, ledgerRefundGone, xpGive, swapChoices, takeSwap, SEA_CREW, seaCrew, joinChoices, takeJoin, autoSwap, swapLevel, REGIONS, BOSS_RULES, openSeas, openCrew, openLevers, ledgerRefund, mulOf, LEVERS, leverOf, canPull, reelChoices, takeReel, reelShare, autoReel, autoNight, BASE_CREW, markOf, actOf, seaChoices, chooseSea, seasOpen, gust, autoPull, DIFFS, CURSES, ROUTES, EVENTS, makeRoutes, autoMini, takeRoute, restPick, eventChoose, autoRoute, CURSE_MAX, curseFx, LEDGER, LEDGER_KITS, ledgerKitOptions, ledgerCost, migrateLedger, ledgerLv: lv, debtPaid, regionOf, foeName, POTIONS, openShop, rerollShop, rerollPrice, buy, autoShop, waveBase, isBossWave, unitValue,
+  finishBattle, relicChoices, takeRelic, serialize, deserialize, BETS, makeBets, betState, battleReport, previewWave, ledgerRefundGone, xpGive, swapChoices, takeSwap, SEA_CREW, seaCrew, joinChoices, takeJoin, autoSwap, swapLevel, REGIONS, BOSS_RULES, openSeas, openCrew, openLevers, ledgerRefund, mulOf, LEVERS, leverOf, canPull, reelChoices, takeReel, reelShare, autoReel, autoNight, BASE_CREW, markOf, actOf, seaChoices, chooseSea, seasOpen, gust, autoPull, DIFFS, CURSES, ROUTES, EVENTS, makeRoutes, autoMini, takeRoute, restPick, eventChoose, autoRoute, CURSE_MAX, curseFx, LEDGER, LEDGER_KITS, LEDGER_TREES, ledgerKitOptions, ledgerCost, migrateLedger, ledgerLv: lv, debtPaid, regionOf, foeName, POTIONS, openShop, rerollShop, rerollPrice, buy, autoShop, waveBase, isBossWave, unitValue,
 };
 });
 </script>
@@ -13701,6 +13808,7 @@ const SFX_PRO = {
   gun: ['gun', 0.72], boom: ['boom', 0.86],
   enemy_death: ['enemy_death', 0.72], unitDie: ['enemy_death', 0.72], bone: ['enemy_death', 0.74],
   heal: ['heal', 0.68], whoosh: ['heal', 0.60], dark: ['coin_miss', 0.82],
+  thunder: ['thunder', 0.50], wreck_creak: ['wreck_creak', 0.44],   // 11/29 바다 배경 연출 (폭풍 번개 · 난파선 삐걱)
 };
 function sfxSynth(name, opts) {
   if (!HAS_SFX) return;
@@ -13776,15 +13884,38 @@ const AUD = (() => {
     if (p && p.catch) p.catch((err) => { if (dead(err)) bad.add(file); if (fallback) fallback(); });
   }
   // 배경음: 막(1·2·3) 단위로 끊김 없이 이어서 재생하고, 보스 밤(5·10·15)과 막 전환 시에만 크로스페이드
+  // 11/29 일반 밤은 으스스한 긴장감 위주 (행진곡 빼고), 웅장한 브라스는 보스 밤에만
   const ZONES = {
-    tavern: ['bgm_tavern'],
-    act1: ['bgm_battle_act1', 'bgm_harbor_act1'],
+    tavern: ['bgm_tavern'],                          // Titan
+    act1: ['bgm_harbor_act1', 'bgm_eerie_act1'],     // Sanctuary → Permafrost
     boss1: ['bgm_boss_act1'],
-    act2: ['bgm_battle_act2', 'bgm_harbor_act2'],
+    act2: ['bgm_harbor_act2', 'bgm_eerie_act2'],     // Decoherence → Unseen Horrors
     boss2: ['bgm_boss_act2'],
-    act3: ['bgm_battle_act3', 'bgm_harbor_act3'],
+    act3: ['bgm_harbor_act3', 'bgm_battle_act2'],    // Terminus → Emergent
     boss3: ['bgm_boss_final'],
   };
+  // 11/29 바다 환경음 루프 (파도·바람 / 폭풍·비). 타이틀·음소거에서는 끈다
+  const AMB = { storm: ['sfx_amb_storm', 0.24, 0.35], wreck: ['sfx_amb_storm', 0.24, 0.35], maw: ['sfx_amb_storm', 0.24, 0.35], bay: ['sfx_amb_sea', 0.19, 0.28], fog: ['sfx_amb_sea', 0.19, 0.28], coral: ['sfx_amb_sea', 0.19, 0.28] };
+  let ambEl = null, ambKey = '';
+  const ambSpec = () => (!want || save.muted || phase === 'boot' || !run || run.result ? null : AMB[run.region] || AMB.bay);
+  const ambVol = (sp) => clamp(vols().master * Math.max(vols().music, vols().sfx) * sp[1], 0, sp[2]);
+  function ambStop() { if (ambEl) { try { ambEl.pause(); ambEl.src = ''; } catch (e) { /* 무시 */ } } ambEl = null; ambKey = ''; }
+  function syncAmb() {
+    const sp = ambSpec();
+    if (!sp || !ok || bad.has(sp[0])) { ambStop(); return; }
+    if (ambEl && ambKey === sp[0]) {
+      try { ambEl.volume = ambVol(sp); if (ambEl.paused) { const p = ambEl.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* 무시 */ }
+      return;
+    }
+    ambStop();
+    const a = new Audio(`audio/sfx/${sp[0]}.mp3?v=pro2`), key = sp[0];
+    a.loop = true; a.preload = 'auto';
+    try { a.volume = ambVol(sp); } catch (e) { /* 무시 */ }
+    a.addEventListener('error', () => { bad.add(key); if (ambEl === a) ambStop(); }, { once: true });
+    ambEl = a; ambKey = key;
+    const p = a.play();
+    if (p && p.catch) p.catch((err) => { if (dead(err)) { bad.add(key); if (ambEl === a) ambStop(); } });   // 자동 재생 막힘은 다음 누름(wake)에 다시
+  }
   let el = null, cur = '', curZone = '', zIdx = 0, mode = 'port', want = false, fading = [], volTimer = 0;
   function zoneOf(m) {
     const act = run && !run.result && phase !== 'boot' ? SL.actOf(Math.max(1, run.wave)) : 0;
@@ -13857,11 +13988,12 @@ const AUD = (() => {
     startTrack(z, 0, !!el);
   }
   return {
-    sfx: sfxFile, play,
-    mode(m) { mode = m; if (typeof MUSIC !== 'undefined') MUSIC.setMode(m); if (want) play(m); },
-    stop() { want = false; clearFades(); drop(false); synthOff(); },
-    volume() { if (el) el.volume = targetVol(); if (typeof MUSIC !== 'undefined') MUSIC.setVolume(targetVol()); },
-    wake() { if (!want) return false; if (el) { if (el.paused) el.play().catch(() => {}); } else if (typeof MUSIC !== 'undefined') MUSIC.wake(); return true; },
+    sfx: sfxFile, play: (m) => { play(m); syncAmb(); },
+    mode(m) { mode = m; if (typeof MUSIC !== 'undefined') MUSIC.setMode(m); if (want) play(m); syncAmb(); },
+    stop() { want = false; clearFades(); drop(false); synthOff(); ambStop(); },
+    volume() { if (el) el.volume = targetVol(); if (typeof MUSIC !== 'undefined') MUSIC.setVolume(targetVol()); syncAmb(); },
+    wake() { if (!want) return false; if (el) { if (el.paused) el.play().catch(() => {}); } else if (typeof MUSIC !== 'undefined') MUSIC.wake(); syncAmb(); return true; },
+    syncAmb,
     get on() { return want; },
   };
 })();
@@ -14378,14 +14510,175 @@ function seaWeather(g, sea) {
   } else if (sea === 'storm') {
     g.fillStyle = 'rgba(170,190,220,.35)';
     for (let k = 0; k < 26; k++) { const x = (k * 37 + Math.floor(nowT * 160)) % FW, y = (k * 53 + Math.floor(nowT * 220)) % FH; g.fillRect(x, y, 1, 4); }
-    if (Math.floor(nowT * 10) % 53 === 0) { g.fillStyle = 'rgba(255,255,230,.16)'; g.fillRect(0, 0, FW, FH); }
-  } else if (sea === 'wreck') {
-    g.fillStyle = 'rgba(143,255,176,.5)';
-    for (let k = 0; k < 4; k++) g.fillRect(170 + k * 28 + Math.round(Math.sin(nowT * 1.3 + k) * 3), FLOOR - 40 + Math.round(Math.cos(nowT + k * 2) * 4) + (k % 2) * 8, 2, 2);
-  } else if (sea === 'maw') {
-    g.fillStyle = 'rgba(192,144,240,.35)';
-    for (let k = 0; k < 6; k++) { const a = nowT * 1.2 + k * 1.05; g.fillRect(Math.round(168 + Math.cos(a) * (36 - k * 4)), Math.round(FLOOR - 8 + Math.sin(a) * (6 - k * 0.7)), 2, 1); }
+    // 11/29: 전장 전체를 한 프레임 번쩍이던 섬광은 뺐다 (어지러움). 번개는 drawSeaAnim이 하늘에만 그린다
   }
+  // 11/29: 묘지 도깨비불·소용돌이 점은 drawSeaAnim(하늘·바다 띠)으로 옮겼다
+}
+
+/* ---------- 11/29 바다 배경 연출 (drawSeaAnim) ----------
+   하늘·바다 띠(y < FLOOR - 2)에만 느리고 묵직하게 그린다. 갑판·선원은 그대로 (clip).
+   난수 없이 nowT 기반 sin·주기·해시만 쓴다. 번개·삐걱 소리는 사건 번호마다 한 번 */
+const SEA_ANIM = {   // 배경 그림(art/ai/bg_*_s1.png 1152×270 → 286×68)의 수평선·깃발·창문·달 위치
+  bay: { wl: 54, flag: [17.6, 37.4, 4, 2.4], win: [[16, 53]], moon: 233 },
+  fog: { wl: 57, flag: [50, 12.4, 7, 4], win: [[37, 53], [54, 53], [70, 53]], moon: 236 },
+  coral: { wl: 53, flag: [32, 10.8, 7.5, 3.6], win: [[19, 51], [37, 51], [55, 51]], moon: 234 },
+  storm: { wl: 57, flag: [31, 13.8, 7.5, 4.4], win: [[18, 54], [37, 54], [54, 54]], moon: 0 },
+  wreck: { wl: 55, flag: [31, 11.8, 8, 4], win: [[18, 54], [37, 54], [55, 54]], moon: 234 },
+  maw: { wl: 55, flag: [32, 13.2, 7.3, 3.8], win: [[18, 54], [37, 54], [55, 54]], moon: 233 },
+};
+const seaFx = { bolt: -1, creak: -1 };
+const hash01 = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const wrapM = (v, m) => ((v % m) + m) % m;
+/* 주기 사건: k번째 시각 = k·base + hash(k)·jit → 간격 base-jit ~ base+jit초. [번호, 지난 초] */
+function seaEvent(now, base, jit, salt) {
+  const k = Math.floor(now / base), t = k * base + hash01(k + salt) * jit;
+  if (t <= now) return [k, now - t];
+  return [k - 1, now - ((k - 1) * base + hash01(k - 1 + salt) * jit)];
+}
+function seaSound(key, ev, name, gap) {   // 사건이 막 시작된 프레임에 한 번만
+  if (ev[1] < 0.4 && seaFx[key] !== ev[0]) { seaFx[key] = ev[0]; AUD.sfx(name, null, gap); }
+}
+function seaFoam(g, now, wl, n, col, spd) {
+  const yTop = FLOOR - 2;
+  for (let i = 0; i < n; i++) {
+    const x = wrapM(i * 37 + now * spd * (1 + (i % 3) * 0.3), FW + 10) - 5, y = wl + 1.5 + ((i * 7) % 10), a = 0.12 + 0.12 * Math.sin(now * 0.8 + i * 2.1);
+    if (a <= 0.02 || y >= yTop) continue;
+    g.fillStyle = col + a.toFixed(3) + ')'; g.fillRect(x, y, 2 + (i % 3), 1 / FQ);
+  }
+}
+function drawStrike(g, k, dt, yTop, x0) {   // 번개 갈래 + 하늘 섬광 (합쳐도 알파 0.16 이하)
+  const e = Math.exp(-dt * 4.5);
+  g.fillStyle = `rgba(200,212,255,${(0.10 * e).toFixed(3)})`; g.fillRect(0, 0, FW, yTop);
+  g.fillStyle = `rgba(220,228,255,${(0.06 * e).toFixed(3)})`; g.fillRect(x0 - 40, 0, 80, 16);
+  if (dt > 0.42) return;
+  const pts = [[x0, 0]]; let x = x0;
+  for (let i = 1; i <= 6; i++) { x += (hash01(k * 7 + i) - 0.5) * 10; pts.push([x, i * 7.5]); }
+  const fork = [pts[2]], s = hash01(k * 13) > 0.5 ? 1 : -1; let fx = pts[2][0];
+  for (let i = 1; i <= 3; i++) { fx += s * (2.5 + hash01(k * 11 + i) * 3); fork.push([fx, pts[2][1] + i * 5]); }
+  const line = (P, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.stroke(); };
+  const a = Math.min(1, e * 1.2);
+  line(pts, 2.4, `rgba(150,170,255,${(0.25 * a).toFixed(3)})`); line(fork, 1.6, `rgba(150,170,255,${(0.18 * a).toFixed(3)})`);
+  line(pts, 0.8, `rgba(245,248,255,${(0.9 * a).toFixed(3)})`); line(fork, 0.55, `rgba(245,248,255,${(0.7 * a).toFixed(3)})`);
+}
+function drawSeaAnim(g, sea, now) {
+  const A = SEA_ANIM[sea] || SEA_ANIM.bay, wl = A.wl, yTop = FLOOR - 2, q = 1 / FQ;
+  g.save();
+  g.beginPath(); g.rect(0, 0, FW, yTop); g.clip();
+  // 공통 1) 2겹 어두운 물결선이 느리게 좌우로 일렁인다
+  const amp = sea === 'storm' ? 1.3 : 0.7;
+  for (let L = 0; L < 2; L++) {
+    const y0 = wl + 3 + L * 5, sp = L ? 0.35 : 0.55, ys = [];
+    for (let x = 0; x < FW; x += 3) ys.push(y0 + amp * Math.sin(x * 0.08 + now * sp + L * 2) + 0.4 * Math.sin(x * 0.21 - now * sp * 1.4));
+    g.fillStyle = 'rgba(6,12,22,.38)'; ys.forEach((y, i) => g.fillRect(i * 3, y, 3, 2 * q));
+    g.fillStyle = 'rgba(160,200,225,.16)'; ys.forEach((y, i) => g.fillRect(i * 3, y - q, 3, q));
+  }
+  // 공통 2) 달빛 수면 반짝임
+  if (A.moon) for (let i = 0; i < 6; i++) {
+    const a = 0.16 + 0.14 * Math.sin(now * 1.7 + i * 2.3), y = wl + 2 + i * 1.8;
+    if (y >= yTop) break;
+    if (a <= 0.03) continue;
+    const w = 3 + 2.5 * (0.5 + 0.5 * Math.sin(now * 0.9 + i * 1.3));
+    g.fillStyle = `rgba(236,228,204,${a.toFixed(3)})`; g.fillRect(A.moon - w / 2 + Math.sin(now * 0.6 + i) * 1.6, y, w, q);
+  }
+  // 공통 3) 우리 배 붉은 깃발 (그림 속 깃발을 덮고 끝자락만 출렁인다)
+  const [fx, fy, fw, fh] = A.flag;
+  for (let c = 0; c < fw; c += 0.5) {
+    const dy = Math.sin(now * 3.2 - c * 0.9) * 0.5 * (c / fw);
+    g.fillStyle = '#c8433a'; g.fillRect(fx + c, fy - 0.6 + dy, 0.5, fh + 1.2);
+    g.fillStyle = '#e8665a'; g.fillRect(fx + c, fy - 0.6 + dy, 0.5, q);
+    g.fillStyle = '#8c2430'; g.fillRect(fx + c, fy + fh + 0.6 - q + dy, 0.5, q);
+  }
+  // 공통 4) 창문 불빛 미세 흔들림
+  A.win.forEach(([wx, wy], i) => {
+    const a = 0.12 + 0.07 * Math.sin(now * 2.6 + i * 1.9) + 0.04 * Math.sin(now * 6.1 + i * 3.3);
+    g.fillStyle = `rgba(255,196,96,${a.toFixed(3)})`; g.fillRect(wx - 1.6, wy - 1.6, 3.2, 3.2);
+    g.fillStyle = `rgba(255,236,170,${(a * 1.8).toFixed(3)})`; g.fillRect(wx - 0.6, wy - 0.6, 1.2, 1.2);
+  });
+  if (sea === 'bay') {   // 유령선 초록 등불 은은한 점멸 + 잔잔한 포말
+    [[241, 43], [251, 36], [252, 44], [262, 38]].forEach(([x, y], i) => {
+      const a = 0.16 + 0.13 * Math.sin(now * 1.1 + i * 1.7);
+      g.fillStyle = `rgba(82,196,176,${a.toFixed(3)})`; g.fillRect(x - 3, y - 3, 6, 6);
+      g.fillStyle = `rgba(190,255,236,${(a * 1.6).toFixed(3)})`; g.fillRect(x - 1, y - 1, 2, 2);
+    });
+    seaFoam(g, now, wl, 14, 'rgba(210,226,236,', 3.5);
+  } else if (sea === 'fog') {   // 등대 빔이 천천히 돌며 좌우를 쓸고, 안개 띠 2겹이 가로지른다
+    const lx = 134, ly = 47.5, c = Math.cos(now * 0.42), ac = Math.abs(c), len = 100 * ac, dir = c >= 0 ? 1 : -1;
+    if (len > 4) {
+      const grd = g.createLinearGradient(lx, ly, lx + dir * len, ly);
+      grd.addColorStop(0, `rgba(232,240,192,${(0.20 * ac).toFixed(3)})`); grd.addColorStop(1, 'rgba(232,240,192,0)');
+      g.fillStyle = grd; g.beginPath(); g.moveTo(lx, ly - 0.8); g.lineTo(lx + dir * len, ly - 6 - 3 * ac); g.lineTo(lx + dir * len, ly + 5); g.lineTo(lx, ly + 0.8); g.closePath(); g.fill();
+    }
+    const hot = 0.25 + 0.45 * (1 - ac);
+    g.fillStyle = `rgba(255,248,210,${(hot * 0.3).toFixed(3)})`; g.fillRect(lx - 3, ly - 3, 6, 6);
+    g.fillStyle = `rgba(255,248,210,${hot.toFixed(3)})`; g.fillRect(lx - 1, ly - 1, 2, 2);
+    for (let L = 0; L < 2; L++) {
+      const y = L ? 46 : 36, h = L ? 6 : 4, sp = L ? 3.2 : -2.1;
+      g.fillStyle = `rgba(200,214,222,${L ? 0.10 : 0.07})`;
+      for (let k = 0; k < 4; k++) { const x = wrapM(k * 97 + now * sp, FW + 120) - 100; g.fillRect(x, y, 90, h); g.fillRect(x + 12, y - 1.5, 62, h + 3); }
+    }
+  } else if (sea === 'coral') {   // 거품 파도 + 산호 사이로 올라가는 발광 기포
+    seaFoam(g, now, wl, 18, 'rgba(190,255,236,', 4.5);
+    [7, 72, 104, 164, 211, 273].forEach((sx, i) => { for (let j = 0; j < 2; j++) {
+      const p = wrapM(now * 0.11 + i * 0.37 + j * 0.5, 1), y = yTop - 1 - p * 24, x = sx + Math.sin(now * 1.4 + i + j * 2) * 1.3;
+      const a = 0.6 * (1 - p) * Math.min(1, p * 6), r = 0.6 + 0.35 * j;
+      g.fillStyle = `rgba(150,255,226,${(a * 0.35).toFixed(3)})`; g.fillRect(x - r - 0.6, y - r - 0.6, 2 * r + 1.2, 2 * r + 1.2);
+      g.fillStyle = `rgba(210,255,240,${a.toFixed(3)})`; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    } });
+  } else if (sea === 'storm') {   // 솟구치는 파도 마루 + 가는 빗줄기 + 8~11초마다 번개
+    const crest = (x) => (1.4 + 1.2 * Math.sin(x * 0.07 + now * 1.1)) * (0.65 + 0.35 * Math.sin(x * 0.02 - now * 0.35));
+    g.fillStyle = 'rgba(16,26,44,.55)'; g.beginPath(); g.moveTo(0, yTop);
+    for (let x = 0; x <= FW; x += 4) g.lineTo(x, wl + 1 - crest(x));
+    g.lineTo(FW, yTop); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(190,210,235,.30)';
+    for (let x = 0; x <= FW; x += 4) { const h = crest(x); if (h > 1.9) g.fillRect(x, wl + 1 - h, 3, 2 * q); }
+    g.strokeStyle = 'rgba(170,190,220,.26)'; g.lineWidth = q; g.beginPath();
+    for (let i = 0; i < 34; i++) { const x = wrapM(i * 41 - now * 26, FW + 20) - 10, y = wrapM(i * 29 + now * 120, yTop + 8) - 8; g.moveTo(x, y); g.lineTo(x - 1.3, y + 6); }
+    g.stroke();
+    const ev = seaEvent(now, 9.5, 1.5, 11);
+    if (ev[1] < 1) drawStrike(g, ev[0], ev[1], yTop, 70 + hash01(ev[0] * 3 + 1) * 150);
+    seaSound('bolt', ev, 'thunder', 5000);
+  } else if (sea === 'wreck') {   // 기울며 삐걱대는 난파선 + 나무 파편 + 청록 도깨비불
+    const ev = seaEvent(now, 11, 2, 23), b = ev[1] < 2.6 ? Math.sin(Math.PI * ev[1] / 2.6) : 0;
+    const px = 120, py = wl + 1 + Math.sin(now * 0.8) * 0.4;
+    g.save(); g.translate(px, py); g.rotate(0.05 * Math.sin(now * 0.55) - 0.17 * b);
+    g.fillStyle = '#0a120d';
+    g.beginPath(); g.moveTo(-14, 0); g.lineTo(-11, -6); g.lineTo(-3, -5); g.lineTo(-1, -7.5); g.lineTo(2, -5); g.lineTo(11, -6); g.lineTo(14, -2); g.lineTo(12, 0); g.closePath(); g.fill();
+    g.fillRect(-1.5, -19, 1.5, 13); g.fillRect(-7, -15, 11, 1);   // 부러진 돛대와 활대
+    g.save(); g.translate(-0.8, -19); g.rotate(0.9); g.fillRect(0, -5, 1.2, 5); g.restore();   // 꺾인 돛대 끝
+    g.fillStyle = 'rgba(82,196,176,.28)'; g.fillRect(-11, -6, 8, q); g.fillRect(2, -5.4, 9, q);
+    g.restore();
+    if (ev[1] < 1.3) for (let i = 0; i < 4; i++) {
+      const t = ev[1], vx = (hash01(ev[0] * 5 + i) - 0.5) * 16, vy = -9 - hash01(ev[0] * 5 + i + 9) * 7, x = px + vx * t, y = py - 6 + vy * t + 14 * t * t;
+      if (y < yTop) { g.fillStyle = i % 2 ? '#3a2a18' : '#5a4028'; g.fillRect(x, y, 1.6, 0.8); }
+    }
+    seaSound('creak', ev, 'wreck_creak', 6000);
+    for (let i = 0; i < 4; i++) {
+      const x = 70 + i * 52 + Math.sin(now * 0.21 + i * 2.1) * 12, y = 30 + (i % 2) * 7 + Math.sin(now * 0.63 + i) * 3, a = 0.55 + 0.25 * Math.sin(now * 2.2 + i * 1.7);
+      g.fillStyle = `rgba(82,196,176,${(a * 0.3).toFixed(3)})`; g.fillRect(x - 2.5, y - 2.5, 5, 5);
+      g.fillStyle = `rgba(190,255,236,${a.toFixed(3)})`; g.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
+    }
+  } else if (sea === 'maw') {   // 심해 회오리 고리 4겹 + 나선으로 빨려 드는 파편·금빛 부스러기 + 간헐 번개·삐걱
+    const cx = 139, cy = 55;
+    g.lineWidth = 2 * q;
+    for (let k = 0; k < 4; k++) {
+      const rx = 30 - k * 6.5, ry = 7.5 - k * 1.6, a0 = now * (0.22 + k * 0.1) + k * 1.3;
+      g.strokeStyle = `rgba(82,196,176,${(0.16 + k * 0.05).toFixed(2)})`;
+      g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, a0, a0 + Math.PI * 1.25); g.stroke();
+      g.strokeStyle = 'rgba(245,197,66,.16)';
+      g.beginPath(); g.ellipse(cx, cy, rx - 1.5, ry - 0.5, 0, a0 + Math.PI, a0 + Math.PI * 1.5); g.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const p = wrapM(now * 0.045 + i / 12, 1), r = 1 - p, ang = i * 2.4 + p * 10, gold = i % 3 === 0;
+      const x = cx + Math.cos(ang) * 30 * r, y = cy + Math.sin(ang) * 7.5 * r, a = Math.min(1, r * 3) * Math.min(1, p * 6), s = 0.6 + 1.1 * r;
+      g.fillStyle = gold ? `rgba(245,197,66,${(a * 0.9).toFixed(3)})` : `rgba(40,28,18,${(a * 0.85).toFixed(3)})`;
+      g.fillRect(x - s / 2, y - s / 4, s, gold ? s / 2 : s / 2.5);
+    }
+    const ev = seaEvent(now, 13, 2, 37);
+    if (ev[1] < 1) drawStrike(g, ev[0], ev[1], yTop, 190 + hash01(ev[0] * 3 + 2) * 60);
+    seaSound('bolt', ev, 'thunder', 5000);
+    seaSound('creak', seaEvent(now + 6, 15, 2.5, 41), 'wreck_creak', 6000);
+  }
+  g.restore();
 }
 
 const pv = new Map();          // 준비 화면의 선원·해골 위치
@@ -14683,6 +14976,7 @@ function renderField(dt) {
   const g = fg;
   const seaId = run && run.region ? run.region : 'bay';
   g.drawImage(bgCache[seaId] || (bgCache[seaId] = buildBg(seaId)), 0, 0, FW, FH);
+  drawSeaAnim(g, seaId, nowT);   // 11/29 하늘·바다 띠만 움직인다 (갑판·선원 고정)
   // 물결 반짝임 (9.5: 큰 칸 한 줄 대신 가는 선)
   g.fillStyle = 'rgba(160,200,230,.55)';
   for (let i = 0; i < 10; i++) { const x = (i * 53 + Math.floor(nowT * 6 + i * 7) * 3) % FW; g.fillRect(x, FLOOR - 15 + ((i * 5) % 13), 3, 1 / FQ); }
@@ -17316,19 +17610,19 @@ function routeMapScreen(floor) {
     const F = run.seaMap.floors, ch = SL.mapChoices(run, floor), can = new Set(ch.map((n) => n.i));
     const path = new Set((run.mapPath || []).map((p) => p[0] + '-' + p[1]));
     const cur = run.mapNode && run.mapNode.f === floor - 2 ? run.mapNode : null;
-    modal.className = 'route-map';   // QA: 제목이 위쪽 금화 줄과 겹치지 않게 (style.css #modal.route-map)
-    modal.innerHTML = `<h2>항로 지도</h2><p>밤 ${floor}${SL.isBossWave(floor) ? ' · 보스' : ''} · 이어진 칸 하나 고르기</p>`;
+    modal.className = 'route-map route-pick';   // QA: 제목이 위쪽 금화 줄과 겹치지 않게 · 11/29 1280×720 한 화면 (style.css #modal.route-pick)
+    modal.innerHTML = `<div class="rm-head"><h2>항로 지도 · 밤 ${floor}${SL.isBossWave(floor) ? ' · 보스' : ''}</h2><p>이어진 칸 하나 고르기</p></div>`;
     if (floor <= SL.CFG.maxWave) modal.appendChild(nextNightBox(floor));
-    // 지도: 15층을 왼쪽→오른쪽으로, 층 안의 칸은 위→아래
-    const W = 1102, H = 282, colW = W / F.length, at = (f, nd) => ({ x: colW * (f + 0.5), y: 30 + nd.x * (H - 60) });
+    // 지도: 15층을 왼쪽→오른쪽으로, 층 안의 칸은 위→아래 (11/29 높이 282 → 200)
+    const W = 1102, H = 200, colW = W / F.length, at = (f, nd) => ({ x: colW * (f + 0.5), y: 20 + nd.x * (H - 40) });
     const box = el('div', 'sea-map');
     let lines = '';
-    for (let a = 1; a < 3; a++) lines += `<line x1="${colW * a * SL.CFG.actLen}" y1="6" x2="${colW * a * SL.CFG.actLen}" y2="${H - 6}" stroke="#4a3a66" stroke-width="2" stroke-dasharray="6 6"/>`;
+    for (let a = 1; a < 3; a++) lines += `<line x1="${colW * a * SL.CFG.actLen}" y1="6" x2="${colW * a * SL.CFG.actLen}" y2="${H - 6}" stroke="#78592b" stroke-width="2" stroke-dasharray="6 6"/>`;
     F.forEach((fl, f) => fl.forEach((nd) => { if (f >= F.length - 1) return; for (const j of nd.next) {
       const p = at(f, nd), q = at(f + 1, F[f + 1][j]);
       const walked = path.has(f + '-' + nd.i) && path.has((f + 1) + '-' + j);
       const live = cur && f === cur.f && nd.i === cur.i && can.has(j);
-      const col = walked ? '#f5c542' : live ? '#fff0a8' : '#3a3150', wd = walked || live ? 3 : 2;
+      const col = walked ? '#f5c542' : live ? '#fff0a8' : '#4a3a26', wd = walked || live ? 3 : 2;
       lines += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${col}" stroke-width="${wd}"${live ? ' stroke-dasharray="7 4"' : ''}/>`;
     } }));
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${lines}</svg>` + [1, 2, 3].map((a) => `<span class="act-lab" style="left:${colW * (a - 1) * SL.CFG.actLen + 6}px">${a}막</span>`).join('')
@@ -18430,57 +18724,106 @@ function noteDaily(kind) {
   persist();
   return { ds, rec, best: save.daily[ds], isBest };
 }
-let ledgerScroll = 0;
+/* 11/29 빚 장부 = 4갈래 순차 스킬 트리 (SL.LEDGER_TREES). 1280×720 한 화면 · 스크롤 없음
+   위: 빚 · 트리 탭 / 가운데: 노드 보드(SVG 연결선) / 아래: 고른 노드 1개의 상세 + 열기 버튼 */
+const LT_ICO = {
+  codex: 'logbook', xp0: 'star-crest', vet: 'crown', shiny: 'star-crest', cb_hp: 'shield', cb_atk: 'bolt', ace_slot: 'trophy', join_lv: 'banner',
+  holy: 'check-seal', skull0: 'skull', skull1: 'skull', reel: 'anchor-gear', smith: 'anchor-gear', forge0: 'anchor-gear',
+  nudge: 'anchor-gear', lv_gold: 'bolt', lv_bone: 'skull', lv_heavy: 'shield', lv_parrot: 'banner', lv_debt: 'crown',
+  shop: 'compass', reroll: 'wave-rough', gold0: 'trophy', interest: 'crown', coinv: 'star-crest', bountyL: 'skull', pot: 'trophy',
+  pick: 'banner', relic0: 'compass', life: 'check-seal', deck: 'anchor-gear',
+  sea_fog: 'mist', sea_storm: 'storm-bolt', sea_wreck: 'skull', eq_fog: 'mist', eq_coral: 'shield', eq_storm: 'storm-bolt', eq_wreck: 'compass',
+};
+const LT_BW = 1120, LT_BH = 360, LT_CW = 150, LT_CH = 48;
+let ledgerTab = 'crew', ledgerSel = '';
+function ledgerIco(id) {
+  const n = SL.LEDGER[id];
+  if (n.kind === 'crew' && IMG['u_' + n.ref]) return icon('u_' + n.ref, 1.1);
+  const s = el('span', '', uiIco(LT_ICO[id] || 'star-crest', n.kind === 'gear' ? 'cyan' : ''));
+  return s.firstChild;
+}
+function ledgerState(id) {
+  const n = SL.LEDGER[id], r = SL.ledgerLv(meta.ledger, id), full = r >= n.max;
+  const lock = !!(n.need && !SL.ledgerLv(meta.ledger, n.need));
+  const dLock = !!(n.diffNeed && !diffClearedOrHigher(n.diffNeed));   // 11/29 난이도 클리어로 여는 칸
+  const cost = full ? 0 : SL.ledgerCost(id, r);
+  return { n, r, full, lock, dLock, cost, open: !full && !lock && !dLock, avail: !full && !lock && !dLock && meta.debt >= cost };
+}
 function ledgerScreen() {
-  modal.className = '';
+  modal.className = 'ledger-tree';
+  const trees = SL.LEDGER_TREES;
+  const pickFirst = (t) => (t.nodes.find(([id]) => ledgerState(id).avail) || t.nodes.find(([id]) => ledgerState(id).open) || t.nodes[0])[0];
+  if (!trees.some((t) => t.id === ledgerTab)) ledgerTab = trees[0].id;
   const draw = () => {
-    modal.innerHTML = `<h2>빚 장부</h2><p>보유 빚 <b class="gold">${meta.debt}</b> · 누적 상환 ${meta.paidTotal}${meta.refund ? ` · 환급 +${meta.refund}` : ''}<br>키트(택1) + 상시 장비·선원·항로·레버는 영구 적용</p>`;
-    // 시안 8.6: 컨셉별로 나눠 보여 준다 (스크롤 가능)
-    const GROUPS = [
-      ['new', 'u_drum', '새 얼굴', '새 선원이 합류한다. 합류한 선원은 다음 항해에 꼭 나온다', ['c_drum', 'c_pois', 'c_jack', 'c_shld', 'c_harp', 'c_twin']],
-      ['sea', 'chest', '항로 개척', '새 바다, 새 해골, 새 보스', ['sea_fog', 'sea_storm', 'sea_wreck']],
-      ['lv', 'lever', '레버 수집', '출항할 때 고르는 레버. 슬롯의 규칙이 달라진다', ['lv_gold', 'lv_bone', 'lv_heavy', 'lv_parrot', 'lv_debt']],
-      ['reel', 'wild', '릴 개조', '슬롯의 그림을 늘리고 빼서 내 릴을 만든다', ['reel', 'smith']],
-      ['crew', 'u_cut', '선원 단련', '선원을 더 빨리 키운다', ['codex', 'xp0', 'vet', 'shiny']],
-      ['lever', 'skull', '레버와 해골', '레버를 다루고 해골을 덜 부른다', ['nudge', 'holy', 'skull0', 'skull1']],
-      ['gold', 'coin', '금화와 항구', '판돈을 키우고 항구를 싸고 넉넉하게', ['shop', 'reroll', 'gold0', 'interest', 'coinv', 'bountyL', 'pot']],
-      ['sail', 'heart', '출항 준비', '항해를 유리하게 시작한다', ['pick', 'relic0', 'life', 'deck']],
-      ['gear', 'chest', '바다 원정 공략 (상시)', '해골 만에서 빚을 모아 안개 해협·2막 바다 페널티를 공략한다', ['eq_fog', 'eq_coral', 'eq_storm', 'eq_wreck']],
-      ['tactic', 'flag', '전술 · 조합 연구소 (상시)', '난이도를 깰수록 열리는 조합·개조·증원·에이스 심화 강화', ['cb_hp', 'forge0', 'ace_slot', 'cb_atk', 'join_lv']],
-    ];
-    const listed = new Set(GROUPS.flatMap((g) => g[4]));
-    const rest = Object.keys(SL.LEDGER).filter((k) => !listed.has(k));
-    if (rest.length) GROUPS[GROUPS.length - 1][4].push(...rest);
-    const wrap = el('div', 'ledger-wrap');
-    for (const [gid, ic, title, desc, ids] of GROUPS) {
-      const have = ids.reduce((a, id) => a + SL.ledgerLv(meta.ledger, id), 0), all = ids.reduce((a, id) => a + SL.LEDGER[id].max, 0);
-      const sec = el('section', 'ledger-sec sec-' + gid);
-      const hd = el('div', 'ledger-hd');
-      const ico = el('span', 'lh-ico'); ico.appendChild(icon(ic, 2)); hd.appendChild(ico);
-      hd.appendChild(el('h3', '', title)); hd.appendChild(el('span', 'lh-d', desc)); hd.appendChild(el('span', 'lh-n', `${have}/${all}`));
-      sec.appendChild(hd);
-      const grid = el('div', 'ledger');
-      for (const id of ids) {
-        const n = SL.LEDGER[id], r = SL.ledgerLv(meta.ledger, id), full = r >= n.max, lock = n.need && !SL.ledgerLv(meta.ledger, n.need);
-        const dLock = n.diffNeed && !diffClearedOrHigher(n.diffNeed), gear = n.kind === 'gear';   // 11/29 난이도 클리어로 여는 칸 · 상시 적용 칸
-        const cost = full ? 0 : SL.ledgerCost(id, r);
-        const c = el('div', 'node' + (r ? ' own' : '') + (full ? ' full' : '') + (lock || dLock ? ' lock' : '') + (n.kind && !gear ? ' unlock' : '') + (gear ? ' gear' : ''));
-        const pips = n.max > 1 ? `<i class="pips">${'■'.repeat(r)}${'□'.repeat(n.max - r)}</i>` : '';
-        const kit = SL.LEDGER_KITS.find((choice) => choice.keys.includes(id));
-        c.innerHTML = `<h4>${n.name} <small>${r}/${n.max}</small></h4>${pips}<span>${r ? '지금: ' + n.fx(r) : n.fx(1)}</span>${r && !full ? `<span class="nx">다음: ${n.fx(r + 1)}</span>` : ''}${kit ? `<span>${kit.name}</span>` : ''}${gear ? `<span class="always">${uiIco('anchor-gear', 'sm')}상시 적용</span>` : ''}${lock ? `<em>${uiIco('lock', 'bone sm')}먼저: ${SL.LEDGER[n.need].name}</em>` : ''}${dLock ? `<em>${uiIco('lock', 'bone sm')}먼저: ${stripEmoji((SL.DIFFS.find((x) => x.id === n.diffNeed) || {}).name || n.diffNeed)} 클리어</em>` : ''}`;
-        const bt = el('button', '', full ? (n.kind && !gear ? '열림' : '다 지움') : `빚 ${cost}`); bt.type = 'button';
-        bt.disabled = full || lock || dLock || meta.debt < cost;
-        bt.addEventListener('click', () => { if (full || lock || dLock || meta.debt < cost) return; meta.debt -= cost; meta.ledger[id] = r + 1; if (n.kind === 'crew') { (meta.newCrew = meta.newCrew || []).push(n.ref); meta.seen[n.ref] = meta.seen[n.ref] || 1; } saveMeta(); sfx(n.kind ? 'starUp' : 'buy'); draw(); });
-        c.appendChild(bt); grid.appendChild(c);
-      }
-      sec.appendChild(grid); wrap.appendChild(sec);
+    const tree = trees.find((t) => t.id === ledgerTab);
+    if (!tree.nodes.some(([id]) => id === ledgerSel)) ledgerSel = pickFirst(tree);
+    modal.innerHTML = '';
+    // 위: 제목 · 빚 · 트리 탭 (달성률 n/m)
+    const top = el('div', 'lt-top', `<h2>빚 장부</h2><span class="lt-debt">보유 빚 <b>${meta.debt}</b> · 누적 상환 ${meta.paidTotal}${meta.refund ? ` · 환급 +${meta.refund}` : ''}</span>`);
+    const tabs = el('div', 'lt-tabs');
+    for (const t of trees) {
+      const have = t.nodes.reduce((a, [id]) => a + SL.ledgerLv(meta.ledger, id), 0), all = t.nodes.reduce((a, [id]) => a + SL.LEDGER[id].max, 0);
+      const b = el('button', 'lt-tab' + (t.id === ledgerTab ? ' on' : '')); b.type = 'button';
+      if (IMG[t.icon]) b.appendChild(icon(t.icon, 1));
+      b.appendChild(el('span', '', t.name)); b.appendChild(el('small', '', `${have}/${all}`));
+      b.setAttribute('aria-pressed', String(t.id === ledgerTab));
+      b.addEventListener('click', () => { if (ledgerTab === t.id) return; ledgerTab = t.id; ledgerSel = pickFirst(t); sfx('uiClick'); draw(); });
+      tabs.appendChild(b);
     }
-    modal.appendChild(wrap);
-    wrap.scrollTop = ledgerScroll;
-    wrap.addEventListener('scroll', () => { ledgerScroll = wrap.scrollTop; });
-    const btns = el('div', 'port-btns');
-    const back = el('button', 'big', '타이틀로'); back.type = 'button'; back.addEventListener('click', titleScreen);
-    btns.appendChild(back); modal.appendChild(btns);
+    top.appendChild(tabs); modal.appendChild(top);
+    // 가운데: 트리 보드. 열(단계)은 왼쪽→오른쪽, 줄은 위→아래
+    const maxC = Math.max(...tree.nodes.map((nd) => nd[1])), maxR = Math.max(...tree.nodes.map((nd) => nd[2]));
+    const pos = {};
+    for (const [id, c, r] of tree.nodes) pos[id] = { x: 16 + (maxC ? c * (LT_BW - 32 - LT_CW) / maxC : 0), y: 12 + (maxR ? r * (LT_BH - 24 - LT_CH) / maxR : 0) };
+    const board = el('div', 'lt-board');
+    let paths = '';
+    for (const [id] of tree.nodes) {
+      const need = SL.LEDGER[id].need, p = pos[need], q = pos[id];
+      if (!p) continue;
+      const st = ledgerState(id), x1 = p.x + LT_CW, y1 = p.y + LT_CH / 2, x2 = q.x, y2 = q.y + LT_CH / 2, mx = (x2 - x1) / 2;
+      const [col, w, dash] = st.r > 0 ? ['#f5c542', 3, ''] : !st.lock && !st.dLock ? ['#52c4b0', 2.5, ''] : ['#4e3c28', 2, ' stroke-dasharray="5 5"'];
+      paths += `<path d="M${x1} ${y1} C${x1 + mx} ${y1} ${x2 - mx} ${y2} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${w}"${dash}/>`;
+    }
+    board.innerHTML = `<svg viewBox="0 0 ${LT_BW} ${LT_BH}" aria-hidden="true">${paths}</svg>`;
+    for (const [id, , , key] of tree.nodes) {
+      const st = ledgerState(id), n = st.n;
+      const cls = 'lt-node' + (st.full ? ' full' : st.r ? ' own' : '') + (st.avail ? ' avail' : '') + (st.lock || st.dLock ? ' lock' : '') + (key ? ' keystone' : '') + (id === ledgerSel ? ' sel' : '');
+      const b = el('button', cls); b.type = 'button';
+      b.style.left = pos[id].x + 'px'; b.style.top = pos[id].y + 'px';
+      const ico = el('i', 'lt-ico'); ico.appendChild(ledgerIco(id)); b.appendChild(ico);
+      b.appendChild(el('b', '', n.name));
+      b.appendChild(el('i', 'lt-pips', '■'.repeat(st.r) + '□'.repeat(n.max - st.r)));
+      if (key) b.appendChild(el('i', 'lt-star', '★'));
+      if (st.lock || st.dLock) b.insertAdjacentHTML('beforeend', uiIco('lock', 'bone sm lt-lock'));
+      b.addEventListener('click', () => { if (ledgerSel === id) return; ledgerSel = id; sfx('uiClick'); draw(); });
+      board.appendChild(b);
+    }
+    modal.appendChild(board);
+    // 아래: 고른 노드 1개 상세 + 열기 / 타이틀로
+    const st = ledgerState(ledgerSel), n = st.n, gear = n.kind === 'gear', isKey = tree.nodes.some((nd) => nd[0] === ledgerSel && nd[3]);
+    const kit = SL.LEDGER_KITS.find((choice) => choice.keys.includes(ledgerSel));
+    const badges = (isKey ? '<i class="ld-badge key">★ 키스톤</i>' : '') + (kit ? `<i class="ld-badge kit">키트 · ${kit.name}</i>` : '')
+      + (gear ? `<i class="ld-badge always">${uiIco('anchor-gear', 'sm')}상시 적용</i>` : '');
+    const needs = [st.lock ? SL.LEDGER[n.need].name : '', st.dLock ? `${stripEmoji((SL.DIFFS.find((x) => x.id === n.diffNeed) || {}).name || n.diffNeed)} 클리어` : ''].filter(Boolean);
+    const det = el('div', 'lt-detail');
+    const main = el('div', 'ld-main', `<h3>${n.name} <small>${st.r}/${n.max}</small>${badges}</h3>`
+      + (st.r ? `<p class="ld-now">지금 · ${n.fx(st.r)}</p>` : '')
+      + (!st.full ? `<p class="ld-next">${st.r ? '다음' : '효과'} · ${n.fx(st.r + 1)}</p>` : '')
+      + (needs.length ? `<p class="ld-need">${uiIco('lock', 'bone sm')}먼저 · ${needs.join(' · ')}</p>` : ''));
+    det.appendChild(main);
+    const btns = el('div', 'ld-btns');
+    const buy = el('button', 'big', st.full ? '최대 단계' : st.open ? `빚 ${st.cost}으로 ${st.r ? '올리기' : '열기'}` : '잠김'); buy.type = 'button';
+    buy.disabled = !st.avail;
+    buy.addEventListener('click', () => {
+      const s = ledgerState(ledgerSel);
+      if (!s.avail) { sfx('uiError'); return; }
+      meta.debt -= s.cost; meta.ledger[ledgerSel] = s.r + 1;
+      if (s.n.kind === 'crew') { (meta.newCrew = meta.newCrew || []).push(s.n.ref); meta.seen[s.n.ref] = meta.seen[s.n.ref] || 1; }
+      saveMeta(); sfx(s.n.kind ? 'starUp' : 'buy'); draw();
+    });
+    const back = el('button', '', '타이틀로'); back.type = 'button'; back.addEventListener('click', titleScreen);
+    btns.appendChild(buy); btns.appendChild(back); det.appendChild(btns);
+    modal.appendChild(det);
     modal.hidden = false;
   };
   draw();
@@ -18952,7 +19295,7 @@ function settingsScreen() {
   $('#sCoin').addEventListener('change', () => sfx('coinHead'));
   $('#sSfx').addEventListener('change', () => sfx('hit'));
   $('#sMusicOn').addEventListener('change', (e) => { save.musicOff = !e.target.checked; persist(); renderSys(); if (save.musicOff) AUD.stop(); else musicOn(); });
-  $('#sSfxOn').addEventListener('change', (e) => { save.muted = !e.target.checked; persist(); renderSys(); });
+  $('#sSfxOn').addEventListener('change', (e) => { save.muted = !e.target.checked; persist(); renderSys(); AUD.volume(); });
   $('#sShake').addEventListener('change', (e) => { save.noShake = !e.target.checked; persist(); });
   $('#sNums').addEventListener('change', (e) => { save.dmgNums = e.target.checked ? 1 : 0; persist(); });
   $('#sLight').addEventListener('change', (e) => { save.noLight = !e.target.checked; persist(); for (const k in bgCache) delete bgCache[k]; });
@@ -18993,7 +19336,7 @@ function renderSys() {
 }
 $('#btnSpeed').addEventListener('click', () => { speed = speed >= 2 ? 1 : speed >= 1.5 ? 2 : 1.5; save.speed = speed; persist(); renderSys(); sfx('uiClick'); });
 $('#btnPause').addEventListener('click', () => { sfx('uiClick'); setPause(!paused); });
-$('#btnSound').addEventListener('click', () => { save.muted = !save.muted; persist(); renderSys(); sfx('uiClick'); });
+$('#btnSound').addEventListener('click', () => { save.muted = !save.muted; persist(); renderSys(); sfx('uiClick'); AUD.volume(); });
 document.addEventListener('keydown', (e) => {
   // 튜토리얼 설명이 떠 있으면: 스페이스·엔터는 '알겠어요' 또는 지금 해 볼 동작만
   if (coach.on && coach.cur && !coachEl.classList.contains('behind')) {

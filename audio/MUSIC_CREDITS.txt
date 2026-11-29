@@ -10,15 +10,20 @@
 Music by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au
 
 - "Titan" by Scott Buckley — [타이틀 · 빚 장부: `audio/bgm/bgm_tavern.mp3`]
-- "Sanctuary" by Scott Buckley — [1막 항구 · 레버 준비: `audio/bgm/bgm_harbor_act1.mp3`]
-- "Decoherence" by Scott Buckley — [2막 항구 · 레버 준비: `audio/bgm/bgm_harbor_act2.mp3`]
-- "Terminus" by Scott Buckley — [3막 항구 · 레버 준비: `audio/bgm/bgm_harbor_act3.mp3`]
-- "Vanguard" by Scott Buckley — [1막 전투: `audio/bgm/bgm_battle_act1.mp3`]
-- "Emergent" by Scott Buckley — [2막 전투: `audio/bgm/bgm_battle_act2.mp3`]
-- "Song Of The Forge" by Scott Buckley — [3막 전투: `audio/bgm/bgm_battle_act3.mp3`]
+- "Sanctuary" by Scott Buckley — [1막 항해 1곡: `audio/bgm/bgm_harbor_act1.mp3`]
+- "Permafrost" by Scott Buckley — [1막 항해 2곡 (심해 서스펜스): `audio/bgm/bgm_eerie_act1.mp3`]
+- "Decoherence" by Scott Buckley — [2막 항해 1곡 (다크 조커 긴장감): `audio/bgm/bgm_harbor_act2.mp3`]
+- "Terminus" by Scott Buckley — [3막 항해 1곡: `audio/bgm/bgm_harbor_act3.mp3`]
+- "Emergent" by Scott Buckley — [3막 항해 2곡: `audio/bgm/bgm_battle_act2.mp3`]
+- "Vanguard" / "Song Of The Forge" by Scott Buckley — [보존 트랙: `bgm_battle_act1.mp3`, `bgm_battle_act3.mp3`]
 - "Juggernaut" by Scott Buckley — [1막 보스: `audio/bgm/bgm_boss_act1.mp3`]
 - "Monomyth – The Fury" by Scott Buckley — [2막 보스: `audio/bgm/bgm_boss_act2.mp3`]
 - "Goliath" by Scott Buckley — [3막 최종 보스: `audio/bgm/bgm_boss_final.mp3`]
+
+## Kevin MacLeod (incompetech.com) — CC BY 4.0
+Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/)
+
+- "Unseen Horrors" — Kevin MacLeod (incompetech.com) — [2막 항해 2곡 (심해 공포 서스펜스): `audio/bgm/bgm_eerie_act2.mp3`]
 
 ---
 
