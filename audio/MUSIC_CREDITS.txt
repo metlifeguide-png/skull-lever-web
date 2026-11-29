@@ -1,42 +1,41 @@
 # 「해골 레버 (Skull Lever)」 Music Credits & License Record
 
-모든 수록 BGM은 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 또는 상업 이용 허용 정식 약관으로 배포된 실제 작곡가의 음원이며, 아래 크레딧을 게임 내 크레딧 화면 및 스토어 설명에 표기하는 조건으로 **스팀(Steam) 유료 상업 출시가 100% 합법**입니다.
+모든 수록 BGM은 **유료 정품 상업 라이선스 에셋(Gamemaster Audio Pro)** 및 **Creative Commons Attribution 4.0 International (CC BY 4.0)** 정식 음원이며, 아래 크레딧을 게임 내 크레딧 화면 및 스토어 설명에 표기하는 조건으로 **스팀(Steam) 유료 상업 출시가 100% 합법**입니다.
 
-> **OST 컨셉 (2026-11-29 정박 4/4 개편)**: 3박자 왈츠·신파 오케스트라 완전 배제. *다키스트 던전 / 인스크립션* 계열의 **정박(4/4) 다크 던전·오컬트·고딕 게임 OST**. 타이틀·빚장부는 구우 님 합격 기준곡 *Titan* 유지.
+> **OST 컨셉 (2026-11-29 맵별 음산·공포 개편)**: 바다(맵) 구역마다 고유한 음산·공포 BGM이 재생되며, 유료 애셋(`sfx_master_library_20261129`)의 공포 음악·유령선·심연 드론을 최우선으로 믹싱·배치하고, 미니보스·찐보스전 전용 공포 테마를 분리했습니다. 타이틀·빚장부는 구우 님 합격 기준곡 *Titan* 유지.
 
 ---
+
+## Gamemaster Audio Pro Sound Collection v1.3 (유료 상업 라이선스 정품 · 주문번호 `GMA2237760639`)
+- `audio/bgm/bgm_sea_bay.mp3` — **해골만 전용**: `Darkness Falls` + `LowDrone1` 가공·마스터링(128kbps MP3 빌드 포함 배포)
+- `audio/bgm/bgm_sea_wreck.mp3` — **유령선 묘지 전용**: `Strange Ghostly Ambience` + `Dungeon Ambient` + `The Dread` 레이어 마스터링
+- `audio/bgm/bgm_sea_maw.mp3` — **소용돌이 심연 전용**: `Dark Portal Wind` + `LowDrone1` + `Unseen Horrors` 레이어 마스터링
+- `audio/bgm/bgm_sea_fog.mp3` / `bgm_sea_coral.mp3` / `bgm_sea_storm.mp3` / `bgm_miniboss.mp3` — 동굴·심해·뇌운·저음 공포 드론 레이어
+- `audio/sfx/sfx_*.mp3` (19종) — 다크 해적 전 구간 효과음 (원본 `.wav` 단독 재배포 금지 준수)
 
 ## Kevin MacLeod (incompetech.com) — CC BY 4.0
 Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/)
 
-- "Ossuary 2 - Turn" — Kevin MacLeod (incompetech.com) — [1막 항해 1곡 (정박 4/4 다크 던전 북·현 뜯기): `audio/bgm/bgm_harbor_act1.mp3`]
-- "Dark Walk" — Kevin MacLeod (incompetech.com) — [1막 항해 2곡 (정박 4/4 은밀한 다크 베이스·긴장 펄스): `audio/bgm/bgm_eerie_act1.mp3`]
+- "Gathering Darkness" — [안개 해협: `audio/bgm/bgm_sea_fog.mp3`]
+- "Echoes of Time v2" — [산호 무덤: `audio/bgm/bgm_sea_coral.mp3`]
+- "Apprehension" — [폭풍 띠: `audio/bgm/bgm_sea_storm.mp3`]
+- "The Dread" — [유령선 묘지 레이어: `audio/bgm/bgm_sea_wreck.mp3`]
+- "Unseen Horrors" — [소용돌이 심연 레이어: `audio/bgm/bgm_sea_maw.mp3`]
+- "Nerves" — [미니보스 (밤 5·15·25): `audio/bgm/bgm_miniboss.mp3`]
+- "Black Vortex" — [2막 찐보스 (밤 20): `audio/bgm/bgm_boss_act2.mp3`]
 
 ## PeriTune / Sei Mutsuki (https://peritune.com) — CC BY 4.0 / Commercial Free
-Music by PeriTune (https://peritune.com) – licensed under CC BY 4.0 / PeriTune Free Material Terms.
-
-- "Dark Moon" by PeriTune — [2막 항해 1곡 (정박 4/4 고딕 하프시코드·오컬트 비트): `audio/bgm/bgm_harbor_act2.mp3`]
-- "Suspense 2" by PeriTune — [2막 항해 2곡 (정박 4/4 저음 스릴러·오컬트 펄스): `audio/bgm/bgm_eerie_act2.mp3`]
-- "Undertaker" by PeriTune — [3막 항해 1곡 (심연의 파이프오르간·오컬트 펄스): `audio/bgm/bgm_harbor_act3.mp3`]
-- "Entangle" by PeriTune — [3막 항해 2곡 (날카로운 고딕 하프시코드·현악): `audio/bgm/bgm_battle_act2.mp3`]
-- "Nightmare" by PeriTune — [1막 보스 (공포 오르간·광기 타악): `audio/bgm/bgm_boss_act1.mp3`]
-- "Puppeteer" by PeriTune — [2막 보스 (질주하는 고딕 하프시코드·현악): `audio/bgm/bgm_boss_act2.mp3`]
-- "Gothic Dark" by PeriTune — [3막 최종 보스 (고딕 록 기타·바이올린·하프시코드): `audio/bgm/bgm_boss_final.mp3`]
+- "Nightmare" by PeriTune — [1막 찐보스 (밤 10): `audio/bgm/bgm_boss_act1.mp3`]
+- "Gothic Dark" by PeriTune — [3막 최종 보스 (밤 30+): `audio/bgm/bgm_boss_final.mp3`]
 
 ## Scott Buckley (www.scottbuckley.com.au) — CC BY 4.0
-Music by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au
-
 - "Titan" by Scott Buckley — [타이틀 · 빚 장부 (유지): `audio/bgm/bgm_tavern.mp3`]
 
 ---
 
 ## 백업 보관
-- 이전 한스 짐머 시네마틱 OST 백업: `audio/bgm_zimmer_backup/`
-- 이전 Kevin MacLeod 중심 다크 OST 백업: `audio/bgm_dark1_backup/`
+- 이전 한스 짐머 OST 백업: `audio/bgm_zimmer_backup/`
+- 이전 Kevin MacLeod 다크 OST 백업: `audio/bgm_dark1_backup/`
 - 이전 켈틱/파티풍 OST 백업: `audio/bgm_party_backup/`
 - 이전 로컬 AI BGM 백업: `audio/bgm_ai_backup/`
-- 이전 효과음(8종) 백업: `audio/sfx_old_backup/`
-
-## 효과음 (SFX — 2026-11-29 전면 개편 및 BGM 충돌 방지 믹싱)
-- `audio/sfx/sfx_*.mp3` (19종): Gamemaster Audio Pro Sound Collection v1.3 (유료 상업 라이선스 정품 구매 · 주문번호 `GMA2237760639`) 원음을 게임 톤에 맞게 피치·필터·레이어 믹싱하여 빌드 내 포함 배포(원본 `.wav` 단독 재배포 금지 준수).
-- 기본 SFX 볼륨 `0.22` / 동전 `0.16` / 게인 배율 `0.82×` / 동시 재생 풀 2개·전투 쿨타임 제한으로 BGM 침범 방지.
+- 이전 효과음 백업: `audio/sfx_old_backup/`
