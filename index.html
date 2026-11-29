@@ -10724,11 +10724,13 @@ function startWave(run) {
   run.grid = null; run.next = null;
   run.anchor = null; run.anchorsLeft = CFG.anchorsPerNight; run.freeNext = 0; run.wardNext = 0; run.spyNext = 0; run.wardCut = 0; run.turncoatUsed = 0;
   run.nightCrewStart = run.stats.units;
-  run.orderOffer = (run.wave - 1) % CFG.actLen === 0 ? makeOrders(run) : null;
-  run.order = null; run.cellsSeen = {};
+  // 12/01 숙제 팝업 피로도 제거: 주문서는 선택 창 없이 자동 부여(HUD 우하단 표시) · 장치는 막 개막(1·11·21밤) 1회만
+  run.orderOffer = null;
+  run.order = makeOrders(run)[0] || null;
+  run.cellsSeen = {};
   run.trainingUsed = false;
   for (const d of run.devices || []) d.uses = DEVICES[d.id].uses;
-  if (run.wave % 3 === 1 && (run.devices || []).length < 3) run.deviceOffer = deviceOffer(run);
+  if ((run.wave - 1) % CFG.actLen === 0 && (run.devices || []).length < 3) run.deviceOffer = deviceOffer(run);
   for (const t of previewBaseFoes(regionOf(run), run.wave, run.spc, run.tacTier)) {
     if (run.rule === 'twin' && FOES[t].big === 2) {   // 쌍둥이: 선장 둘, 현상금은 반씩
       for (let k = 0; k < 2; k++) { const f = addFoe(run, t, 'base'); const half = Math.round(f.bounty / 2); run.pot -= f.bounty - half; run.bountyTonight -= f.bounty - half; f.bounty = half; }
@@ -12813,12 +12815,11 @@ function finishBattle(run, B) {
 }
 /* 10.4 전리품 경험치: 이 밤 해골 그림으로 부른 해골 CFG.trophyPer마리마다 1 (최대 CFG.trophyMax). 이기면 받는다 */
 function trophyXp(run) { return Math.min(CFG.trophyMax, Math.floor((run.skullsTonight || 0) / CFG.trophyPer)); }
-/* 12/01 밤 31+ 심연 무한 항해: 10밤마다 바다가 바뀐다 (열린 바다만) */
-const ENDLESS_SEAS = ['maw', 'storm', 'wreck', 'coral', 'fog', 'bay'];
+/* 12/01 밤 31+ 심연 무한 항해: 10밤마다 6개 바다(배경·적 테마·BGM·미니/찐보스) 전체를 순환 변화 */
+const ENDLESS_SEAS = ['fog', 'coral', 'storm', 'wreck', 'maw', 'bay'];
 function endlessSea(run, w) {
-  const open = ENDLESS_SEAS.filter((s) => seasOpen(run).includes(s));
-  const list = open.length ? open : ['maw'];
-  return list[Math.floor((w - CFG.maxWave - 1) / CFG.actLen) % list.length];
+  const cyc = Math.max(0, Math.floor((w - CFG.maxWave - 1) / CFG.actLen));
+  return ENDLESS_SEAS[cyc % ENDLESS_SEAS.length];
 }
 /* 밤 30 최종 보스를 이긴 판을 심연으로 이어 간다. settled = 완주 때 이미 갚은 빚 */
 function startEndless(run, settled) {
@@ -14234,7 +14235,11 @@ const AUD = (() => {
     const w = Math.max(1, run.wave);
     if (m === 'boss' || m === 'bossBattle') {
       if (SL.isMiniBossWave(w)) return 'miniboss';
-      const act = SL.isEndlessWave(w) ? 3 : SL.actOf(w);
+      if (SL.isEndlessWave(w)) {
+        const cyc = Math.max(0, Math.floor((w - SL.CFG.maxWave - 1) / SL.CFG.actLen));
+        return ['boss1', 'boss2', 'boss3'][cyc % 3];
+      }
+      const act = SL.actOf(w);
       return act >= 3 ? 'boss3' : act === 2 ? 'boss2' : 'boss1';
     }
     return SEA_ZONE[run.region] || 'sea_bay';
@@ -18857,9 +18862,20 @@ function keeperLine() {
 function portShop() {
   return new Promise((res) => {
     if (!run.shop || run.shop.wave !== run.wave) { SL.openShop(run); run.shop.wave = run.wave; saveRun(); }
+    const countLedgerAvail = () => {
+      const potDebt = (meta.debt || 0) + Math.floor((run.gold || 0) / SL.GOLD_PER_DEBT);
+      let n = 0;
+      for (const t of SL.LEDGER_TREES) for (const [id] of t.nodes) {
+        const st = ledgerState(id);
+        if (!st.maxed && !st.locked && st.cost <= potDebt) n++;
+      }
+      return n;
+    };
     const draw = () => {
       goldShown = run.gold; renderChest(); renderTop();
-      modal.innerHTML = `<h2>항구</h2><div class="port-top"><span>가진 금화 <b>${run.gold}</b></span><span>선원 ${run.crew.length}명</span></div><p class="keeper">${keeperLine()}</p>`;
+      const canL = countLedgerAvail();
+      modal.className = '';
+      modal.innerHTML = `<h2>항구</h2><div class="port-top"><span>가진 금화 <b>${run.gold}</b></span><span>보유 빚 <b>${meta.debt || 0}</b></span><span>선원 ${run.crew.length}명</span></div><p class="keeper">${keeperLine()}</p>`;
       const shop = el('div', 'shop');
       run.shop.offers.forEach((o, i) => {
         const f = offerInfo(o), card = el('div', 'offer' + (o.sold ? ' sold' : ''));
@@ -18874,9 +18890,11 @@ function portShop() {
       const btns = el('div', 'port-btns');
       const rr = el('button', '', `다시 진열 (금화 ${SL.rerollPrice(run)})`); rr.type = 'button'; rr.disabled = run.gold < SL.rerollPrice(run);
       rr.addEventListener('click', () => { if (SL.rerollShop(run)) { sfx('reroll'); saveRun(); draw(); } });
+      const ld = el('button', canL > 0 ? 'mid-ledger on' : 'mid-ledger', canL > 0 ? `빚 장부 투자 (해금 가능 ${canL})` : `빚 장부 (빚 ${meta.debt || 0})`); ld.type = 'button';
+      ld.addEventListener('click', () => { sfx('uiClick'); ledgerScreen(true, () => { modal.className = ''; draw(); }); });
       const go = el('button', 'big', '출항 준비 끝'); go.type = 'button';
       go.addEventListener('click', () => { modal.hidden = true; sfx('uiClick'); coach.emit('portDone'); res(); });
-      btns.appendChild(rr); btns.appendChild(go); modal.appendChild(btns);
+      btns.appendChild(rr); btns.appendChild(ld); btns.appendChild(go); modal.appendChild(btns);
       modal.hidden = false;
       if (auto.pick) wait(0.3).then(() => { if (!modal.hidden) go.click(); });
     };
@@ -19392,7 +19410,7 @@ function ledgerState(id) {
   return { n, r, full, lock, dLock, cost, open: !full && !lock && !dLock, avail: !full && !lock && !dLock && meta.debt >= cost };
 }
 /* live = 항해 중(준비 화면)에 연 장부: 금화 → 빚 환전 · 찍은 노드는 applyLedgerLive로 지금 판에 바로 반영 */
-function ledgerScreen(live) {
+function ledgerScreen(live, onDone) {
   live = !!(live && run && !run.result);
   modal.className = 'ledger-tree';
   const trees = SL.LEDGER_TREES;
@@ -19483,8 +19501,8 @@ function ledgerScreen(live) {
       }
       draw();
     });
-    const back = el('button', '', live ? '항해로' : '타이틀로'); back.type = 'button';
-    back.addEventListener('click', live ? () => { sfx('uiClick'); modal.hidden = true; modal.className = ''; renderTop(); afterChange(); } : titleScreen);
+    const back = el('button', '', onDone ? '상점으로' : live ? '항해로' : '타이틀로'); back.type = 'button';
+    back.addEventListener('click', onDone ? () => { sfx('uiClick'); onDone(); } : live ? () => { sfx('uiClick'); modal.hidden = true; modal.className = ''; renderTop(); afterChange(); } : titleScreen);
     btns.appendChild(buy); btns.appendChild(back); det.appendChild(btns);
     modal.appendChild(det);
     modal.hidden = false;
