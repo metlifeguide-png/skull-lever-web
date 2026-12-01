@@ -10312,7 +10312,7 @@ const CFG = {
   pullCost: [0],          // v2: 당기기는 늘 공짜 (예전 [0,1,2,3] × (8 + 밤×2) 금화). 위험은 빚쟁이의 분노 단계가 맡는다
   reelSkullP: 0,          // v2: 릴 칸에는 해골이 나오지 않는다 (선원·앵무새·금화 몫을 잠식하지 않게). 해골은 분노 단계가 보낸다
   anchorsPerNight: 1,
-  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 9), standPush: 0.25, gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 16),   // 10.0.3 전투 간격
+  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 9), standPush: 0.25, foeGap: +(typeof process !== 'undefined' && process.env && process.env.FGAP || 44), gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 16),   // 10.0.3 전투 간격
   dryFrom: 2,             // 그 밤에 선원이 아직 오지 않았다면 이 횟수부터 한 명을 구한다
   maxLevel: +(typeof process !== 'undefined' && process.env && process.env.MAXLV || 20),   // 11/29 구우 님 확정: Lv3·6·9·12 진화 이후 최종 상한 Lv20 (Lv13~20은 하드코어·고점 추가 성장 구간)
   lvGain: 0.4,            // 레벨 6까지 체력·공격이 오르는 폭
@@ -13515,8 +13515,8 @@ function stepBattle(B, dt) {
     let sx = 0, sy = 0;
     for (const o of us) {
       if (o === u || !o.alive || o.team !== u.team) continue;
-      const ox = u.x - o.x, oy = (u.y - o.y) * 1.7; if (Math.abs(ox) > 17 * CFG.unitSc || Math.abs(oy) > 17 * CFG.unitSc) continue;
-      const od = Math.hypot(ox, oy) || 0.01, R = (15 + u.rad + o.rad) * CFG.unitSc; if (od >= R) continue;
+      const ox = u.x - o.x, oy = (u.y - o.y) * 1.7; const lim = (u.team === 1 ? CFG.foeGap + 2 : 17) * CFG.unitSc + (u.team === 1 ? u.rad + o.rad : 0); if (Math.abs(ox) > lim || Math.abs(oy) > lim) continue;
+      const od = Math.hypot(ox, oy) || 0.01, R = ((u.team === 1 ? CFG.foeGap : 15) + u.rad + o.rad) * CFG.unitSc; if (od >= R) continue;   // 12/01 해골끼리는 더 넓게 (뭉쳐서 폭탄 한 방에 우수수 죽던 것)
       const k = (R - od) / R; sx += (ox / od) * k; sy += (oy / od) * k;
     }
     const sepW = want && !inRange ? u.speed * 0.9 : 0;   // 9.9: 싸우는 중엔 비켜 가기 0 (제자리에서 싸운다)
@@ -13539,7 +13539,7 @@ function stepBattle(B, dt) {
       for (let j = i + 1; j < us.length; j++) {
         const b = us[j]; if (!b.alive) continue;
         // 9.6.1: 같은 편 원거리는 근접 무리 사이로 비집고 들어가 쏠 수 있게 덜 밀어낸다
-        const min = ((a.team === b.team ? (a.kind !== 'melee' || b.kind !== 'melee' ? 9 : CFG.gapMelee) : 13) + a.rad + b.rad) * CFG.unitSc;   // 10.0.3: 같은 편 근접 간격 12 → 16   // 9.7: 겹침 방지만 (비켜 가기는 조향이 한다)
+        const min = ((a.team === b.team ? (a.team === 1 ? CFG.foeGap : a.kind !== 'melee' || b.kind !== 'melee' ? 9 : CFG.gapMelee) : 13) + a.rad + b.rad) * CFG.unitSc;   // 12/01 해골끼리 간격 CFG.foeGap   // 10.0.3: 같은 편 근접 간격 12 → 16   // 9.7: 겹침 방지만 (비켜 가기는 조향이 한다)
         let dx = b.x - a.x, dy = (b.y - a.y) * 1.6;
         if (Math.abs(dx) > min || Math.abs(dy) > min) continue;
         let d = Math.hypot(dx, dy);
