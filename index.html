@@ -1409,6 +1409,10 @@ html.phone #coachSkip { font-size: 22px; padding: 10px 14px; }
 /* 12/01 QA T2: 폰에서 당겨서 새로고침·화면 튕김·글자 선택 막기 */
 html, body { overscroll-behavior: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 input, textarea { -webkit-user-select: text; user-select: text; }
+
+/* 12/01 레버 스프링: 놓으면 위로 튕겼다가 통통 자리 잡는다 */
+#lever.spring #leverKnob { animation: lever-spring .5s ease-out; }
+@keyframes lever-spring { 0% { top: 0; } 30% { top: -12px; } 55% { top: 6px; } 75% { top: -3px; } 100% { top: 0; } }
 </style>
 </head>
 <body>
@@ -18993,7 +18997,7 @@ async function doPull() {
   if (!SL.canPull(run)) { sfx('uiError'); floatNum('레버 끝 · 출항!', stagePos($('#lever')), '#ff6a5e'); return; }
   devArmed = null; const feelT0 = performance.now();
   const lever = $('#lever');
-  lever.classList.add('down'); setTimeout(() => lever.classList.remove('down'), 260);
+  lever.classList.add('down'); setTimeout(() => { lever.classList.remove('down'); leverSpring(lever); }, 260);
   AUD.sfx('lever_pull', () => sfxC('clunk', 'uiClick'));
   const n = Math.min(SL.CFG.spinsPerPull, SL.spinCap(run) - run.pulls);
   for (let k = 0; k < n && SL.canPull(run) && !run.result; k++) { await doSpin(k, n); if (k < n - 1) await wait(0.12); }
@@ -19741,7 +19745,7 @@ const TRUE_SEAS = ['bay', 'fog', 'coral', 'storm', 'wreck'];
 const ENDING_NAME = { e_lever: '인수인계', e_ash: '마지막 채무자', e_burn: '잿더미의 새벽', e_buy: '하우스 독식' };
 function endingChoice() {
   if (params.auto) return Promise.resolve();
-  return storyScene('c_maw', true).then(() => new Promise((res) => {
+  return crewArc('maw').then(() => storyScene('c_maw', true)).then(() => new Promise((res) => {
     const st = meta.story || {}, got = TRUE_SEAS.filter((id) => st['c_' + id]).length, canBurn = got >= TRUE_SEAS.length;
     const canBuy = (run.ctier || 0) >= 5 && (run.gold || 0) >= 1500;
     modal.className = ''; modal.hidden = false;
@@ -20295,6 +20299,7 @@ async function toPort() {
   if (lb && lb.win && lb.actClear && run.actDone !== lb.wave) {
     if (lb.sea && !(meta.seaWon || (meta.seaWon = {}))[lb.sea]) { meta.seaWon[lb.sea] = 1; saveMeta(); }   // 항로 지도 '✓ 정복' 배지
     await storyScene('c_' + lb.sea);
+    await crewArc(lb.sea);   // 12/01 QA S6
     if (lb.actClear === 1 && !run.seas[1]) SL.chooseSea(run, await seaScreen());
     run.actDone = lb.wave; saveRun();
   }
@@ -20765,8 +20770,45 @@ async function openHeldReward() {
   busy = false;
   renderTop(); renderDecide(); renderCard(); saveRun();
 }
+/* 12/01 QA S2 선실 귀환 대사: [id, 그림, 말하는 이, 대사] */
+const DEFEAT_LINES = {
+  boss_bay: [['bb1', 'u_cut', 'cut', '두목의 장부 첫 장… 손끝까지 닿았는데. 다음엔 놓치지 않아.']],
+  boss_fog: [['bf1', 'u_nav', 'nav', '스승님의 총구 끝이… 아까는 분명 흔들렸어요. 다음 밤엔 닿을 수 있습니다.']],
+  boss_coral: [['bc1', 'u_cook', 'cook', '산호 놈들이 두 번 일어나는 걸 잊었구먼. 확실히 끝장내야 해.']],
+  boss_storm: [['bs1', 'u_anc', 'anc', '번개보다 먼저 앞에 섰어야 했다. 다음엔 내 뒤에 서라.']],
+  boss_wreck: [['bw1', 'u_gun', 'gun', '쌍둥이 놈들, 결투 예법도 모르는군. 다음엔 내가 먼저 쏜다.']],
+  boss_maw: [['bm1', 'f_boss', '빚쟁이 선장', '또 여기서 멈췄군, 나. 괜찮아. 장부는 기다려 준다.'], ['bm2', 'u_curse', 'curse', '저 가면 뒤 얼굴… 다음엔 끝까지 보자.']],
+  boss: [['bx1', 'f_boss', '빚쟁이 선장', '심연은 깊다. 빚은 그보다 깊지.']],
+  greed: [['g1', 'f_boss', '빚쟁이 선장', '다섯 번이나 당기다니. 탐욕 한번 달콤하군. 내 장부가 배불러서 트림을 해.'],
+    ['g2', 'u_nav', 'nav', '선장님, 다음엔 세 번에서 멈춰 봐요. 레버를 남기면 선원들이 더 버텨요.'],
+    ['g3', 'u_cook', 'cook', '욕심내다 냄비 엎는 거 한두 번 봤나. 끝까지 당기는 게 능사가 아니야.']],
+  swarm: [['s1', 'u_anc', 'anc', '해골이 갑판을 덮었다. 해골 그림이 많이 보이면 일찍 멈춰라.'],
+    ['s2', 'f_grunt', '', '갑판 위 해골들이 이름표를 짤랑거리며 웃는다. 오늘 밤 수금은 끝났다.']],
+  mini: [['m1', 'u_nav', 'nav', '중간 수금원에게 발목을 잡혔어요. 그 밤엔 지원 선원을 꼭 챙겨요.'],
+    ['m2', 'u_gun', 'gun', '보스도 아닌 놈한테… 총알이 아깝군.']],
+  early: [['e1', 'f_boss', '빚쟁이 선장', '벌써 돌아왔나? 이자도 다 못 냈는데.'],
+    ['e2', 'u_monk', 'monk', '(핍이 선장 모자를 툭툭 털어 준다. 키키.)']],
+  any: [['a1', 'f_boss', '빚쟁이 선장', '장부에 한 줄 더. 다시 출항하겠나, 선장?'],
+    ['a2', 'u_cut', 'cut', '아직 끝 아니야. 아버지는 더 깊은 바다에 있어.'],
+    ['a3', 'u_curse', 'curse', '난 반쯤 해골이라 익숙해. 넌 아직 사람이야. 다시 가자.'],
+    ['a4', 'u_nav', 'nav', '지도는 그대로예요. 오늘 간 데까지는 다음에 더 빨리 갈 수 있어요.']],
+};
+function defeatLine() {
+  if (params.auto || !run) return Promise.resolve();
+  const w = run.wave, sea = (SL.regionOf(run) || {}).id, list = [];
+  if (SL.isBossWave(w)) list.push(...(DEFEAT_LINES['boss_' + sea] || DEFEAT_LINES.boss));
+  if ((run.pulls || 0) >= SL.CFG.pullsPerNight) list.push(...DEFEAT_LINES.greed);
+  if ((run.skullsTonight || 0) >= 8) list.push(...DEFEAT_LINES.swarm);
+  if (SL.isMiniBossWave(w)) list.push(...DEFEAT_LINES.mini);
+  if (w <= 3) list.push(...DEFEAT_LINES.early);
+  list.push(...DEFEAT_LINES.any);
+  const recent = meta.defeatSeen || [], pick = list.find((L) => !recent.includes(L[0])) || list[0];
+  meta.defeatSeen = [...recent.filter((x) => x !== pick[0]), pick[0]].slice(-4); saveMeta();
+  return storyScene('defeat', true, [[pick[1], pick[2], pick[3]]]);
+}
 async function endRun(kind) {
   coach.abort();
+  if (kind === 'lose') await defeatLine();   // 12/01 QA S2
   if (kind === 'win') await endingChoice();
   endRunNow(kind);
 }
@@ -20949,6 +20991,14 @@ const SCENES = {
     ['f_boss', '', '(백골이 처음으로 웃음을 멈춘다.)'],
     ['lever', '', '오늘부터 이 바다의 딜러는 나다.'],
   ],
+  // 12/01 QA S6 선원 개인 이야기 (p_선원)
+  p_cut: [['u_cut', 'cut', '찢긴 장에 아버지 필체가 있어. 아버지는 자기 이름을 직접 썼구나.'], ['u_cut', 'cut', '누굴 살리려고 그랬는지 알아야겠어. 끝까지 간다.']],
+  p_nav: [['u_nav', 'nav', '스승님이 나침반 뒤에 새겨 둔 글씨가 있어요. "레버를 쥔 자를 믿지 마라."'], ['u_nav', 'nav', '…선장님 얘기는 아니겠죠?']],
+  p_monk: [['u_monk', 'monk', '(핍이 주인의 모자를 쓰고 산호 무덤 쪽을 한참 바라본다.)'], ['lever', '', '모자 안쪽에 이름표 하나가 꿰매져 있다. 장부에 적힌 것과 같은 이름이다.']],
+  p_anc: [['u_anc', 'anc', '폭풍 갑판장, 나도 안다. 내가 빚을 대신 떠안아 준 녀석이지. 그런데도 레버를 놓지 못했군.'], ['u_anc', 'anc', '이번엔 내가 앞에 선다. 아무도 더는 서명하지 않게.']],
+  p_gun: [['u_gun', 'gun', '쌍둥이 중 하나가 내 결투 상대였어. 그 내기에서 내가 졌지.'], ['u_gun', 'gun', '근데 이상해. 장부엔 내 빚이 두 줄이야. 한 줄은 내 글씨가 아니야.']],
+  p_cook: [['u_cook', 'cook', '빚쟁이 선장 배에서 요리할 때, 그 양반 손목에도 흉터가 겹겹이었지.'], ['u_cook', 'cook', '선장, 자네 손목 좀 보여 주게. …역시 그렇구먼.']],
+  p_curse: [['u_curse', 'curse', '내가 서명을 멈춘 건, 마지막 줄에 내 이름 대신 다른 이름이 적혀서였어.'], ['u_curse', 'curse', '그게 자네 이름이었지, 선장. 자네는 그때도 여기 있었어.']],
   // 심연 3해역 (깬 뒤 반복용)
   a_blood: [['u_cut', 'cut', '핏빛 달이 떴다. 여기 놈들은 독하게 물어뜯어. 먼저 베고 숨 돌리자.']],
   a_bones: [['u_anc', 'anc', '고래뼈 묘지다. 놈들이 단단하니 화력을 집중해서 뚫어야 한다.']],
@@ -20976,6 +21026,10 @@ function banterLine(run) {
   return [`${nm(a)}: ${la}`, `${nm(b)}: ${lb}`];
 }
 // 12/01 보스 밤 안내: 이 보스를 쓰러뜨리면 무엇을 얻는지
+const CREW_ARC = { bay: ['cut'], fog: ['nav'], coral: ['monk'], storm: ['anc'], wreck: ['gun'], maw: ['cook', 'curse'] };   // 12/01 QA S6
+async function crewArc(sea) {
+  for (const t of CREW_ARC[sea] || []) if (run && run.crew.some((u) => u.type === t || (u.combo && SL.COMBOS[u.combo] && SL.COMBOS[u.combo].pair.includes(t)))) await storyScene('p_' + t);
+}
 const BOSS_GOAL = { bay: '장부 첫 장을 되찾아 항구를 떠난다', fog: '스승의 나침반(진짜 항로)을 얻는다', coral: '계약서 잉크를 말린다', storm: '레버의 비밀을 듣는다', wreck: '소용돌이의 문을 연다', maw: '빚쟁이의 가면을 벗긴다' };
 /* 12/01 QA U3: 이야기 장면 말소리 (말하는 이마다 높이가 다른 짧은 사각파, 매번 ±8% 흔들림) */
 const VOICE_HZ = { '빚쟁이 선장': 95, cut: 220, nav: 340, monk: 520, cook: 150, anc: 130, gun: 200, curse: 170 };
@@ -21566,12 +21620,12 @@ function codexScreen() {
   }
   wrap.appendChild(g2);
   // 지난 이야기: 본 장면을 다시 본다
-  const seenS = ['pro', ...SL.REGIONS.map((r) => r.id).filter((id) => ['a_', 'm_', 'b_', 'c_'].some((h) => (meta.story || {})[h + id])), 'e_lever', 'e_ash', 'e_burn', 'e_buy'].filter((k) => (k !== 'pro' && !k.startsWith('e_')) || (meta.story || {})[k]);
+  const seenS = ['pro', ...SL.REGIONS.map((r) => r.id).filter((id) => ['a_', 'm_', 'b_', 'c_'].some((h) => (meta.story || {})[h + id])), 'e_lever', 'e_ash', 'e_burn', 'e_buy', 'p_cut', 'p_nav', 'p_monk', 'p_anc', 'p_gun', 'p_cook', 'p_curse'].filter((k) => (k !== 'pro' && !k.startsWith('e_') && !k.startsWith('p_')) || (meta.story || {})[k]);
   if (seenS.length) {
     wrap.appendChild(el('h3', 'codex-sub', '지난 이야기'));
     const sr = el('div', 'story-row');
-    const label = (k) => (k === 'pro' ? '처음 서명한 밤' : ENDING_NAME[k] ? '엔딩 · ' + ENDING_NAME[k] : (SL.REGIONS.find((r) => r.id === k) || {}).name);
-    const pagesOf = (k) => k === 'pro' || ENDING_NAME[k] ? null : ['a_', 'm_', 'b_', 'c_'].filter((h) => (meta.story || {})[h + k] && SCENES[h + k]).flatMap((h) => SCENES[h + k]);
+    const label = (k) => (k === 'pro' ? '처음 서명한 밤' : k.startsWith('p_') ? (SL.CREW[k.slice(2)] || {}).name + ' 이야기' : ENDING_NAME[k] ? '엔딩 · ' + ENDING_NAME[k] : (SL.REGIONS.find((r) => r.id === k) || {}).name);
+    const pagesOf = (k) => k === 'pro' || ENDING_NAME[k] || k.startsWith('p_') ? null : ['a_', 'm_', 'b_', 'c_'].filter((h) => (meta.story || {})[h + k] && SCENES[h + k]).flatMap((h) => SCENES[h + k]);
     for (const k of seenS) { const b = el('button', '', label(k)); b.type = 'button'; b.addEventListener('click', async () => { sfx('uiClick'); await storyScene(k, true, pagesOf(k)); codexScreen(); }); sr.appendChild(b); }
     wrap.appendChild(sr);
   }
@@ -21956,7 +22010,41 @@ function endDrag(e) {
 fcv.addEventListener('pointerup', endDrag);
 fcv.addEventListener('pointercancel', endDrag);
 fcv.addEventListener('pointerleave', () => { if (!drag) hoverKey = null; });
-$('#lever').addEventListener('click', doPull);
+/* 12/01 레버 끌어내리기: 장력(끌수록 덜 따라옴) · 톱니 딸깍 · 끝에서 걸쇠 */
+function leverSpring(lever) { lever.classList.remove('spring'); void lever.offsetWidth; lever.classList.add('spring'); setTimeout(() => lever.classList.remove('spring'), 520); }
+{
+  const lever = $('#lever'), knob = $('#leverKnob'), rod = $('#leverRod'), MAX = 150, FIRE = 112;
+  let drag = null, eatClick = false;
+  const setPos = (y) => { knob.style.top = y + 'px'; rod.style.top = (34 + y * 0.56) + 'px'; rod.style.height = Math.max(10, 88 - y * 0.52) + 'px'; };
+  const clearPos = () => { knob.style.transition = rod.style.transition = knob.style.top = rod.style.top = rod.style.height = ''; };
+  lever.addEventListener('pointerdown', (e) => {
+    if (phase !== 'prep' || busy || !run || run.result || !SL.canPull(run)) return;
+    drag = { y0: e.clientY, k: lever.getBoundingClientRect().height / 214, y: 0, tick: 0, moved: false };
+    knob.style.transition = rod.style.transition = 'none';
+    try { lever.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+  });
+  lever.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const raw = Math.max(0, (e.clientY - drag.y0) / (drag.k || 1));
+    if (raw > 6) drag.moved = true;
+    const y = MAX * (1 - Math.exp(-raw / 120));   // 장력: 끌수록 덜 내려온다
+    drag.y = y; setPos(y);
+    const t = Math.floor(y / 28); if (t > drag.tick) { drag.tick = t; sfx('coinSpinTick', null, 40); }   // 톱니 딸깍
+    if (y >= FIRE) {   // 끝까지: 걸쇠 철컥 → 당긴다
+      drag = null; eatClick = true; clearPos();
+      doPull();
+    }
+  });
+  const end = () => {
+    if (!drag) return;
+    const moved = drag.moved; drag = null;
+    clearPos();
+    if (moved) { eatClick = true; leverSpring(lever); }   // 덜 내리고 놓으면 스프링처럼 돌아온다
+  };
+  lever.addEventListener('pointerup', end); lever.addEventListener('pointercancel', end);
+  lever.addEventListener('click', (e) => { if (eatClick) { eatClick = false; e.preventDefault(); return; } doPull(); });
+  lever.style.touchAction = 'none';
+}
 $('#slot').addEventListener('click', doPull);
 $('#btnSail').addEventListener('click', doSail);
 $('#btnReward').addEventListener('click', openHeldReward);
@@ -22398,7 +22486,7 @@ function poseDemo(cv, spr, zoom) {
   };
   step();
 }
-window.__SL_DEBUG = { endingChoice, banterLine, FRAMESTAT, FEEL, feelText, makeSaveCode, readSaveCode, rigSheet, walkDemo, poseDemo, setPause, get paused() { return paused; }, swapScreen, joinScreen, logBox, lossReport, get run() { return run; }, get B() { return B; }, get phase() { return phase; }, get busy() { return busy; }, doPull, doSail, doNudge, doAutoMerge, doMerge, newGame, save, loadRun, resumeGame, startScreen, advance, relicPick, get FXS() { return FXS.length; }, pin(k) { pinKey = k; renderCard(); }, askMerge, codexScreen, mapScreen, meta, storyScene, eventScreen, portShop, ledgerScreen, coach, seaScreen, reelScreen };
+window.__SL_DEBUG = { endingChoice, banterLine, defeatLine, crewArc, FRAMESTAT, FEEL, feelText, makeSaveCode, readSaveCode, rigSheet, walkDemo, poseDemo, setPause, get paused() { return paused; }, swapScreen, joinScreen, logBox, lossReport, get run() { return run; }, get B() { return B; }, get phase() { return phase; }, get busy() { return busy; }, doPull, doSail, doNudge, doAutoMerge, doMerge, newGame, save, loadRun, resumeGame, startScreen, advance, relicPick, get FXS() { return FXS.length; }, pin(k) { pinKey = k; renderCard(); }, askMerge, codexScreen, mapScreen, meta, storyScene, eventScreen, portShop, ledgerScreen, coach, seaScreen, reelScreen };
 })();
 </script>
 </body>
