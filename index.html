@@ -1343,6 +1343,47 @@ html.rot, html.rot body { overflow: hidden; }
 #modal.route-map.diff-pick .diffs-big .diff .diff-cmp { font-size: 15px; font-style: normal; color: #ffd27a; }
 #modal.route-map.diff-pick .diffs-big .diff .diff-lock { font-size: 15px; font-style: normal; color: #e8a0a0; }
 #modal.route-map.diff-pick .diffs-big .diff:disabled small, #modal.route-map.diff-pick .diffs-big .diff:disabled .diff-cmp { opacity: .85; }
+
+/* ---------- 12/01 폰 가로 모드 (html.phone = 터치 + 짧은 변 520px 이하 + 가로) ----------
+   폰 가로에서 판은 PC의 0.45~0.55배라 무대 px 2개가 화면 1px. 그래서 무대 안 버튼은 PC보다 1.5~2.5배 크게 잡는다 */
+/* 1) 시스템 버튼 세로 줄: 판 오른쪽 빈 띠(#phoneRail). 판 배율을 받지 않으므로 여기 px = 폰 화면 px */
+#phoneRail { position: fixed; z-index: 50; padding: 4px 4px 4px 6px; box-sizing: border-box; display: flex; transition: opacity .15s; }
+#phoneRail.veil { opacity: .2; pointer-events: none; }
+#phoneRail #sysBtns { flex: 1; flex-direction: column; justify-content: center; gap: 5px; }
+#phoneRail #sysBtns button { flex: 1 1 0; max-height: 58px; min-height: 34px; width: 100%; min-width: 0; margin: 0; padding: 0 2px; font-family: var(--f-ui); font-size: 15px; line-height: 1; white-space: nowrap; border-width: 6px 7px; border-image-width: 6px 7px; }
+#phoneRail #sysBtns #btnPause:not([hidden]) { filter: sepia(.45) saturate(2.2) brightness(1.22); }
+html.phone:not(.rot) #btnRot, html.phone #btnMusic, html.phone #btnSound { display: none; }   /* 음악·소리는 설정 창에 있다. '가로'(돌려 보기 켜고 끄기)는 돌려 보기 중에만 */
+html.phone:not(.phone-rail) #top #sysBtns button { height: 46px; padding: 0 12px; font-size: 20px; }   /* 빈 띠가 좁은 폰: 위쪽 줄에 둔 채 키운다 */
+/* 2) 밀기·닻: 22px → 54px (폰 약 27px). 슬롯은 4배 → 3.75배로 줄여 자리를 만든다 (당기기 = 슬롯 아무 데나 눌러도 됨) */
+html.phone #slot { left: 23px; width: 262px; height: 240px; }
+html.phone #nudges { left: 20px; top: 244px; width: 268px; gap: 4px; }
+html.phone #nudges .ncol { width: 87px; gap: 3px; }
+html.phone #nudges .nudge { width: 46px; height: 54px; font-size: 22px; line-height: 1; }
+html.phone .anchor { width: 38px; height: 54px; font-size: 22px; line-height: 1; }
+html.phone .nudge canvas { top: 3px; right: 2px; }
+html.phone #lever { left: 300px; width: 84px; }   /* 누르는 폭만 넓힌다 (막대·손잡이 그림 위치는 그대로) */
+html.phone #lever::before { left: 30px; }
+html.phone #leverRod { left: 35px; }
+html.phone #leverKnob { left: 15px; }
+html.phone #decide { top: 312px; height: 234px; }
+/* 3) 선원 칸 버튼(균등 분배·몰아주기·키우기·교대): 28px → 46px */
+html.phone #capWarn { max-height: 96px; }
+html.phone #capWarn .cw-row button, html.phone #capWarn #btnBenchToggle { height: 46px; font-size: 18px; padding: 0 10px; }
+/* 4) 선장실 장치 칸: 50px → 58px, 글자 키움 (위 선원 칸도 그만큼 올림) */
+html.phone #devices, html.phone #devices .dev { height: 58px; }
+html.phone #capWarn { bottom: 72px; }
+html.phone #devices .dev { font-size: 17px; }
+html.phone #devices .dev small { font-size: 15px; }
+/* 5) 항로 지도: 레버 고르기·선원단 편성 칩 (폰 약 15px → 24px) */
+html.phone #modal.route-map.pre-voyage .ledger-kits .lever-b { min-height: 56px; font-size: 18px; }
+html.phone #modal.route-map.pre-voyage .crew-pick .lever-b { min-height: 48px; font-size: 15px; padding: 4px 7px; }
+/* 6) 항로 갈림길 지도: 칸 34px → 56px (폰 약 28px), 지도 높이 208 → 330 (ui.js 지도 H 200 → 322와 짝) */
+html.phone #modal.route-pick .sea-map { height: 330px; }
+html.phone #modal.route-pick .mnode { width: 56px; height: 56px; margin: -28px 0 0 -28px; font-size: 26px; line-height: 50px; }
+html.phone #modal.route-pick .mnode.boss { width: 64px; height: 64px; margin: -32px 0 0 -32px; font-size: 30px; line-height: 58px; }
+/* 7) 위쪽 줄 보물 상자·개조권·빚 장부, 튜토리얼 끄기 */
+html.phone #top #btnReward, html.phone #top #btnForge, html.phone #top #btnDebt { height: 46px; font-size: 19px; padding: 0 12px; }
+html.phone #coachSkip { font-size: 22px; padding: 10px 14px; }
 </style>
 </head>
 <body>
@@ -15588,7 +15629,7 @@ function fit() {
     scale = Math.min(ph / 1280, pw / 720);
     stage.style.transform = `translateX(${720 * scale}px) rotate(90deg) scale(${scale})`;
     fitEl.style.width = 720 * scale + 'px'; fitEl.style.height = 1280 * scale + 'px';
-    phoneLayout(0, 1);   // 세로로 든 채 돌려 보기에서는 폰 가로 배치를 끈다
+    phoneLayout(0, 1, true);   // 세로로 든 채 돌려 보기: 큰 버튼은 켜고, 옆 띠 줄은 없음 (시스템 버튼은 위쪽 줄에서 키움)
     return;
   }
   // 11/29 전체화면·PC 최적화: 불필요한 좌우 32px 여백을 없애 FHD(1.5x)·QHD(2.0x)에 정확히 비율 유지로 맞춤
@@ -15605,12 +15646,12 @@ function fit() {
 /* 12/01 폰 가로 모드: 폰(터치 + 짧은 변 520px 이하)이면 html.phone. 판 옆에 남는 빈 띠(19.5:9 폰은 100px 안팎)에
    위쪽 시스템 버튼을 큰 세로 줄(#phoneRail)로 옮긴다. 띠가 좁으면 위쪽 줄에 둔 채 키우기만 한다 */
 function isPhone() { return (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && Math.min(screen.width, screen.height) <= 520; }
-function phoneLayout(w, h) {
-  const de = document.documentElement, on = isPhone() && w > h;
+function phoneLayout(w, h, rot) {
+  const de = document.documentElement, on = isPhone() && (w > h || !!rot);
   de.classList.toggle('phone', on);
   const sys = document.getElementById('sysBtns'), top = document.getElementById('top');
   let rail = document.getElementById('phoneRail');
-  const gut = w - Math.round(1280 * scale), railW = on ? Math.min(132, gut) : 0, useRail = railW >= 56;
+  const gut = w - Math.round(1280 * scale), railW = on && !rot ? Math.min(132, gut) : 0, useRail = railW >= 56;
   de.classList.toggle('phone-rail', useRail);
   fitEl.style.marginRight = useRail ? railW + 'px' : '';
   if (useRail) {
@@ -17929,7 +17970,7 @@ function setRest(c, col, next) {
   R.tape.set(R.T, col[2]); R.tape.set(R.T + 1, col[1]); R.tape.set(R.T + 2, col[0]);
   if (next) R.tape.set(R.T + 3, next);
 }
-function cellStage(c, r) { const p = stagePos(scv), x0 = p.x - p.w / 2, y0 = p.y - p.h / 2; return { x: x0 + (SC.x0 + c * SC.pitch + 9) * 4, y: y0 + (SC.y0 + r * SC.pitch + 9) * 4 }; }
+function cellStage(c, r) { const p = stagePos(scv), x0 = p.x - p.w / 2, y0 = p.y - p.h / 2, k = p.w / 70; return { x: x0 + (SC.x0 + c * SC.pitch + 9) * k, y: y0 + (SC.y0 + r * SC.pitch + 9) * k }; }   // k: 슬롯 그림 배율 (PC 4배, 폰 가로 3.75배)
 function renderSlot(dt) {
   const g = sg;
   g.fillStyle = '#000'; g.fillRect(0, 0, 70, 64);
@@ -19676,7 +19717,7 @@ function routeMapScreen(floor) {
     if (floor <= SL.CFG.maxWave) modal.appendChild(nextNightBox(floor));
     // 12/01 30밤: 지금 막 10층만 왼쪽→오른쪽으로 (스크롤 0). 층 안의 칸은 위→아래
     const act = SL.actOf(floor), s0 = (act - 1) * SL.CFG.actLen, s1 = Math.min(F.length, s0 + SL.CFG.actLen), inAct = (f) => f >= s0 && f < s1;
-    const W = 1102, H = 200, colW = W / SL.CFG.actLen, at = (f, nd) => ({ x: colW * (f - s0 + 0.5), y: 20 + nd.x * (H - 40) });
+    const W = 1102, H = document.documentElement.classList.contains('phone') ? 322 : 200, colW = W / SL.CFG.actLen, at = (f, nd) => ({ x: colW * (f - s0 + 0.5), y: 20 + nd.x * (H - 40) });
     const box = el('div', 'sea-map');
     let lines = '';
     lines += `<line x1="${colW * 4}" y1="6" x2="${colW * 4}" y2="${H - 6}" stroke="#a8682b" stroke-width="2" stroke-dasharray="4 6"/>`;   // 미니보스 층 앞
