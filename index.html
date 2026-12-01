@@ -17423,6 +17423,38 @@ function bossDieFx(sea, e, spr, unit) {
   if (e.big) spawnSoulWisp(x, y, 1, e.big);
 }
 function puff(x, y, n, col) { for (let i = 0; i < n; i++) dust.push({ x, y: FLOOR + y, vx: (SL.vfxRand() - 0.5) * 40, vy: -10 - SL.vfxRand() * 18, t: 0, life: 0.35 + SL.vfxRand() * 0.25, col: col || '#8a6238' }); }
+/* 12/01 구우 님 '몹이 한 점에 겹쳐 안 보인다': 해골(작은 적)끼리 그림이 포개지면 그림만 서로 비켜 그린다.
+   전투 계산(위치·사거리·범위 공격)은 그대로라 밸런스는 안 바뀐다. 선원은 움직이지 않는다 (예전에 선원이 벽으로 밀리던 것).
+   밀어내는 거리는 최대 CROWD.max 전장 px, 부드럽게 따라가서 떨리지 않게 */
+const CROWD = { d: 15, ally: 14, max: 14, pass: 4, rate: 6 };
+function crowdSpread(list, dt) {
+  const en = list.filter((u) => u.team === 1 && !u.big), al = list.filter((u) => u.team === 0);
+  const ox = new Float32Array(en.length), oy = new Float32Array(en.length);
+  for (let p = 0; p < CROWD.pass; p++) {
+    for (let i = 0; i < en.length; i++) for (let j = i + 1; j < en.length; j++) {
+      let dx = en[j].x + ox[j] - en[i].x - ox[i], dy = (en[j].y + oy[j] - en[i].y - oy[i]) * 1.6;
+      if (Math.abs(dx) >= CROWD.d || Math.abs(dy) >= CROWD.d) continue;
+      let d = Math.hypot(dx, dy);
+      if (d >= CROWD.d) continue;
+      if (d < 0.01) { const a = (en[i].uid * 2.39996 + en[j].uid) % (Math.PI * 2); dx = Math.cos(a); dy = Math.sin(a); d = 1; }   // 딱 포개지면 고정된 방향으로 (깜빡이지 않게)
+      const push = (CROWD.d - d) * 0.25, px = (dx / d) * push, py = (dy / d) * push / 1.6;
+      ox[i] -= px; oy[i] -= py; ox[j] += px; oy[j] += py;
+    }
+    // 선원 그림 위에 해골이 올라타 선원이 안 보이던 것: 해골 그림만 선원에게서 비킨다 (선원은 그대로)
+    for (let i = 0; i < en.length; i++) for (const a of al) {
+      const dx = en[i].x + ox[i] - a.x, dy = (en[i].y + oy[i] - a.y) * 1.6;
+      if (Math.abs(dx) >= CROWD.ally || Math.abs(dy) >= CROWD.ally) continue;
+      const d = Math.hypot(dx, dy) || 0.01; if (d >= CROWD.ally) continue;
+      const push = (CROWD.ally - d) * 0.5; ox[i] += (dx / d) * push; oy[i] += (dy / d) * push / 1.6;
+    }
+    for (let i = 0; i < en.length; i++) { const m = Math.hypot(ox[i], oy[i] * 1.6); if (m > CROWD.max) { ox[i] *= CROWD.max / m; oy[i] *= CROWD.max / m; } }
+  }
+  const kk = 1 - Math.exp(-(dt || 0) * CROWD.rate);
+  en.forEach((u, i) => {
+    const v = view(u.uid), ty = Math.max(3 - u.y, Math.min(SL.CFG.field.h - 3 - u.y, oy[i]));
+    v.cx = (v.cx || 0) + (ox[i] - (v.cx || 0)) * kk; v.cy = (v.cy || 0) + (ty - (v.cy || 0)) * kk;
+  });
+}
 function renderBattle(g, dt) {
   // 11/29 다크 해적 전투 바닥 얼룩(핏자국·저주 점액·보스 균열) — 유닛 발밑에 깔린다
   for (let i = decals.length - 1; i >= 0; i--) {
@@ -17460,13 +17492,14 @@ function renderBattle(g, dt) {
     drawActor(g, gh.spr, gh.x - (gh.flip ? -1 : 1) * k * 3, gh.y, { flip: gh.flip, alpha: gh.t < 0.3 ? 1 : 1 - (gh.t - 0.3) / 0.25, flash: gh.t < 0.06, noShadow: true, rot: -k * 1.4, lift: -k * 2 });
   }
   const list = B.units.filter((u) => u.alive).sort((a, b) => a.y - b.y);
+  crowdSpread(list, dt);
   for (const u of list) {
     const v = view(u.uid);
     // 9.2.3: 겹친 유닛이 서로 밀며 앞뒤로 떨리는 것을 화면에서 부드럽게 (전투 계산은 그대로)
     if (v.px == null) { v.px = u.x; v.py = u.y; v.face = u.face; v.vel = 0; }
-    { const kk = 1 - Math.exp(-dt * 10), ox = v.px, oy = v.py;
-      v.px += (u.x - v.px) * kk; v.py += (u.y - v.py) * kk;
-      if (!(v.rollT > nowT) && (Math.abs(u.x - v.px) > 14 || Math.abs(u.y - v.py) > 14)) { v.px = u.x; v.py = u.y; }   // 10.1: 구르기는 순간이동하지 않고 미끄러지듯 따라간다
+    { const kk = 1 - Math.exp(-dt * 10), ox = v.px, oy = v.py, ux = u.x + (v.cx || 0), uy = u.y + (v.cy || 0);   // 12/01 cx·cy: 해골 무리 펼침 (그림만)
+      v.px += (ux - v.px) * kk; v.py += (uy - v.py) * kk;
+      if (!(v.rollT > nowT) && (Math.abs(ux - v.px) > 14 || Math.abs(uy - v.py) > 14)) { v.px = ux; v.py = uy; }   // 10.1: 구르기는 순간이동하지 않고 미끄러지듯 따라간다
       const sp = dt > 0 ? Math.hypot(v.px - ox, v.py - oy) / dt : v.vel;
       v.vel += (sp - v.vel) * (1 - Math.exp(-dt * 12)); }
     // 11/28 구우 님: 느리게 이동하거나 밀릴 때 미끄러지지 않게 u.moving과 낮은 속도 임계(1.0) 모두 걷기 판정
