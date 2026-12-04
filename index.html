@@ -15940,7 +15940,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205d';
+const GAME_VER = 'v2.1205e';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -20203,6 +20203,24 @@ function tickAutoSail() {
       autoSailTimer = null;
       if (save.autoSail && run && !run.result && phase === 'prep' && !busy && modal.hidden && !crewAction && SL.canPull(run)) doPull();
     }, 450);
+  } else if (run.grid && run.nudges > 0) {
+    let bestC = -1, bestV = 0;
+    for (let c = 0; c < 3; c++) { const v = SL.nudgeValue(run, c); if (v > bestV) { bestV = v; bestC = c; } }
+    if (bestC >= 0) {
+      autoSailTimer = setTimeout(() => {
+        autoSailTimer = null;
+        if (save.autoSail && run && !run.result && phase === 'prep' && !busy && modal.hidden && !crewAction && run.nudges > 0) doNudge(bestC);
+      }, 450);
+      return;
+    }
+    if (SL.canSail(run) && run.pulls > 0) {
+      const eq = SL.autoEquipGear(run);
+      if (eq.length) { renderTop(); renderCard(); saveRun(); }
+      autoSailTimer = setTimeout(() => {
+        autoSailTimer = null;
+        if (save.autoSail && run && !run.result && phase === 'prep' && !busy && modal.hidden && !crewAction && SL.canSail(run) && run.pulls > 0 && !run.crew.some((x) => SL.needsBranch(x))) doSail();
+      }, 650);
+    }
   } else if (SL.canSail(run) && run.pulls > 0) {
     const eq = SL.autoEquipGear(run);
     if (eq.length) { renderTop(); renderCard(); saveRun(); }
@@ -20263,7 +20281,7 @@ async function doSpin(k, n) {
   if (res.cost) { goldShown = run.gold; renderTop(); potShown = run.pot; $('#potVal').textContent = Math.round(run.pot); }   // v2: 레버는 공짜 (예전 저장·시험 값 호환만)
   if (run.rule === 'toll') {   // 빚쟁이 선장의 밤: 레버 값
     goldShown = run.gold; renderChest();
-    floatNum(res.toll ? `🪙 -${res.toll}` : '금화 부족 · 분노 +1', stagePos(lever), res.toll ? '#f5c542' : '#ff6a5e');
+    floatNum(res.toll ? `🪙 -${res.toll}` : '금화 부족 · 해골 +1', stagePos(lever), res.toll ? '#f5c542' : '#ff6a5e');
   }
   markHidden(res.events);
   const segs = splitSegments(res.events), tasks = [];
@@ -21253,7 +21271,7 @@ function nextNightBox(nx) {
   const boss = SL.isBossWave(nx), pv = SL.previewWave(run, nx), rule = boss && pv.sea && pv.sea.rule && SL.BOSS_RULES[pv.sea.rule];
   const fname = (t) => (t === 'boss' && pv.sea ? pv.sea.boss : t === 'mate' && pv.sea ? pv.sea.mate : SL.FOES[t].name);
   const foes = pv.foes.map((f) => SL.FOES[f.type].big ? `<b>${fname(f.type)}${f.n > 1 ? ' ×' + f.n : ''}</b>` : `${fname(f.type)} ×${f.n}`).join(', ');
-  return el('div', 'next-night', `<span class="nn-h">밤 ${nx}의 적</span><span class="nn-sea">${pv.sea ? pv.sea.name : '새 바다'}</span><span class="nn-f">${foes} <i>+ 분노 해골</i></span>${rule ? `<span class="nn-rule">보스 규칙 · ${rule.name}: ${rule.text}</span>` : ''}${pv.synergy ? `<span class="nn-rule tac">⚔️ 시너지 편대 · ${pv.synergy}</span>` : ''}${pv.escort ? `<span class="nn-rule tac">🛡️ 보스 호위 부관 · ${pv.escort}</span>` : ''}`);
+  return el('div', 'next-night', `<span class="nn-h">밤 ${nx}의 적</span><span class="nn-sea">${pv.sea ? pv.sea.name : '새 바다'}</span><span class="nn-f">${foes} <i>+ 릴 해골</i></span>${rule ? `<span class="nn-rule">보스 규칙 · ${rule.name}: ${rule.text}</span>` : ''}${pv.synergy ? `<span class="nn-rule tac">⚔️ 시너지 편대 · ${pv.synergy}</span>` : ''}${pv.escort ? `<span class="nn-rule tac">🛡️ 보스 호위 부관 · ${pv.escort}</span>` : ''}`);
 }
 function routeMapScreen(floor) {
   return new Promise((res) => {
@@ -21797,7 +21815,7 @@ async function introWave() {
   }
   checkBranch();
   renderDecide();
-  if (run.wave === 1 && !save.autoSail) tip('lever', '공짜 레버 당기기 · 당길수록 분노↑·보상↑ (스페이스)', $('#lever'));
+  if (run.wave === 1 && !save.autoSail) tip('lever', '공짜 레버 1회 당기기 → 밀기로 줄 맞추기 (스페이스 / 1·2·3)', $('#lever'));
   prepT0 = performance.now();
   tickAutoSail();
   if ((run.bets || []).length) tip('bet', '<b>오늘 밤 내기</b>가 두 장 걸렸습니다. 왼쪽은 참으면 받는 것, 오른쪽은 욕심내면 받는 것입니다. 둘 다 이겨야 받습니다.', betBar, true);
