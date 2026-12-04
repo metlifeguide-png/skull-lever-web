@@ -10500,7 +10500,7 @@ const FOES = {
 const RIVAL_FROM = 16;   // 2막 후반부터
 
 const CFG = {
-  reserveCap: 10,         // 12/04 어스토니시아·파판식 선원단 로스터: 출전 3~6명 + 선실 대기 최대 10명(총 16명 보유·자유 교대)
+  reserveCap: 3,          // 12/04 황금 대기실 3명(전열·원거리·지원 예비 1명씩) · 초과 합류 선원은 ⭐ 자동 흡수 대상에게 특성째 자동 흡수!
   diveCrowd: 4,           // 11/23 구우 님 "마리가 안쪽으로 파고드는 게 2마리는 너무 적다": 뛰어들 자리 주변 적 2 → 4마리까지
   maxWave: 100,           // 12/04 100밤 연속 원정 = 10막(10개 해역) × 10밤 · 매 10밤 체크포인트 · 밤 101+는 무한 심연
   dt: 1 / 60,             // 10.4: 전투 한 걸음. 승산·화면·자동 플레이가 모두 이 값을 쓴다
@@ -10843,6 +10843,46 @@ function swapCrewSlots(run, idA, idB) {
   const tmp = arr[ia]; arr[ia] = arr[ib]; arr[ib] = tmp;
   arr[ia].pos = pa || null; arr[ib].pos = pb || null;
   return true;
+}
+/* 12/04 ⭐ 자동 흡수 대상 지정 + 대기 3명 초과 시 자동 흡수(대기 3명 보호, 특성·미세성장·장비 그대로 유지) */
+function setAbsorbTarget(run, crewId) {
+  const cap = capOf(run);
+  const lineup = (run.crew || []).slice(0, cap);
+  if (!crewId || run.absorbTargetId === crewId || !lineup.some((c) => c.id === crewId)) {
+    run.absorbTargetId = null;
+    return null;
+  }
+  run.absorbTargetId = crewId;
+  return crewId;
+}
+function absorbTargetOf(run) {
+  const cap = capOf(run), lineup = (run.crew || []).slice(0, cap).filter((c) => c.level < CFG.maxLevel);
+  if (!lineup.length) return null;
+  const pinned = run.absorbTargetId ? lineup.find((c) => c.id === run.absorbTargetId) : null;
+  if (pinned) return pinned;
+  return lineup[0];
+}
+function autoAbsorbOverflow(run) {
+  const cap = capOf(run), limit = cap + CFG.reserveCap;
+  const absorbed = [];
+  let guard = 0;
+  while ((run.crew || []).length > limit && ++guard < 24) {
+    // 인덱스 limit(대기 3명 보호 뒤)에서 새로 들어온 초과 선원부터 꺼내 자동 흡수
+    const feeder = run.crew[run.crew.length - 1];
+    const lineup = run.crew.slice(0, cap).filter((u) => u !== feeder && u.level < CFG.maxLevel);
+    if (!lineup.length) break;
+    // ① 같은 종 출전 선원이 있으면 우선 ★승급, ② 아니면 내가 찍은 ⭐ 흡수 대상(없으면 1번 주력)에게 특성째 흡수!
+    const same = lineup.filter((u) => u.type === feeder.type).sort((a, b) => b.level - a.level)[0];
+    const target = same || absorbTargetOf(run) || lineup[0];
+    if (!target || target === feeder) break;
+    const fName = (evoOf(feeder) || CREW[feeder.type]).name;
+    const tName = (evoOf(target) || CREW[target.type]).name;
+    const res = merge(run, feeder.id, target.id);
+    if (!res) break;
+    const markNote = (res.notes || []).find((n) => /^특성 (흡수|강화):/.test(n)) || (res.same ? `★${res.star} 승급/경험치 +${res.xp}` : `경험치 +${res.xp}`);
+    absorbed.push({ fromId: feeder.id, toId: target.id, fromName: fName, toName: tName, same: res.same, note: markNote, res });
+  }
+  return absorbed;
 }
 
 /* 보물: 1회 레버 + 소수 정예(3~6명) 기준으로 개편 (12/04). */
@@ -11477,7 +11517,7 @@ const LINES = [
 function newRun(seed, opts) {
   const run = {
     seed: seed >>> 0, rngs: createRngStreams(seed), pity: {},
-    wave: 0, lives: CFG.lives, crew: [], relics: [], bag: [], gearUid: 0, dryNights: 0, gold: 0, pendingChests: 0, buffsNext: {}, tonight: {}, shop: null,
+    wave: 0, lives: CFG.lives, crew: [], relics: [], bag: [], gearUid: 0, dryNights: 0, absorbTargetId: null, gold: 0, pendingChests: 0, buffsNext: {}, tonight: {}, shop: null,
     pot: 0, foes: [], allies: [], pulls: 0, curse: 0, nudges: 0, skullsTonight: 0,
     grid: null, next: null, uid: 1, result: null, lastBattle: null,
     stats: { pulls: 0, skulls: 0, units: 0, wins: 0, losses: 0, bestPot: 0, eliteKills: 0, gold: 0 },
@@ -15058,7 +15098,7 @@ function serialize(run) {
   return JSON.stringify(o);
 }
 /* 10.4: 예전 저장에 없는 칸은 기본값으로 채운다 (닻 횟수가 없으면 NaN이 되던 것) */
-const SAVE_DEFAULTS = () => ({ anchor: null, anchorsLeft: CFG.anchorsPerNight, freeNext: 0, wardNext: 0, spyNext: 0, cellsSeen: {}, devices: [], relics: [], bag: [], gearUid: 0, dryNights: 0, allies: [], foes: [], stuck: [],
+const SAVE_DEFAULTS = () => ({ anchor: null, anchorsLeft: CFG.anchorsPerNight, freeNext: 0, wardNext: 0, spyNext: 0, cellsSeen: {}, devices: [], relics: [], bag: [], gearUid: 0, dryNights: 0, absorbTargetId: null, allies: [], foes: [], stuck: [],
   tonight: {}, buffsNext: {}, nudges: 0, curse: 0, pulls: 0, pot: 0, gold: 0, lives: 1, skullsTonight: 0, pendingChests: 0, order: null, orderOffer: null, stats: { pulls: 0, skulls: 0, units: 0, wins: 0, losses: 0, bestPot: 0, eliteKills: 0, gold: 0 } });
 function deserialize(str) {
   let o; try { o = JSON.parse(str); } catch (e) { return null; }
@@ -15143,7 +15183,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, swapCrewSlots, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -19319,6 +19359,11 @@ function traitRows(u) {
   } else {
     h += `<div class="empty">🗡 개인 장비 칸 · 상점/보스 전리품 장착</div>`;
   }
+  // 12/04 ⭐ 자동 흡수 대상 지정 (출전 선원만 · 대기 3명 초과 시 지정 주력에게 경험치·특성 자동 흡수)
+  if (run.crew.indexOf(u) < SL.capOf(run) && phase === 'prep') {
+    const isStar = run.absorbTargetId === u.id;
+    h += `<div class="mark" style="${isStar ? 'border-color:#ffe066;background:rgba(120,85,18,.32);' : ''}"><b>${isStar ? '⭐ 자동 흡수 대상 (지정됨)' : '☆ 자동 흡수 대상'}</b><span>대기 3명 초과 시 특성째 자동 흡수</span><button type="button" class="absorb-pin" data-cid="${u.id}" style="margin-left:auto;padding:2px 7px;font-size:11px;">${isStar ? '해제' : '지정'}</button></div>`;
+  }
   // 12/04 합성 안내: 같은 선원 ★승급 · 다른 선원 경험치 1/2 + 고유 특성 흡수 + 미세 성장
   h += `<div class="give">같은 선원 → <b>★${Math.min(3, SL.starOf(u) + 1)}</b> · 다른 선원 → <b>경험치 1/2 + 특성 흡수</b></div>`;
   if (!u.combo) { const pals = [...new Set(run.syms.concat(run.crew.map((c) => c.type)))].filter((k) => k !== u.type && SL.CREW[k] && SL.comboOfTypes(u.type, k)); if (pals.length) h += `<div class="give">조합 짝 (둘 다 Lv3 특화 시): ${pals.map((k) => `${SL.CREW[k].name} → <b>${SL.COMBOS[SL.comboOfTypes(u.type, k)].name}</b>`).join(' · ')}</div>`; }
@@ -19336,6 +19381,11 @@ $('#card').addEventListener('click', (e) => {
     if (SL.unequipGear(run, +uq.dataset.cid).ok) { sfx('uiClick'); saveRun(); renderTop(); renderCard(); }
     return;
   }
+  const ap = e.target.closest('.absorb-pin');
+  if (ap && phase === 'prep' && !busy) {
+    SL.setAbsorbTarget(run, +ap.dataset.cid); sfx('uiClick'); saveRun(); renderCard();
+    return;
+  }
   if (!e.target.closest('.card-x')) return;
   if (findCrewKey(pinKey)) closedCrewCard = pinKey; else pinKey = null;
   sfx('uiClick'); renderCrewTools(); renderCard();
@@ -19348,7 +19398,7 @@ function renderCard() {
   const key = drag && drag.moved ? (drag.target || drag.key) : (pinKey !== closedCrewCard ? pinKey : null);
   const u0 = key && key[0] === 'c' ? findCrewKey(key) : null;
   const v = u0 ? { kind: 'crew', ref: u0 } : key ? pv.get(key) : null;
-  let sig = key + '|' + run.crew.length + '|' + run.syms.join('') + (run.reel ? JSON.stringify(run.reel.w) : '') + '|' + run.pot + '|B' + ((run.bag && run.bag.length) || 0) + (B ? '|BT' + B.wave : '');
+  let sig = key + '|' + run.crew.length + '|' + run.syms.join('') + (run.reel ? JSON.stringify(run.reel.w) : '') + '|' + run.pot + '|B' + ((run.bag && run.bag.length) || 0) + '|A' + (run.absorbTargetId || 0) + (B ? '|BT' + B.wave : '');
   if (v && v.kind === 'crew') sig += '|' + v.ref.level + '.' + v.ref.xp + '.' + v.ref.traits.map((t) => t.id + t.tier).join('') + (v.ref.marks || []).map((m) => m.id + m.lv).join('') + '.' + (v.ref.fedN || 0) + '.' + (v.ref.skillRank || 0) + '.' + (v.ref.gear ? v.ref.gear.id : '') + '.' + (v.ref.ascend || 0) + '.' + (v.ref.inherit || []).length + '.' + (v.ref.boost || 0);
   if (card.dataset.sig === sig) return;
   card.dataset.sig = sig;
@@ -19650,6 +19700,17 @@ async function checkBranch() {
   checkBranch();
 }
 function afterChange() {
+  // 12/04 대기 3명 초과 시: 새로 넘친 선원을 같은 종 우선 → ⭐ 지정 주력에게 특성째 자동 흡수!
+  if (run && !run.result && phase === 'prep') {
+    const abs = SL.autoAbsorbOverflow(run);
+    if (abs.length) {
+      for (const a of abs) pv.delete('c' + a.fromId);
+      syncPrep(); renderCrewTools(); sfx('starUp');
+      const a0 = abs[abs.length - 1], tv = pv.get('c' + a0.toId);
+      const pos = tv ? fieldStage(tv.x, tv.y, 26) : { x: 640, y: 220 };
+      floatNum(`⭐ ${a0.fromName} → ${a0.toName} 자동 흡수! (${a0.note})`, pos, '#ffe066');
+    }
+  }
   saveRun();
   setTimeout(checkBranch, 250);
   for (let c = 0; c < 3; c++) if (run.grid) setRest(c, run.grid[c], run.next[c]);
@@ -20791,9 +20852,22 @@ function forgeScreen() {
         head.appendChild(portrait(crewSpr(u), 36, 38));
         const info = el('div', '');
         const sr = u.skillRank || 0;
-        const badge = isDep ? `<span style="background:#7a5614;color:#ffe699;padding:1px 5px;border-radius:4px;font-size:10px;">출전 ${idx + 1}</span>` : '<span style="background:#263b52;color:#9ed4ff;padding:1px 5px;border-radius:4px;font-size:10px;">선실 대기</span>';
+        const badge = isDep ? `<span style="background:#7a5614;color:#ffe699;padding:1px 5px;border-radius:4px;font-size:10px;">출전 ${idx + 1}${run.absorbTargetId === u.id ? ' ⭐' : ''}</span>` : '<span style="background:#263b52;color:#9ed4ff;padding:1px 5px;border-radius:4px;font-size:10px;">선실 대기</span>';
         info.innerHTML = `<div style="font-weight:800;color:#ffe4a3">${badge} ${ev ? ev.name : SL.CREW[u.type].name} <small style="color:#8be0ff">Lv${u.level}</small></div><div style="font-size:11px;color:#c9b496">♥${Math.round(st.hp)} · ⚔${Math.round(st.atk)} · 기술 ★${sr}/${SL.TRAIN_MAX_SKILL}</div>`;
         head.appendChild(info);
+        if (isDep) {
+          const isStar = run.absorbTargetId === u.id;
+          const bAbs = el('button', 'fsym', isStar ? '⭐ 흡수중' : '☆ 흡수 지정');
+          bAbs.type = 'button'; bAbs.title = '대기 3명 초과 시 남는 선원의 경험치·특성을 이 선원에게 자동 흡수';
+          bAbs.style.cssText = `margin-left:auto;padding:3px 6px;font-size:10px;${isStar ? 'border-color:#ffe066;color:#ffe699;background:rgba(120,85,18,.45);' : ''}`;
+          bAbs.addEventListener('click', () => {
+            const id = SL.setAbsorbTarget(run, u.id);
+            sfx('uiClick');
+            msg = id ? `⭐ ${SL.CREW[u.type].name}을(를) 자동 흡수 대상으로 지정했습니다!` : '자동 흡수 대상을 해제했습니다 (기본: 1번 선원)';
+            bad = false; saveRun(); draw();
+          });
+          head.appendChild(bAbs);
+        }
         card.appendChild(head);
 
         // 태그 교대 + 개인 장비 1칸 줄
