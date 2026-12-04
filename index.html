@@ -1419,6 +1419,26 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 /* 판 번호 (12/03): 오른쪽 아래 작고 옅게, 눌림 없음 */
 #ver { position: absolute; right: 6px; bottom: 2px; font-size: 10px; line-height: 1; color: #a99fc0; opacity: .45; pointer-events: none; z-index: 2; letter-spacing: .02em; }
+
+/* 12/04 아이들 오토배틀러 다이어트: 잔조작 UI 숨김(자동 흡수·자동 장착·단순 덱) + ▶ 자동 토글 + 상단 바 1280px 1줄 밀착 */
+#nudges, #devices, #capWarn { display: none !important; }
+#top { gap: 4px; padding: 0 6px; }
+#chestBar { width: 102px; }
+#top #btnReward, #top #btnAutoSail, #top #btnForge, #top #btnDebt, #top #sysBtns button { padding: 0 6px; font-size: 14px; min-width: 0; }
+#top #sysBtns { gap: 3px; }
+#top #btnAutoSail {
+  flex: none; height: 36px; font-weight: 700; white-space: nowrap;
+  background: linear-gradient(180deg, #322417, #1f150c);
+  color: #e6d5b2; border: 2px solid #8a6a38;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 140, .2);
+}
+#top #btnAutoSail:hover { background: linear-gradient(180deg, #47321e, #2b1c10); color: #fff4d2; }
+#top #btnAutoSail.on {
+  background: linear-gradient(180deg, #b87e18, #70490a);
+  color: #fff7d6; border-color: #ffe066;
+  box-shadow: 0 0 10px rgba(255, 210, 74, .55), inset 0 1px 0 rgba(255, 245, 200, .45);
+}
+html.phone #top #btnAutoSail { height: 46px; font-size: 18px; padding: 0 12px; }
 </style>
 </head>
 <body>
@@ -1450,7 +1470,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
     </div>
     <div id="relics"></div>
     <button id="btnReward" type="button" hidden>보물 상자</button>
-    <button id="btnForge" type="button" hidden title="동료 훈련·전직실: 정예 선원 레벨업·전직 변경·기술 강화"><svg class="uico" aria-hidden="true"><use href="#uico-anchor-gear"/></svg>훈련·전직실</button>
+    <button id="btnAutoSail" type="button" hidden title="자동 항해: 레버 당기기→출항→다음 밤 자동 진행 (보물·전직·항구 상점에서만 일시 정지)">▶ 자동</button>
+    <button id="btnForge" type="button" hidden title="동료 편성 · 개인 장비 · 훈련·전직실"><svg class="uico" aria-hidden="true"><use href="#uico-anchor-gear"/></svg>파티·장비</button>
     <button id="btnDebt" type="button" hidden title="빚 장부: 항해 중에도 찍으면 바로 반영">빚 장부<i id="debtBadge">0</i></button>
     <div id="sysBtns">
       <button id="btnNew" type="button" title="타이틀로 (항해는 저장됨)">타이틀</button>
@@ -10835,6 +10856,19 @@ function unequipGear(run, crewId) {
   run.bag.push(g);
   return { ok: true, gear: g };
 }
+function autoEquipGear(run) {
+  run.bag = run.bag || [];
+  const equipped = [];
+  if (!run.bag.length) return equipped;
+  const deployed = (run.crew || []).slice(0, capOf(run));
+  for (const u of deployed) {
+    if (!u.gear && run.bag.length) {
+      const r = equipGear(run, u.id, run.bag[0].id);
+      if (r.ok) equipped.push({ crewId: u.id, gear: r.gear });
+    }
+  }
+  return equipped;
+}
 function swapCrewSlots(run, idA, idB) {
   const arr = run.crew || [];
   const ia = arr.findIndex((c) => c.id === idA), ib = arr.findIndex((c) => c.id === idB);
@@ -11560,7 +11594,8 @@ function newRun(seed, opts) {
   if (lv(L, 'holy')) run.buffsNext = { holy: 1 };
   addCrew(run, run.syms[0], { plain: true });   // 12/04 소수 정예(3→6명): 기본 2명(마리+보스코 등) 배치 출발 → 1밤 레버로 3명째 합류!
   if (run.syms[1]) addCrew(run, run.syms[1], { plain: true });
-  grantGear(run, 'saber');   // 12/04 첫 출항 기본 개인 장비 1점 지급 (선실/카드에서 자유 탈부착)
+  grantGear(run, 'saber');   // 12/04 첫 출항 기본 개인 장비 1점 지급 후 빈 출전 칸 자동 장착
+  autoEquipGear(run);
   if (lv(L, 'vet')) for (const u of run.crew) u.level = Math.max(u.level, 1 + lv(L, 'vet'));
   if (lead) {
     const u = run.crew[0];
@@ -11672,7 +11707,8 @@ function startWave(run) {
   run.cellsSeen = {};
   run.trainingUsed = false;
   for (const d of run.devices || []) d.uses = DEVICES[d.id].uses;
-  if ((run.wave - 1) % CFG.actLen === 0 && (run.devices || []).length < 3) run.deviceOffer = deviceOffer(run);
+  // 12/04 아이들 오토배틀러 다이어트: 막 개막 장치 선택 팝업 제거(선택 피로도 축소)
+  run.deviceOffer = null;
   for (const t of previewBaseFoes(regionOf(run), run.wave, run.spc, run.tacTier)) {
     if (run.rule === 'twin' && FOES[t].big === 2) {   // 쌍둥이: 선장 둘, 현상금은 반씩
       for (let k = 0; k < 2; k++) { const f = addFoe(run, t, 'base'); const half = Math.round(f.bounty / 2); run.pot -= f.bounty - half; run.bountyTonight -= f.bounty - half; f.bounty = half; }
@@ -14189,7 +14225,7 @@ function finishBattle(run, B) {
       const cap = capOf(run), bossN = isBossWave(run.wave) || isMiniBossWave(run.wave), winXp = bossN ? 2 : 1;
       for (const u of run.crew.slice(0, cap)) xpGive(run, u, winXp);
       if (bossN || run.wave % 2 === 0) for (const u of run.crew.slice(cap)) xpGive(run, u, 1);
-      if (bossN) out.gearDrop = grantGear(run);
+      if (bossN) { out.gearDrop = grantGear(run); autoEquipGear(run); }
     }
     // 12/04 1회 레버 주문서(전원 생존 승리) 판정
     if (run.order && !run.order.done && run.order.kind === 'clean') {
@@ -14449,7 +14485,7 @@ function buy(run, i) {
   run.gold = Math.max(0, run.gold - o.price); o.sold = true;
   if (o.k === 'crew') { o.unit = addCrew(run, o.sym, { level: o.level, rs: 'reward' }); }
   else if (o.k === 'relic') { run.relics.push(o.id); if (o.id === 'tear' && !run.hardcore) run.lives++; }
-  else if (o.k === 'gear') { o.gear = grantGear(run, o.id); }
+  else if (o.k === 'gear') { o.gear = grantGear(run, o.id); autoEquipGear(run); }
   else if (o.k === 'life') { if (!run.hardcore) run.lives++; run.livesBought = (run.livesBought || 0) + 1; run.lifeAct = actOf(run.wave); }
   else if (o.id === 'train') { for (const u of run.crew) { u.xp++; while (u.level < CFG.maxLevel && u.xp >= xpNeed(u.level)) { u.xp -= xpNeed(u.level); u.level++; } } }
   else if (o.id === 'nudge') addBuff(run, 'nudge', 2);   // 11/28: 설명대로 밀기 +2 (예전엔 =1로 +1만, 사건에서 받은 밀기도 덮어썼다)
@@ -15183,7 +15219,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -15532,7 +15568,7 @@ const easeBack = (k) => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3)
 
 /* ---------- 저장 ---------- */
 const SAVE_KEY = 'skull-lever-v2-trial-v1';   // v2: 원본 시안(skull-lever)과 저장이 섞이지 않게 따로
-const save = { muted: false, speed: 1, tut: {}, best: 0, runs: 0, wins: 0, vol: { master: 0.8, music: 0.65, sfx: 0.22, coin: 0.16 }, noShake: false };
+const save = { muted: false, speed: 1, tut: {}, best: 0, runs: 0, wins: 0, vol: { master: 0.8, music: 0.65, sfx: 0.22, coin: 0.16 }, noShake: false, autoSail: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) { /* 저장소를 못 쓰면 그냥 진행 */ }
 if (save.shakeLv == null && save.noShake) save.shakeLv = 0;   // 12/01 흔들림 끄기·약하게·보통 (예전 '끔' 저장은 끄기로)
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* 무시 */ } };
@@ -16433,7 +16469,7 @@ function musicMode() {
 }
 function setPhase(p) {
   phase = p; stage.className = 'phase-' + p;
-  if (p !== 'prep') { clearBatchPreview(); clearDeckFeedTags(); }
+  if (p !== 'prep') { stopAutoSailTimer(); clearBatchPreview(); clearDeckFeedTags(); }
   if (p !== 'battle' && paused) setPause(false);
   const pb = document.getElementById('btnPause'); if (pb) pb.hidden = p !== 'battle';
   if (typeof MUSIC !== 'undefined') MUSIC.setRegion(run && !run.result ? run.region : 'bay');
@@ -19146,6 +19182,12 @@ function renderTop() {
   const reward = $('#btnReward');
   reward.hidden = phase !== 'prep' || !!run.result || !run.pendingChests;
   reward.textContent = `보물 상자 ${run.pendingChests || 0}개`;
+  const as = $('#btnAutoSail');   // 12/04 아이들 오토배틀러: ▶ 자동 항해 원터치 토글
+  if (as) {
+    as.hidden = !run || !!run.result || (phase !== 'prep' && phase !== 'battle' && phase !== 'result');
+    as.textContent = save.autoSail ? '⏸ 자동 ON' : '▶ 자동';
+    as.classList.toggle('on', !!save.autoSail);
+  }
   const fb = $('#btnForge');   // 12/04 파티 편성 · 개인 장비 · 훈련실 (출전/대기 로스터 관리)
   fb.hidden = phase !== 'prep' || !!run.result || !(run.crew && run.crew.length);
   const bagN = (run.bag || []).length, tkN = run.pendingForge || 0;
@@ -19698,6 +19740,29 @@ async function checkBranch() {
   branchOpen = false;
   pinKey = 'c' + u.id; saveRun(); renderCard();
   checkBranch();
+  if (run && !run.crew.some((x) => SL.needsBranch(x))) tickAutoSail();
+}
+let autoSailTimer = null;
+function stopAutoSailTimer() {
+  if (autoSailTimer) { clearTimeout(autoSailTimer); autoSailTimer = null; }
+}
+function tickAutoSail() {
+  stopAutoSailTimer();
+  if (!save.autoSail || !run || run.result || phase !== 'prep' || busy || !modal.hidden || crewAction || params.auto) return;
+  if (run.crew.some((x) => SL.needsBranch(x))) return;
+  if (SL.canPull(run)) {
+    autoSailTimer = setTimeout(() => {
+      autoSailTimer = null;
+      if (save.autoSail && run && !run.result && phase === 'prep' && !busy && modal.hidden && !crewAction && SL.canPull(run)) doPull();
+    }, 450);
+  } else if (SL.canSail(run) && run.pulls > 0) {
+    const eq = SL.autoEquipGear(run);
+    if (eq.length) { renderTop(); renderCard(); saveRun(); }
+    autoSailTimer = setTimeout(() => {
+      autoSailTimer = null;
+      if (save.autoSail && run && !run.result && phase === 'prep' && !busy && modal.hidden && !crewAction && SL.canSail(run) && run.pulls > 0 && !run.crew.some((x) => SL.needsBranch(x))) doSail();
+    }, 650);
+  }
 }
 function afterChange() {
   // 12/04 대기 3명 초과 시: 새로 넘친 선원을 같은 종 우선 → ⭐ 지정 주력에게 특성째 자동 흡수!
@@ -19716,6 +19781,7 @@ function afterChange() {
   for (let c = 0; c < 3; c++) if (run.grid) setRest(c, run.grid[c], run.next[c]);
   setPot(run.pot);
   renderDecide(); renderCard();
+  tickAutoSail();
 }
 /* 9.8 레버 한 번 = 릴이 3번 연달아 돈다 (한 밤에 레버 3번까지). 밀기는 다 돈 뒤에만 */
 async function doPull() {
@@ -20387,6 +20453,7 @@ async function payGold(pot, gold0) {
   potShown = 0; $('#potVal').textContent = '0';
 }
 async function doSail() {
+  stopAutoSailTimer();
   if (phase !== 'prep' || busy) return;
   if (!SL.canSail(run) || run.pulls === 0) { sfx('uiError'); bump($('#btnSail')); return; }
   hideTip(); hoverKey = null; pinKey = null; drag = null; crewAction = null; crewNote = '';
@@ -20939,10 +21006,12 @@ function forgeScreen() {
 }
 async function openForge() {
   if (phase !== 'prep' || busy || !modal.hidden || crewAction) return;
+  stopAutoSailTimer();
   busy = true;
   await forgeScreen();
   busy = false;
   renderTop(); renderDecide(); renderCard();
+  tickAutoSail();
 }
 function eventScreen() {
   return new Promise((res) => {
@@ -21116,7 +21185,7 @@ async function toPort() {
   if (!run.routeTaken) {
     const retry = lb && !lb.win && SL.isBossWave(run.wave);
     const nx = run.wave + 1, nAct = ((nx - 1) % SL.CFG.actLen) + 1;
-    const isMilestone = nAct === 3 || nAct === 5 || nAct === 8 || nAct === 10;
+    const isMilestone = save.autoSail ? (nAct === 5 || nAct === 10) : (nAct === 3 || nAct === 5 || nAct === 8 || nAct === 10);
     if (retry) run.routeTaken = 'combat';
     else if (!isMilestone && nx <= SL.CFG.maxWave) {
       // 일반 밤: 이어진 칸 중 전투/기본 칸을 조용히 진행 (선택지 피로감 제거)
@@ -21145,10 +21214,10 @@ async function toPort() {
 }
 /* 밤 시작 배너의 한마디 (시안 9.3): 규칙 팁과 선원들의 잡담을 섞는다 */
 const NIGHT_TIPS = [
-  '팁: 일반 밤 레버 1회 · 중간/막 보스 밤 2회!',
-  '팁: 상단 ⚔️ 훈련·전직실로 정예 6인을 직접 키우세요',
+  '팁: ▶ 자동 항해 켜면 레버→출항→다음 밤이 자동 진행!',
+  '팁: 상단 ⚔️ 파티·장비에서 출전 교대·개인 장비 관리',
   '팁: 같은 선원 합성 = ★승급 · 짝 선원 = 특수 조합',
-  '팁: 밀기는 분노를 올리지 않는다',
+  '팁: 초과 선원은 ⭐ 지정 주력에게 특성째 자동 흡수!',
   '팁: 지면 판돈만 잃는다 · 금화·선원은 남음',
   '팁: 10초 안에 이기면 쾌속 승리 금화',
   '팁: 전투 중 P = 일시정지',
@@ -21206,8 +21275,9 @@ async function introWave() {
   }
   checkBranch();
   renderDecide();
-  if (run.wave === 1) tip('lever', '공짜 레버 당기기 · 당길수록 분노↑·보상↑ (스페이스)', $('#lever'));
+  if (run.wave === 1 && !save.autoSail) tip('lever', '공짜 레버 당기기 · 당길수록 분노↑·보상↑ (스페이스)', $('#lever'));
   prepT0 = performance.now();
+  tickAutoSail();
   if ((run.bets || []).length) tip('bet', '<b>오늘 밤 내기</b>가 두 장 걸렸습니다. 왼쪽은 참으면 받는 것, 오른쪽은 욕심내면 받는 것입니다. 둘 다 이겨야 받습니다.', betBar, true);
   // 처음 만나는 해골은 한 번 알려 준다
   const nf = run.foes.find((f) => SL.FOES[f.type].tip && !save.tut['f_' + f.type]);
@@ -21585,10 +21655,12 @@ function chestAltPick(canDefer, res) {
 }
 async function openHeldReward() {
   if (phase !== 'prep' || busy || !modal.hidden || !run.pendingChests || crewAction) return;
+  stopAutoSailTimer();
   busy = true;
   await relicPick(true);
   busy = false;
   renderTop(); renderDecide(); renderCard(); saveRun();
+  tickAutoSail();
 }
 /* 12/01 QA S2 선실 귀환 대사: [id, 그림, 말하는 이, 대사] */
 const DEFEAT_LINES = {
@@ -22878,6 +22950,16 @@ function leverSpring(lever) { lever.classList.remove('spring'); void lever.offse
 $('#slot').addEventListener('click', doPull);
 $('#btnSail').addEventListener('click', doSail);
 $('#btnReward').addEventListener('click', openHeldReward);
+$('#btnAutoSail').addEventListener('click', () => {
+  if (!run || run.result) return;
+  save.autoSail = !save.autoSail;
+  persist();
+  sfx('uiClick');
+  if (save.autoSail && coach.on) coach.abort();
+  if (!save.autoSail) stopAutoSailTimer();
+  renderTop();
+  if (save.autoSail) tickAutoSail();
+});
 $('#btnForge').addEventListener('click', openForge);
 $('#btnDebt').addEventListener('click', () => { if (phase !== 'prep' || busy || !modal.hidden || !run || run.result) return; sfx('uiClick'); ledgerScreen(true); });
 $('#btnBenchToggle').addEventListener('click', () => { benchFolded = !benchFolded; sfx('uiClick'); renderCrewTools(); });
