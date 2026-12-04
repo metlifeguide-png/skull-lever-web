@@ -15890,7 +15890,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205a';
+const GAME_VER = 'v2.1205b';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -18144,27 +18144,39 @@ const SKILL_CONTACT = {
 };
 function frameOf0(spr, v, u, walking, wph) {
   const has = (k) => IMG[spr + '@' + k];
-  if (v.beat && nowT - v.beat < 0.28 && v.beatSt && has(v.beatSt + '_1')) {
-    const dtB = nowT - v.beat;
-    const fi = dtB < 0.06 && has(v.beatSt + '_0') ? 0 : dtB < 0.18 ? 1 : has(v.beatSt + '_2') ? 2 : 1;
-    return spr + '@' + v.beatSt + '_' + fi;
+  const baseSpr = u.team === 0 ? 'u_' + u.type : spr;
+  const pickAtkSpr = (k) => (IMG[spr + '@' + k] ? spr : (baseSpr !== spr && IMG[baseSpr + '@' + k] ? baseSpr : null));
+  const hasMultiAtk = !!(pickAtkSpr('hslash_0') || pickAtkSpr('vslash_0') || pickAtkSpr('bash_0'));
+  if (v.beat && nowT - v.beat < 0.36 && v.beatSt) {
+    const bs = pickAtkSpr(v.beatSt + '_1');
+    if (bs) {
+      const dtB = nowT - v.beat;
+      const fi = dtB < 0.08 && IMG[bs + '@' + v.beatSt + '_0'] ? 0 : dtB < 0.25 ? 1 : IMG[bs + '@' + v.beatSt + '_2'] ? 2 : 1;
+      return bs + '@' + v.beatSt + '_' + fi;
+    }
   }
   if (v.beat && nowT - v.beat < 0.2 && IMG['b_' + spr.slice(2) + '_' + (v.beatSide || 'L')]) return 'b_' + spr.slice(2) + '_' + (v.beatSide || 'L');   // 북 치는 그림
-  // 10.1 (조작감 영상: 준비 동작은 그림으로만): 때리기 직전 0.05초에 미리 들고, 맞는 순간엔 바로 내리친 그림 (예전엔 맞은 뒤 0.08초 동안 들고 있었다)
-  if (!v.atk && u.kind === 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.05 && u.cdT > -0.3 && has('atk_0')) return spr + '@atk_0';
-  // 12/04 실제 공격 동작별 전용 도트 프레임(종베기·횡베기·대각선·크게베기·한바퀴 돌려베기·방패강타·찌르기 등)이 있으면 그 그림으로 직접 재생!
-  if (v.atk && v.atk.st && has(v.atk.st + '_0')) {
-    const st = v.atk.st, p = Math.max(0, Math.min(0.999, v.atk.t / Math.max(0.05, v.atk.dur)));
-    if (!v.atk.seen) { v.atk.seen = 1; FEEL.gap.push(Math.round(v.atk.t * 60)); }
-    if (has(st + '_3')) return spr + '@' + st + '_' + Math.min(3, Math.floor(p * 4));
-    const fi = p < 0.20 ? 0 : p < 0.66 && has(st + '_1') ? 1 : has(st + '_2') ? 2 : has(st + '_1') ? 1 : 0;
-    return spr + '@' + st + '_' + fi;
+  // 12/05 구버전 @atk_0(머리 위 들기) 선행 표시는 다중 공격 모션이 없는 캐릭터에만 적용!
+  if (!hasMultiAtk && !v.atk && u.kind === 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.05 && u.cdT > -0.3 && has('atk_0')) return spr + '@atk_0';
+  // 12/05 실제 공격 동작별 전용 도트 프레임(종베기·횡베기·대각선·크게베기·회전베기·방패강타·내려찍기) — Lv6+ 진화/조합 포함 전부 재생!
+  if (v.atk && v.atk.st) {
+    const st = v.atk.st, aspr = pickAtkSpr(st + '_0') || pickAtkSpr(st + '_1');
+    if (aspr) {
+      const p = Math.max(0, Math.min(0.999, v.atk.t / Math.max(0.05, v.atk.dur)));
+      if (!v.atk.seen) { v.atk.seen = 1; FEEL.gap.push(Math.round(v.atk.t * 60)); }
+      if (IMG[aspr + '@' + st + '_3']) return aspr + '@' + st + '_' + Math.min(3, Math.floor(p * 4));
+      const fi = p < 0.22 && IMG[aspr + '@' + st + '_0'] ? 0 : p < 0.72 && IMG[aspr + '@' + st + '_1'] ? 1 : IMG[aspr + '@' + st + '_2'] ? 2 : IMG[aspr + '@' + st + '_1'] ? 1 : 0;
+      return aspr + '@' + st + '_' + fi;
+    }
   }
-  if (v.atk && has('atk_1')) { const t = v.atk.t, a1 = u.team === 0 ? 0.12 : 0.09; if (t < 0.26 + (a1 - 0.09)) { if (!v.atk.seen) { v.atk.seen = 1; FEEL.gap.push(Math.round(t * 60)); } return spr + '@' + (t < a1 ? 'atk_1' : 'atk_2'); } }   // 12/01 아군은 내리친 그림 0.12초   // 9.9: 짧게 들고(0.08초) 바로 내리치고(0.09초) 마무리(0.17초) 뒤 서 있기
-  if (u.kind !== 'melee' && v.shotT != null && nowT - v.shotT < 0.36 && v.shotSt && has(v.shotSt + '_1')) {
-    const dtS = nowT - v.shotT;
-    const fi = dtS < 0.07 && has(v.shotSt + '_0') ? 0 : dtS < 0.24 ? 1 : has(v.shotSt + '_2') ? 2 : 1;
-    return spr + '@' + v.shotSt + '_' + fi;
+  if (v.atk && has('atk_1')) { const t = v.atk.t, a1 = u.team === 0 ? 0.12 : 0.09; if (t < 0.26 + (a1 - 0.09)) { if (!v.atk.seen) { v.atk.seen = 1; FEEL.gap.push(Math.round(t * 60)); } return spr + '@' + (t < a1 ? 'atk_1' : 'atk_2'); } }
+  if (u.kind !== 'melee' && v.shotT != null && nowT - v.shotT < 0.48 && v.shotSt) {
+    const rspr = pickAtkSpr(v.shotSt + '_1') || pickAtkSpr(v.shotSt + '_0');
+    if (rspr) {
+      const dtS = nowT - v.shotT;
+      const fi = dtS < 0.10 && IMG[rspr + '@' + v.shotSt + '_0'] ? 0 : dtS < 0.34 && IMG[rspr + '@' + v.shotSt + '_1'] ? 1 : IMG[rspr + '@' + v.shotSt + '_2'] ? 2 : 1;
+      return rspr + '@' + v.shotSt + '_' + fi;
+    }
   }
   if (u.team === 0 && u.kind !== 'melee' && v.shotT != null && nowT - v.shotT < 0.2 && has('atk_1')) return spr + '@' + (nowT - v.shotT < 0.12 ? 'atk_1' : 'atk_2');   // 12/01 아군 원거리: 쏘는 그림 0.12초 + 마무리 0.08초
   if (u.kind !== 'melee' && (v.lunge > 0.3 || v.recoil > 0.3) && has('atk_1')) return spr + '@' + (v.lunge > 0.55 || v.recoil > 0.55 ? 'atk_1' : 'atk_2');   // 12/01 쏘는 그림 0.06초 → 0.09초 (근접과 같게)
@@ -18200,7 +18212,7 @@ function atkStyle(type, cleave, big) {
   if (type === 'elite') return 'smash';
   return 'slash';
 }
-const ATK_DUR = { vslash: 0.24, hslash: 0.22, dslash: 0.24, heavy: 0.38, slash: 0.22, double: 0.32, smash: 0.34, spin: 0.44, sweep: 0.36, hop: 0.28, bash: 0.24, thrust: 0.2 };
+const ATK_DUR = { vslash: 0.42, hslash: 0.42, dslash: 0.42, heavy: 0.56, slash: 0.26, double: 0.36, smash: 0.48, spin: 0.62, sweep: 0.42, hop: 0.42, bash: 0.40, thrust: 0.36 };
 const WEAPON = { anc: 'anc', cut: 'cut' };   // 한 바퀴 휘두르기에서 사슬 끝에 그리는 무기
 /* 손에 든 무기 (시안 8.7): 근접 캐릭터·해골 모두 공격할 때 무기 그림이 손에서 들려 올라갔다 내리쳐진다
    kind: diag(칼처럼 오른쪽 위를 향한 그림, 손잡이가 왼쪽 아래) · hang(닻처럼 고리가 위, 아래로 늘어지는 그림) */
@@ -18767,7 +18779,15 @@ function renderBattle(g, dt) {
     // 휘두르는 동작: 종베기·횡베기·대각선·크게베기·회전베기마다 몸동작을 확연히 다르게!
     if (v.atk) {
       const p = v.atk.t / v.atk.dur, k = 1 - p;
-      switch (v.atk.st) {
+      const baseSpr = u.team === 0 ? 'u_' + u.type : spr;
+      const hasPixAtk = !!(IMG[spr + '@' + v.atk.st + '_1'] || IMG[baseSpr + '@' + v.atk.st + '_1']);
+      if (hasPixAtk) {
+        // 12/05 전용 픽셀 공격 동작이 있으면 회전·찌그러짐 없이 선명하게(가벼운 전진·점프만) 보여준다!
+        if (v.atk.st === 'spin') lift = Math.sin(p * Math.PI) * 2.5;
+        else if (v.atk.st === 'heavy' || v.atk.st === 'smash') { lift = p < 0.25 ? (p / 0.25) * 2.5 : 0; x += u.face * (p < 0.25 ? -1.5 : 4.5 * k); }
+        else if (v.atk.st === 'hslash' || v.atk.st === 'bash') x += u.face * 4.5 * k;
+        else x += u.face * 3 * k;
+      } else switch (v.atk.st) {
         case 'spin':
           if (IMG[spr + '@spin_0']) lift = Math.sin(p * Math.PI) * 2.5;
           else { rot = Math.sin(p * Math.PI * 2) * 0.24; sx = 1 - 0.14 * Math.sin(p * Math.PI); x += u.face * 2.5 * Math.sin(p * Math.PI); lift = Math.sin(p * Math.PI) * 4; }
@@ -20429,9 +20449,11 @@ function onBattleEvent(e) {
         vw.lunge = 0; vw.atk = { st, t: 0, dur };
         const r = st === 'spin' || st === 'sweep' ? Math.max(18, (e.cleave || 20) * 0.92) : st === 'heavy' ? 14 : e.big ? 15 : e.type === 'anc' ? 14 : e.type === 'monk' ? 9 : 12;
         const unit = B.units[e.id - 1], spr = unit ? battleSpr(unit) : sprOf(e.type);
+        const baseSpr = e.team === 0 ? 'u_' + e.type : spr;
+        const hasPixSt = !!(IMG[`${spr}@${st}_1`] || IMG[`${baseSpr}@${st}_1`]);
         const drawnWpn = !!(IMG[`${spr}@atk_1`] || ARTS[spr]);
-        // 12/04 모든 근접 공격에 종/횡/대각/강타/회전베기 검기 궤적을 선명하게 그려준다!
-        swings.push({ x: e.x + (st === 'hop' ? dir * 6 : e.team === 0 && st !== 'spin' ? dir * 4 : 0), y: e.y, dir, t: 0, dur: dur + 0.05, st: st === 'hop' ? 'dslash' : st, seq: e.seq || 0, r, type: e.type, big: e.big || st === 'heavy' || e.type === 'anc', wpn: st === 'spin' && !drawnWpn ? WEAPON[e.type] : null });
+        // 12/05 전용 픽셀 동작이 이미 그려진 8캐릭터는 덧칠 검기를 빼서 실제 픽셀 자세(횡베기·황금 강타·360도 회전)가 가리지 않게!
+        if (!hasPixSt) swings.push({ x: e.x + (st === 'hop' ? dir * 6 : e.team === 0 && st !== 'spin' ? dir * 4 : 0), y: e.y, dir, t: 0, dur: dur + 0.05, st: st === 'hop' ? 'dslash' : st, seq: e.seq || 0, r, type: e.type, big: e.big || st === 'heavy' || e.type === 'anc', wpn: st === 'spin' && !drawnWpn ? WEAPON[e.type] : null });
         if (st === 'spin') { sfx('whoosh', null, 110); puff(e.x - dir * 7, e.y, 4, '#c9d4e0'); puff(e.x + dir * 7, e.y, 4, '#c9d4e0'); }
         if (st === 'heavy') { hitStop = Math.max(hitStop, 0.035); puff(e.tx, e.ty, 5, '#ffe08a'); sfx('whoosh', null, 100); }
         if (e.type === 'anc' || e.big) { puff(e.tx, e.ty, e.big ? 8 : 5); if (e.type === 'anc') MVFX.play('wave', e.tx, e.ty, { scale: 0.72, speed: 1.4, flip: dir < 0, gap: 450 }); }
