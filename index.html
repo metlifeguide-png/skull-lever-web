@@ -10576,7 +10576,7 @@ const CFG = {
   pullCost: [0],
   reelSkullP: 0,
   anchorsPerNight: 1,
-  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 16), standPush: 0.45, foeGap: +(typeof process !== 'undefined' && process.env && process.env.FGAP || 48), gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 22),   // 12/04 겹침 방지 간격 확대
+  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 14), standPush: 0.45, foeGap: +(typeof process !== 'undefined' && process.env && process.env.FGAP || 18), gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 15),   // 12/04 적 헛걸음 버그 수정: foeGap 48→18(근접 사거리 39 이내 유지) · gapMelee 22→15
   dryFrom: 2,             // 그 밤에 선원이 아직 오지 않았다면 이 횟수부터 한 명을 구한다
   maxLevel: +(typeof process !== 'undefined' && process.env && process.env.MAXLV || 30),   // 12/04 100밤 원정: 최종 레벨 상한 Lv30
   lvGain: 0.4,            // 레벨 6까지 체력·공격이 오르는 폭
@@ -11055,6 +11055,7 @@ function nightDraftChoices(run) {
     };
   };
   const makeRecruitCard = (needRole) => {
+    if ((run.wave || 1) < 4) return null;   // 12/04 초반 인원 조기 폭증 방지: 4밤 이후부터 새 동료 영입 등장
     let cands = pool.filter((k) => !ownedTypes.has(k));
     if (needRole) {
       const byRole = cands.filter((k) => roleOf(k) === needRole);
@@ -11110,11 +11111,11 @@ function nightDraftChoices(run) {
     gold: 35 + run.wave * 2,
   });
 
-  // 슬롯 1: 빌드 핵심 (조합은 5밤+ 낮은 확률로 나와 '잭팟 선택' 체감!)
+  // 슬롯 1: 빌드 핵심 (조합 5밤+ · 동료 영입은 4밤+ 절제된 빈도로 나와 초반 인원 폭주 방지)
   const missRole = ['support', 'ranged', 'melee'].find((rg) => !roles.has(rg));
   const r1 = rng();
   if (r1 < (bossN ? 0.35 : 0.14)) add(makeComboCard());
-  if (cards.length < 1 && missRole && r1 < 0.58) add(makeRecruitCard(missRole));
+  if (cards.length < 1 && missRole && (run.wave || 1) >= 4 && r1 < 0.28) add(makeRecruitCard(missRole));
   if (cards.length < 1) add(makeTrainCard(bossN || r1 < 0.35)) || add(makeSquadCard(true));
 
   // 슬롯 2: 장비 / 보물 / 전원 훈련
@@ -11130,7 +11131,7 @@ function nightDraftChoices(run) {
     () => makeGoldCard(),
     () => makeSquadCard(false),
     () => makeTrainCard(false),
-    () => makeRecruitCard(missRole),
+    () => ((run.wave || 1) >= 8 && (run.crew || []).length < cap + 1 ? makeRecruitCard(missRole) : makeTrainCard(false)),
     () => makeGearCard(),
     () => makeRelicCard(),
   ];
@@ -11952,11 +11953,12 @@ function pickSyms(rng, count, pool, force) {
   return head.concat(out.filter((k) => !head.includes(k)));
 }
 const has = (run, id) => run.relics.includes(id);
-// 12/04 100밤 연속 원정 출전 상한: 1막(밤1~10) 3명 → 2~3막(11~30) 4명 → 4~5막(31~50) 5명 → 6~10막(51~100+) 6명
+// 12/04 100밤 출전 상한 페이싱: 1~15밤 3명 → 16~40밤 4명 → 41~70밤 5명 → 71~100밤 6명 (초반 인원 폭주 방지)
 const capOf = (run) => {
   const w = (run && run.wave) || 1;
-  const prog = w <= 10 ? 3 : w <= 30 ? 4 : w <= 50 ? 5 : 6;
-  const extra = (has(run, 'ring') ? 1 : 0) + rk(run, 'deck') + rk(run, 'cap_gold') + ((run.cfx && run.cfx.cap) || 0);
+  const prog = w <= 15 ? 3 : w <= 40 ? 4 : w <= 70 ? 5 : 6;
+  const lateExtra = w >= 16 ? ((has(run, 'ring') ? 1 : 0) + rk(run, 'deck') + rk(run, 'cap_gold')) : 0;
+  const extra = lateExtra + ((run.cfx && run.cfx.cap) || 0);
   const hardMax = Math.max(1, CFG.cap || 6);
   return Math.max(1, Math.min(hardMax + (has(run, 'ring') ? 1 : 0), prog + (extra > 0 ? 1 : 0)));
 };
@@ -14427,7 +14429,7 @@ function stepBattle(B, dt) {
       const od = Math.hypot(ox, oy) || 0.01, R = ((u.team === 1 ? CFG.foeGap : 15) + u.rad + o.rad) * CFG.unitSc; if (od >= R) continue;   // 12/01 해골끼리는 더 넓게 (뭉쳐서 폭탄 한 방에 우수수 죽던 것)
       const k = (R - od) / R; sx += (ox / od) * k; sy += (oy / od) * k;
     }
-    const sepW = want && !inRange ? u.speed * 0.9 : 0;   // 9.9: 싸우는 중엔 비켜 가기 0 (제자리에서 싸운다)
+    const sepW = want && !inRange ? u.speed * (d <= reach + 12 ? 0.32 : 0.75) : 0;   // 12/04 교전 직전 밀어내기 감쇠(헛걸음 방지)
     dvx += sx * sepW; dvy += sy * sepW;
     if (inRange && !u.kiting) { dvx = 0; dvy = 0; u.vx = 0; u.vy = 0; }   // 9.9: 공격 거리 안이면 멈춰 선다
     const v0x = u.vx || 0, v0y = u.vy || 0, turning = v0x * dvx + v0y * dvy < 0, slowing = Math.hypot(dvx, dvy) < Math.hypot(v0x, v0y);
@@ -14826,7 +14828,7 @@ function autoShop(run) {
 }
 function relicChoices(run, n) {
   n = n || 3;
-  let pool = Object.keys(RELICS).filter((id) => !has(run, id) && !(run.hardcore && id === 'tear'));   // 하드코어: 목숨 +1 보물(인어의 눈물)은 나오지 않는다
+  let pool = Object.keys(RELICS).filter((id) => !has(run, id) && !(run.hardcore && id === 'tear') && !((run.wave || 1) < 20 && id === 'ring'));   // 하드코어 눈물 제외 · 선장의 반지(+1인원)는 20밤 이후 해금
   const out = [];
   const rng = run.rngs.reward, W = BAL.relic.rareWeight;
   while (out.length < n && pool.length) {
@@ -20453,7 +20455,7 @@ function onBattleEvent(e) {
         if (e.style === 'low_cannon') vw.recoil = 1.5;
         if (e.style === 'cluster') vw.hopShot = 0.22;
         if (!fsAtk) sfx('place', null, 120);
-        if (e.team === 1) { const mu = B && B.units[e.id - 1]; telegraphs.push({ shape: 'circle', x: e.tx, y: e.ty, r: (mu && mu.aoe) || 15, sy: 1, t: 0, dur: e.T || 0.6, dashed: true }); playPose(vw, ['skill_1', 'skill_2'], 0.1); }   // 11/29 포격 착탄 예고
+        if (e.team === 1) { playPose(vw, ['skill_1', 'skill_2'], 0.1); }   // 12/04 오토배틀러: 피할 수 없는 바닥 원형 예고 제거(포탄 궤적 자체로 인지)
       }
       break;
     }
@@ -20508,26 +20510,29 @@ function onBattleEvent(e) {
       } else cleaves.push({ x: e.x, y: e.y, r: e.r, t: 0, wave: e.wave });
       break;
     }
-    case 'bossTell': {   // 11/29 보스 패턴 예고: 기 모으기 자세 + 빨간 장판 + 머리 위 경고
-      const vw = view(e.id); playPose(vw, ['skill_0'], e.dur || 0.9); vw.flash = 0.15;
-      telegraphs.push({ shape: e.shape, x: e.x, y: e.y, r: e.r, targets: e.targets, t: 0, dur: e.dur || 0.9, boss: 1, id: e.id });
+    case 'bossTell': {   // 12/04 오토배틀러 보스 예고: 바닥 빨간 원 제거 → 기 모으기 자세 + 짧은 기술명 배너만
+      const vw = view(e.id); playPose(vw, ['skill_0'], e.dur || 0.75); vw.flash = 0.22;
       const bu = B && B.units[e.id - 1];
-      if (!params.auto) bossLabel('⚠️ ' + e.name, fieldStage(bu ? bu.x : e.x, bu ? bu.y : e.y, bu && bu.big === 2 ? 48 : 40), '#c8202a', (e.dur || 0.9) + 0.15);
-      sfx('boss', null, 500); sfx('dark', null, 200);
+      if (!params.auto) bossLabel('⚠️ ' + e.name, fieldStage(bu ? bu.x : e.x, bu ? bu.y : e.y, bu && bu.big === 2 ? 48 : 40), '#c8202a', Math.min(0.85, (e.dur || 0.75)));
+      sfx('boss', null, 500);
       break;
     }
-    case 'bossCast': {   // 11/29 보스 패턴 발동: 내리치는 자세 + 전용 효과 + 화면 흔들림
+    case 'bossCast': {   // 12/04 오토배틀러 보스 발동: 단순 원형 장판 대신 즉발 시그니처 이펙트(광선·번개·충격 파편)만 짧게 터트림
       const vw = view(e.id); playPose(vw, ['skill_1', 'skill_2', 'skill_3'], 0.12);
-      for (let i = telegraphs.length - 1; i >= 0; i--) if (telegraphs[i].boss && telegraphs[i].id === e.id) telegraphs.splice(i, 1);
-      telegraphs.push({ shape: e.shape, x: e.x, y: e.y, r: e.r, targets: e.targets, t: 0, dur: 0.3, flash: true, col: e.shape === 'beam' ? '#c58bff' : '#ffb0a0' });
-      const pts = e.targets && e.targets.length ? e.targets : [{ x: e.x, y: e.y }], sc = clamp((e.r || 30) / 34, 0.75, 1.4);
-      if (e.shape === 'beam') MVFX.play(e.vfx || 'curselaser', Math.max(20, e.x / 2), e.y, { scale: 1.2, speed: 1.15, flip: true });
-      else for (const p of pts) {
-        MVFX.play(e.vfx || 'quake', p.x, p.y, { scale: sc, speed: 1.2 });
-        if (e.vfx === 'lightning') bolts.push({ x: p.x, y: p.y, t: 0 });
-        puff(p.x, p.y, 10, e.vfx === 'darknova' ? '#6a4a9a' : '#6b4930');
+      const pts = e.targets && e.targets.length ? e.targets : [{ x: e.x, y: e.y }];
+      const sc = clamp((e.r || 30) / 36, 0.75, 1.15);
+      if (e.shape === 'beam') {
+        beams.push({ x0: e.x, y0: e.y - 4, x1: 24, y1: e.y - 4, t: 0, life: 0.28, col: '#d89bff' });
+        MVFX.play(e.vfx || 'curselaser', Math.max(20, e.x / 2), e.y, { scale: 1.05, speed: 1.25, flip: true });
+      } else {
+        for (const p of pts.slice(0, 4)) {
+          if (e.vfx === 'lightning') bolts.push({ x: p.x, y: p.y, t: 0 });
+          else beams.push({ x0: e.x, y0: e.y - 10, x1: p.x, y1: p.y, t: 0, life: 0.22, col: e.vfx === 'darknova' ? '#c88aff' : '#ff9a62' });
+          MVFX.play(e.vfx || 'quake', p.x, p.y, { scale: sc, speed: 1.3 });
+          puff(p.x, p.y, 6, e.vfx === 'darknova' ? '#8a5acc' : '#d89050');
+        }
       }
-      hitStop = Math.max(hitStop, 0.08); sfxC('boom', 'bigHit', 0); sfx('bigHit', null, 60);
+      shake(); hitStop = Math.max(hitStop, 0.06); sfxC('boom', 'bigHit', 0); sfx('bigHit', null, 60);
       break;
     }
     case 'bossRage': {   // 12/04 보스 2페이즈 광폭화 — 강한 화면 흔들림 + 위엄 배너
