@@ -20905,7 +20905,7 @@ function forgeScreen() {
 
       // 🎒 선단 장비 가방 바
       const bagBar = el('div', '');
-      bagBar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding:6px 8px;margin-bottom:6px;background:rgba(28,20,14,.9);border:1px solid #6b4c2e;border-radius:6px;font-size:12px;';
+      bagBar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:1180px;box-sizing:border-box;padding:6px 10px;margin-bottom:6px;background:rgba(28,20,14,.9);border:1px solid #6b4c2e;border-radius:6px;font-size:12px;';
       bagBar.appendChild(el('b', '', '🎒 장비 가방:'));
       if (!bag.length) {
         bagBar.appendChild(el('span', '', '비어 있음 (항구 상점·중간/막 보스 격파 시 획득)'));
@@ -20922,7 +20922,7 @@ function forgeScreen() {
       modal.appendChild(bagBar);
 
       const wrap = el('div', 'forge train-grid');
-      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;width:100%;max-height:390px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;';
+      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;width:100%;max-width:1180px;box-sizing:border-box;max-height:390px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;';
       allCrew.forEach((u, idx) => {
         const isDep = idx < cap, isSwapSel = swapId === u.id;
         const st = SL.crewStats(run, u), ev = SL.evoOf(u), evoDef = SL.EVO[u.type];
