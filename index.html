@@ -1420,8 +1420,35 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* 판 번호 (12/03): 오른쪽 아래 작고 옅게, 눌림 없음 */
 #ver { position: absolute; right: 6px; bottom: 2px; font-size: 10px; line-height: 1; color: #a99fc0; opacity: .45; pointer-events: none; z-index: 2; letter-spacing: .02em; }
 
-/* 12/04 아이들 오토배틀러 다이어트: 잔조작 UI 숨김(자동 흡수·자동 장착·단순 덱) + ▶ 자동 토글 + 상단 바 1280px 1줄 밀착 */
-#nudges, #devices, #capWarn { display: none !important; }
+/* 12/04 아이들 오토배틀러 다이어트: 잔조작·분노 게이지 숨김 + 시너지 바 + ▶ 자동 토글 + 상단 바 1280px 1줄 밀착 */
+#nudges, #devices, #capWarn, #rowAnger, #rowNext { display: none !important; }
+#rowSyn { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: rgba(18, 28, 32, .85); border: 1px solid #3c5c64; font-size: 13px; }
+#rowSyn .lab { color: #8be8d8; font-weight: 700; flex: none; }
+#rowSyn #synText { color: #d8e6e2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rowSyn.on { border-color: #6fe0c0; background: rgba(16, 46, 44, .92); }
+#rowSyn.on #synText { color: #fff0b8; font-weight: 700; }
+/* 12/04 매 밤 승리 「✨ 전리품 3택 성장 카드」 */
+#modal .draft-sub { margin: -2px 0 8px; font-size: 15px; color: #ffe6a3; }
+#modal .draft-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 1040px; box-sizing: border-box; }
+#modal .draft-card {
+  display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 12px; text-align: center;
+  background: linear-gradient(180deg, rgba(36, 24, 15, .96), rgba(18, 12, 8, .98));
+  border: 3px solid #7a5c34; border-radius: 10px; color: var(--bone); cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+#modal .draft-card:hover { transform: translateY(-3px); border-color: #ffe066; box-shadow: 0 6px 18px rgba(245, 197, 66, .35); }
+#modal .draft-card.rare { border-color: #52c4b0; background: linear-gradient(180deg, rgba(16, 42, 42, .96), rgba(10, 22, 24, .98)); }
+#modal .draft-card.legend { border-color: #f5c542; background: linear-gradient(180deg, rgba(66, 42, 12, .96), rgba(28, 16, 6, .98)); box-shadow: 0 0 14px rgba(245, 197, 66, .35); }
+#modal .draft-card.picked { opacity: .45; pointer-events: none; filter: grayscale(.6); }
+#modal .draft-card .draft-tag { font-size: 13px; padding: 2px 8px; border-radius: 99px; background: rgba(0, 0, 0, .45); color: #9fe3ff; }
+#modal .draft-card.legend .draft-tag { color: #ffe066; }
+#modal .draft-card .draft-ico { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .35); border: 2px solid rgba(255, 224, 140, .25); border-radius: 8px; }
+#modal .draft-card .draft-ico canvas { image-rendering: pixelated; }
+#modal .draft-card h4 { margin: 0; font-size: 20px; color: #fff4d2; line-height: 1.2; }
+#modal .draft-card p { margin: 0; font-size: 14px; line-height: 1.4; color: #d8cbb4; }
+html.phone #modal .draft-card { padding: 12px 10px; gap: 6px; }
+html.phone #modal .draft-card h4 { font-size: 22px; }
+html.phone #modal .draft-card p { font-size: 16px; }
 #top { gap: 4px; padding: 0 6px; }
 #chestBar { width: 102px; }
 #top #btnReward, #top #btnAutoSail, #top #btnForge, #top #btnDebt, #top #sysBtns button { padding: 0 6px; font-size: 14px; min-width: 0; }
@@ -1537,6 +1564,7 @@ html.phone #modal .port-btns button { min-height: 48px; font-size: 20px; padding
         <span class="val" id="angerVal">×1</span>
       </div>
       <div class="row" id="rowNext" title="다음 당기기 예고"><b id="nextFree">공짜 레버</b><span id="nextRisk"></span><span id="nextGain"></span></div>
+      <div class="row" id="rowSyn" title="현재 출전 편성 시너지"><span class="lab">시너지</span><span id="synText">전·후열 편성 시 발동</span></div>
       <div class="row" id="rowThreat" title="직감 · 적 위협"><span id="dangerBadge" class="dg safe">여유</span><div id="threatTags"></div></div>
       <div class="row" id="rowPot" title="이기면 받는 금화. 지면 다 잃는다">
         <canvas id="potIcon" width="16" height="15"></canvas>
@@ -10196,7 +10224,7 @@ return { PAL, S, INFO, DIGITS };
 </script>
 <script>
 /* 규칙 */
-self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":2,"cap":6,"maxWave":100,"pullsPerNight":1,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":3,"wild":7},"reelCap":{"crew":0.28,"wild":0.1},"coinValue":5,"coinLine":24,"shiny":0.14,"hpMul":3.55,"foeAtkMul":1.18,"bossHpMul":1.18,"hordeHp":0.48,"waveScale":[0.95,1.1,1.26,1.44,1.62,1.85,2.08,2.34,2.6,2.9,3.18,3.48,3.8,4.14,4.5,4.88,5.28,5.7,6.14,6.6,7.05,7.52,8.02,8.54,9.08,9.64,10.22,10.82,11.45,12.1,12.75,13.42,14.12,14.84,15.58,16.34,17.12,17.92,18.75,19.6,20.45,21.32,22.22,23.14,24.08,25.04,26.02,27.02,28.05,29.1,30.15,31.22,32.32,33.44,34.58,35.74,36.92,38.12,39.35,40.6,41.85,43.12,44.42,45.74,47.08,48.44,49.82,51.22,52.65,54.1,55.55,57.02,58.52,60.04,61.58,63.14,64.72,66.32,67.95,69.6,71.25,72.92,74.62,76.34,78.08,79.84,81.62,83.42,85.25,87.1,89,90.95,92.95,95,97.1,99.25,101.45,103.7,106,109],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":0,"foeUp":0,"potMul":1},"warn":{"name":"경고","at":2,"elite":0,"extra":1,"foeUp":0.15,"potMul":1.35,"shinyMul":1.8,"gaugeMul":1.3},"frenzy":{"name":"광란","at":3,"elite":1,"extra":1,"curses":1,"foeUp":0.35,"potMul":1.65,"forge":1},"doom":{"name":"파멸","at":4,"elite":1,"extra":1,"foeUp":0.7,"foeStep":0.35,"potMul":2,"potMulStep":0.2,"potMulMax":2.4,"legend":1,"note":"12/04 1회/밤(보스 2회) 개편: 불필요한 해골 떼 스팸 차단"}},"killRewardCap":{"base":18,"perWave":5,"note":"12/04 3만G 폭주 차단: 타이트한 골드 경제"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.16,"lvSoftFrom":8,"lvStepSoft":0.11,"star":[1,1.35,1.85,2.4,3.05],"starLv":[3,6,12,20],"rareRelicAtk":0.06,"note":"12/04 운·조합 체감 100밤 곡선: 단독 스탯 억제 + 3역할·특수조합·특성흡수 시너지 중심"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":25,"softStep":0.04,"hard":40,"note":"빛나는 선원: 25번 연속 안 나오면 다음부터 4%p씩 오르고, 40번째에는 반드시 (12/01 수집 개편: 너무 흔해서 12/0.06/20에서 낮춤)"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
+self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":2,"cap":6,"maxWave":100,"pullsPerNight":1,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":3,"wild":7},"reelCap":{"crew":0.28,"wild":0.1},"coinValue":5,"coinLine":24,"shiny":0.14,"hpMul":3.85,"foeAtkMul":1.38,"bossHpMul":1.45,"hordeHp":0.52,"waveScale":[1.05,1.24,1.45,1.68,1.94,2.24,2.56,2.9,3.28,3.7,4.12,4.58,5.06,5.58,6.14,6.72,7.34,8,8.68,9.4,10.15,10.94,11.76,12.62,13.52,14.46,15.44,16.46,17.52,18.65,19.8,21,22.25,23.55,24.9,26.3,27.75,29.25,30.8,32.45,34.1,35.8,37.55,39.35,41.2,43.1,45.05,47.05,49.1,51.25,53.4,55.6,57.85,60.15,62.5,64.9,67.35,69.85,72.4,75.05,77.7,80.4,83.15,85.95,88.8,91.7,94.65,97.65,100.7,103.85,107,110.2,113.45,116.75,120.1,123.5,126.95,130.45,134,137.65,141.3,145,148.75,152.55,156.4,160.3,164.25,168.25,172.3,176.5,180.7,184.95,189.25,193.6,198,202.45,206.95,211.5,216.1,222],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":0,"foeUp":0,"potMul":1},"warn":{"name":"경고","at":2,"elite":0,"extra":1,"foeUp":0.15,"potMul":1.35,"shinyMul":1.8,"gaugeMul":1.3},"frenzy":{"name":"광란","at":3,"elite":1,"extra":1,"curses":1,"foeUp":0.35,"potMul":1.65,"forge":1},"doom":{"name":"파멸","at":4,"elite":1,"extra":1,"foeUp":0.7,"foeStep":0.35,"potMul":2,"potMulStep":0.2,"potMulMax":2.4,"legend":1,"note":"12/04 1회/밤(보스 2회) 개편: 불필요한 해골 떼 스팸 차단"}},"killRewardCap":{"base":18,"perWave":5,"note":"12/04 3만G 폭주 차단: 타이트한 골드 경제"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.16,"lvSoftFrom":8,"lvStepSoft":0.11,"star":[1,1.35,1.85,2.4,3.05],"starLv":[3,6,12,20],"rareRelicAtk":0.06,"note":"12/04 운·조합 체감 100밤 곡선: 단독 스탯 억제 + 3역할·특수조합·특성흡수 시너지 중심"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":25,"softStep":0.04,"hard":40,"note":"빛나는 선원: 25번 연속 안 나오면 다음부터 4%p씩 오르고, 40번째에는 반드시 (12/01 수집 개편: 너무 흔해서 12/0.06/20에서 낮춤)"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
 /* 해골 레버 (가제) — 규칙과 전투 계산. 화면 없이도 돌아간다 (tools/sim.js가 같은 파일을 쓴다). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -10527,7 +10555,7 @@ const FOES = {
 const RIVAL_FROM = 16;   // 2막 후반부터
 
 const CFG = {
-  reserveCap: 3,          // 12/04 황금 대기실 3명(전열·원거리·지원 예비 1명씩) · 초과 합류 선원은 ⭐ 자동 흡수 대상에게 특성째 자동 흡수!
+  reserveCap: 2,          // 12/04 같은 종은 즉시 자동 합체 · 선실 대기는 다른 종 2명까지만 슬림 유지(초과분은 ⭐ 주력에 특성째 자동 흡수)
   diveCrowd: 4,           // 11/23 구우 님 "마리가 안쪽으로 파고드는 게 2마리는 너무 적다": 뛰어들 자리 주변 적 2 → 4마리까지
   maxWave: 100,           // 12/04 100밤 연속 원정 = 10막(10개 해역) × 10밤 · 매 10밤 체크포인트 · 밤 101+는 무한 심연
   dt: 1 / 60,             // 10.4: 전투 한 걸음. 승산·화면·자동 플레이가 모두 이 값을 쓴다
@@ -10906,12 +10934,38 @@ function autoAbsorbOverflow(run) {
   const cap = capOf(run), limit = cap + CFG.reserveCap;
   const absorbed = [];
   let guard = 0;
+  // ① 12/04 같은 종은 대기실에 쌓이지 않고 나오는 즉시 기존 선원에게 100% 경험치 + ★승급 자동 합체!
+  while (++guard < 24) {
+    const arr = run.crew || [];
+    let dup = null, host = null;
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const cand = arr[i];
+      if (!cand || cand.combo) continue;
+      const sameList = arr.filter((u, idx) => idx !== i && u && !u.combo && u.type === cand.type && u.level < CFG.maxLevel);
+      if (sameList.length) {
+        // 출전 중인 가장 높은 레벨(동률이면 앞 인덱스)을 본체로, 나중/낮은 쪽을 재료로
+        sameList.sort((a, b) => (arr.indexOf(a) < cap ? 0 : 1) - (arr.indexOf(b) < cap ? 0 : 1) || b.level - a.level);
+        host = sameList[0];
+        dup = cand;
+        if (arr.indexOf(dup) < cap && arr.indexOf(host) >= cap) { const tmp = host; host = dup; dup = tmp; }
+        else if (dup.level > host.level && (arr.indexOf(dup) < cap) === (arr.indexOf(host) < cap)) { const tmp = host; host = dup; dup = tmp; }
+        break;
+      }
+    }
+    if (!dup || !host || dup === host) break;
+    const fName = (evoOf(dup) || CREW[dup.type]).name;
+    const tName = (evoOf(host) || CREW[host.type]).name;
+    const res = merge(run, dup.id, host.id);
+    if (!res) break;
+    const note = res.starUp > 0 ? `★${res.star} 승급! (Lv${res.level})` : res.up > 0 ? `동종 합체 Lv${res.level}!` : `동종 합체 XP +${res.xp}`;
+    absorbed.push({ fromId: dup.id, toId: host.id, fromName: fName, toName: tName, same: true, note, res });
+  }
+  // ② 대기 2명 초과 시: 새로 넘친 다른 종 선원을 ⭐ 지정 주력에게 특성째 자동 흡수!
+  guard = 0;
   while ((run.crew || []).length > limit && ++guard < 24) {
-    // 인덱스 limit(대기 3명 보호 뒤)에서 새로 들어온 초과 선원부터 꺼내 자동 흡수
     const feeder = run.crew[run.crew.length - 1];
     const lineup = run.crew.slice(0, cap).filter((u) => u !== feeder && u.level < CFG.maxLevel);
     if (!lineup.length) break;
-    // ① 같은 종 출전 선원이 있으면 우선 ★승급, ② 아니면 내가 찍은 ⭐ 흡수 대상(없으면 1번 주력)에게 특성째 흡수!
     const same = lineup.filter((u) => u.type === feeder.type).sort((a, b) => b.level - a.level)[0];
     const target = same || absorbTargetOf(run) || lineup[0];
     if (!target || target === feeder) break;
@@ -10925,13 +10979,233 @@ function autoAbsorbOverflow(run) {
   return absorbed;
 }
 
+/* 12/04 1회 당김 오토배틀러 핵심 재미: 매 밤 승리 직후 「✨ 전리품 3택 성장 카드」 */
+const DRAFT_REROLL_BASE = 20;
+const DRAFT_EXTRA_COST = 65;
+const draftRerollCost = (run, n) => Math.round((DRAFT_REROLL_BASE + Math.max(1, run.wave || 1) * 2) * (1 + 0.5 * (n || 0)));
+const draftExtraCost = (run) => Math.round(DRAFT_EXTRA_COST + Math.max(1, run.wave || 1) * 6);
+function nightDraftChoices(run) {
+  const rng = (run.rngs && run.rngs.reward) || Math.random;
+  const pick = (arr) => (arr.length ? arr[Math.floor(rng() * arr.length)] : null);
+  const cap = capOf(run), dep = (run.crew || []).slice(0, cap);
+  const allCrew = run.crew || [];
+  const ownedTypes = new Set(allCrew.map((u) => u.type));
+  const roles = new Set(dep.map((u) => roleOf(u.type)).filter(Boolean));
+  const avgLv = dep.length ? dep.reduce((s, u) => s + u.level, 0) / dep.length : 1;
+  const bossN = isBossWave(run.wave) || isMiniBossWave(run.wave);
+  const pool = (run.pool && run.pool.length ? run.pool : BASE_CREW).filter((k) => CREW[k]);
+  const cards = [], seen = new Set();
+  const add = (c) => { if (!c || seen.has(c.key)) return false; seen.add(c.key); cards.push(c); return true; };
+
+  const makeComboCard = () => {
+    if ((run.wave || 1) < 5) return null;
+    const cands = [];
+    for (const u of dep) {
+      if (u.combo) continue;
+      for (const cid in COMBOS) {
+        const C = COMBOS[cid];
+        if (!C.pair.includes(u.type)) continue;
+        const other = C.pair[0] === u.type ? C.pair[1] : C.pair[0];
+        const hasOther = allCrew.some((x) => x.id !== u.id && x.type === other);
+        cands.push({ u, cid, C, other, hasOther });
+      }
+    }
+    if (!cands.length) return null;
+    const ownedFirst = cands.filter((x) => x.hasOther);
+    const chosen = pick(ownedFirst.length ? ownedFirst : cands);
+    const uName = (evoOf(chosen.u) || CREW[chosen.u.type]).name;
+    return {
+      key: 'combo:' + chosen.cid + ':' + chosen.u.id,
+      kind: 'combo', rarity: 'legend', tag: '⚡ 특수 조합',
+      ico: 'u_' + chosen.u.type,
+      name: chosen.C.name,
+      text: `${uName} → ${chosen.C.name} 완성! · 전원 조합 시너지 발동`,
+      crewId: chosen.u.id, comboId: chosen.cid,
+    };
+  };
+  const makeTrainCard = (big) => {
+    const elig = dep.filter((u) => u.level < CFG.maxLevel || (u.skillRank || 0) < TRAIN_MAX_SKILL);
+    const u = pick(elig);
+    if (!u) return null;
+    const nm = (evoOf(u) || CREW[u.type]).name;
+    const canSk = (u.skillRank || 0) < TRAIN_MAX_SKILL;
+    const lvUp = u.level < CFG.maxLevel ? 1 : 0;
+    const skUp = big && canSk ? 1 : (!lvUp && canSk ? 1 : 0);
+    return {
+      key: 'train:' + u.id + ':' + (big ? 'hi' : 'lo'),
+      kind: 'train', rarity: big ? 'rare' : 'common', tag: big ? '⬆ 기술 특훈' : '⬆ 선원 특훈',
+      ico: 'u_' + u.type,
+      name: `${nm} ${big ? '기술 특훈' : '특훈'}`,
+      text: [lvUp ? `레벨 +${lvUp} (Lv${u.level}→${Math.min(CFG.maxLevel, u.level + lvUp)})` : '', skUp ? `기술 강화 ★+1` : '', '공/체 즉시 상승'].filter(Boolean).join(' · '),
+      crewId: u.id, lvUp, skUp,
+    };
+  };
+  const makeGearCard = () => {
+    const gk = pick(GEAR_KEYS);
+    if (!gk) return null;
+    const G = GEAR[gk];
+    const bare = dep.find((u) => !u.gear);
+    return {
+      key: 'gear:' + gk,
+      kind: 'gear', rarity: 'rare', tag: '🗡 개인 장비',
+      ico: G.ico,
+      name: G.name,
+      text: `${G.text}${bare ? ` · ${(evoOf(bare) || CREW[bare.type]).name} 자동 장착` : ' · 가방 보관'}`,
+      gearKind: gk,
+    };
+  };
+  const makeRecruitCard = (needRole) => {
+    let cands = pool.filter((k) => !ownedTypes.has(k));
+    if (needRole) {
+      const byRole = cands.filter((k) => roleOf(k) === needRole);
+      if (byRole.length) cands = byRole;
+    }
+    if (!cands.length) cands = pool.slice();
+    const k = pick(cands);
+    if (!k) return null;
+    const D = CREW[k], rg = roleOf(k), lv = Math.max(1, Math.min(CFG.maxLevel - 1, Math.round(avgLv * 0.72)));
+    const unlocks3 = rg && !roles.has(rg) && roles.size === 2;
+    return {
+      key: 'recruit:' + k,
+      kind: 'recruit', rarity: unlocks3 ? 'rare' : 'common',
+      tag: unlocks3 ? `⚓ ${ROLE_NAME[rg]} 합류` : `🏴‍☠️ 동료 영입 (${ROLE_NAME[rg] || '선원'})`,
+      ico: 'u_' + k,
+      name: `${D.name} (Lv${lv})`,
+      text: unlocks3 ? `${D.skill} · 편성 시 3역할 황금 편대 완성!` : `${D.skill}`,
+      sym: k, level: lv,
+    };
+  };
+  const makeRelicCard = () => {
+    const ch = relicChoices(run, 1);
+    const id = ch[0];
+    if (!id || !RELICS[id]) return null;
+    const R = RELICS[id];
+    return {
+      key: 'relic:' + id,
+      kind: 'relic', rarity: R.rare ? 'legend' : 'rare', tag: R.rare ? '💎 전설 보물' : '💎 선단 보물',
+      ico: R.icon[0],
+      name: R.name,
+      text: R.text,
+      relicId: id,
+    };
+  };
+  const makeSquadCard = (big) => ({
+    key: 'squad:' + (big ? 'hi' : 'lo'),
+    kind: 'squad', rarity: big ? 'rare' : 'common', tag: '🔥 선단 훈련',
+    ico: 'flag',
+    name: big ? '함대 총력 훈련' : '갑판 합동 훈련',
+    text: big ? '출전 전원 경험치 +2 · 영구 공 +1.5% / 체 +2%' : '출전 전원 경험치 +1 · 영구 공 +1.5% / 체 +2%',
+    xp: big ? 2 : 1, fed: 1,
+  });
+  const makeLifeCard = () => {
+    if (run.hardcore || run.lives >= 3) return null;
+    return {
+      key: 'life', kind: 'life', rarity: 'rare', tag: '❤️ 선박 수리',
+      ico: 'rum', name: '선체 긴급 수리', text: '목숨 +1 회복 · 보너스 금화 +25',
+    };
+  };
+  const makeGoldCard = () => ({
+    key: 'gold', kind: 'gold', rarity: 'common', tag: '🪙 전리품 상자',
+    ico: 'coin', name: '해적 금화 자루', text: `금화 +${35 + run.wave * 2} · 출전 전원 경험치 +1`,
+    gold: 35 + run.wave * 2,
+  });
+
+  // 슬롯 1: 빌드 핵심 (조합은 5밤+ 낮은 확률로 나와 '잭팟 선택' 체감!)
+  const missRole = ['support', 'ranged', 'melee'].find((rg) => !roles.has(rg));
+  const r1 = rng();
+  if (r1 < (bossN ? 0.35 : 0.14)) add(makeComboCard());
+  if (cards.length < 1 && missRole && r1 < 0.58) add(makeRecruitCard(missRole));
+  if (cards.length < 1) add(makeTrainCard(bossN || r1 < 0.35)) || add(makeSquadCard(true));
+
+  // 슬롯 2: 장비 / 보물 / 전원 훈련
+  const hasBare = dep.some((u) => !u.gear);
+  const r2 = rng();
+  if (bossN ? r2 < 0.75 : r2 < 0.22) add(makeRelicCard());
+  if (cards.length < 2 && (hasBare ? r2 < 0.65 : r2 < 0.32)) add(makeGearCard());
+  if (cards.length < 2) add(makeSquadCard(bossN));
+
+  // 슬롯 3: 생존 / 전술 / 와일드카드
+  if (!run.hardcore && run.lives <= 1) add(makeLifeCard());
+  const fillers = [
+    () => makeGoldCard(),
+    () => makeSquadCard(false),
+    () => makeTrainCard(false),
+    () => makeRecruitCard(missRole),
+    () => makeGearCard(),
+    () => makeRelicCard(),
+  ];
+  let g = 0;
+  while (cards.length < 3 && ++g < 20) {
+    const fn = pick(fillers);
+    if (fn) add(fn());
+  }
+  while (cards.length < 3) add({ key: 'fallback_' + cards.length, kind: 'squad', rarity: 'common', tag: '🔥 선단 훈련', ico: 'flag', name: '갑판 훈련', text: '출전 전원 경험치 +1', xp: 1, fed: 1 });
+  // 12/04 3장 순서 셔플 → '무조건 1번만 클릭' 방지, 매 밤 읽고 고르는 재미 확보!
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = cards[i]; cards[i] = cards[j]; cards[j] = tmp;
+  }
+  return cards.slice(0, 3);
+}
+
+function applyNightDraft(run, card) {
+  if (!run || !card) return { ok: false, msg: '' };
+  let msg = '';
+  const cap = capOf(run);
+  if (card.kind === 'combo') {
+    const u = (run.crew || []).find((c) => c.id === card.crewId);
+    if (u && COMBOS[card.comboId]) {
+      u.combo = card.comboId;
+      if (u.level < CFG.maxLevel) { u.level = Math.min(CFG.maxLevel, u.level + 1); u.star = starOf(u); }
+      msg = `⚡ 특수 조합 ${COMBOS[card.comboId].name} 완성!`;
+    }
+  } else if (card.kind === 'train') {
+    const u = (run.crew || []).find((c) => c.id === card.crewId);
+    if (u) {
+      if (card.lvUp) { u.level = Math.min(CFG.maxLevel, u.level + card.lvUp); u.star = starOf(u); }
+      if (card.skUp) u.skillRank = Math.min(TRAIN_MAX_SKILL, (u.skillRank || 0) + card.skUp);
+      msg = `⬆ ${(evoOf(u) || CREW[u.type]).name} Lv${u.level} 강화!`;
+    }
+  } else if (card.kind === 'gear') {
+    grantGear(run, card.gearKind);
+    const eq = autoEquipGear(run);
+    msg = eq.length ? `🗡 ${GEAR[card.gearKind].name} 자동 장착!` : `🗡 ${GEAR[card.gearKind].name} 가방 보관`;
+  } else if (card.kind === 'recruit') {
+    addCrew(run, card.sym, { level: card.level || 1, rs: 'reward' });
+    autoAbsorbOverflow(run);
+    autoEquipGear(run);
+    msg = `🏴‍☠️ ${CREW[card.sym].name} 합류!`;
+  } else if (card.kind === 'relic') {
+    if (card.relicId && RELICS[card.relicId] && !(run.relics || []).includes(card.relicId)) {
+      run.relics.push(card.relicId);
+      if (card.relicId === 'tear' && !run.hardcore) run.lives++;
+      msg = `💎 보물 ${RELICS[card.relicId].name} 획득!`;
+    }
+  } else if (card.kind === 'squad') {
+    for (const u of (run.crew || []).slice(0, cap)) {
+      xpGive(run, u, card.xp || 2);
+      if (card.fed) u.fedN = Math.min(20, (u.fedN || 0) + card.fed);
+    }
+    msg = `🔥 출전 선원 전원 강화!`;
+  } else if (card.kind === 'life') {
+    if (!run.hardcore && run.lives < 3) run.lives++;
+    run.gold += 30;
+    msg = `❤️ 목숨 +1 · 금화 +30`;
+  } else if (card.kind === 'gold') {
+    run.gold += card.gold || 45;
+    for (const u of (run.crew || []).slice(0, cap)) xpGive(run, u, 1);
+    msg = `🪙 금화 +${card.gold || 45} · 전원 XP +1`;
+  }
+  return { ok: true, msg };
+}
+
 /* 보물: 1회 레버 + 소수 정예(3~6명) 기준으로 개편 (12/04). */
 const RELICS = {
   cross: { name: '은 십자가', icon: ['skull', '-'], text: '보스·중간보스에게 받는 피해 -20%' },
   dawn: { name: '새벽 종', icon: ['skull', '0'], text: '전투 시작 6초간 아군 공격 속도 +25%' },
   insure: { name: '꽝 보험', icon: ['lever', '='], text: '레버에서 선원 줄이 안 맞으면 출전 전원 경험치 +2 · 금화 +10' },
-  compass: { name: '낡은 나침반', icon: ['nudge', '+1'], text: '밀기 +1회' },
-  spyglass: { name: '망원경', icon: ['nudge', '?'], text: '밀면 나올 그림이 릴 위에 보인다' },
+  compass: { name: '황금 나침반', icon: ['nudge', '+1'], text: '모든 선원 공격 속도 +12%' },
+  spyglass: { name: '망원경', icon: ['nudge', '?'], text: '모든 선원 공격력 +12% · 치명타 확률 +8%' },
   feed: { name: '앵무새 모이', icon: ['wild', 'x1.5'], text: '앵무새가 1.5배 자주 나온다' },   // 11/28: 2배 → 1.5배 (QA 승률 +48.6%p 사기 보물)
   draft: { name: '징집령', icon: ['flag', '+'], text: '내 배에 가장 많은 선원의 그림이 70% 더 자주 나온다' },
   powder: { name: '연쇄 화약', icon: ['can', '!'], text: '맞은 줄이 터지고 위에서 새 그림이 떨어진다 (연쇄)', rare: 1 },
@@ -12644,6 +12918,8 @@ function crewStats(run, u) {
     tac.atk += aura;
     if (has(run, 'rum')) tac.hp += 0.2;
     if (has(run, 'whet')) tac.atk += 0.15;
+    if (has(run, 'compass')) s.cd /= 1.12;
+    if (has(run, 'spyglass')) { tac.atk += 0.12; s.critBonus = (s.critBonus || 0) + 0.08; }
     if (run.tonight && run.tonight.rum) tac.atk += 0.25;
     if (run.tonight && run.tonight.orderAtk) tac.atk += run.tonight.orderAtk;
     if (run.tonight && run.tonight.wardBuff) tac.hp += 0.15;
@@ -15268,7 +15544,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -19310,6 +19586,12 @@ function renderThreats() {
 }
 function renderDecide() {
   renderAnger(); renderThreats();
+  const synRow = $('#rowSyn'), synTxt = $('#synText');
+  if (synRow && synTxt && run) {
+    const sq = SL.squadSynergy(run);
+    synRow.classList.toggle('on', sq.tags.length > 0);
+    synTxt.textContent = sq.tags.length ? sq.tags.join(' · ') : '3역할·조합 편성 시 시너지 발동';
+  }
   $('#potVal').textContent = Math.round(potShown);
   { const tx = SL.trophyXp(run), lab = $('#rowPot .lab');   // 10.4 전리품 경험치
     lab.innerHTML = tx > 0 ? `판돈 <small class="trophy">+경험치 ${tx}</small>` : '판돈';
@@ -19831,7 +20113,8 @@ function afterChange() {
       syncPrep(); renderCrewTools(); sfx('starUp');
       const a0 = abs[abs.length - 1], tv = pv.get('c' + a0.toId);
       const pos = tv ? fieldStage(tv.x, tv.y, 26) : { x: 640, y: 220 };
-      floatNum(`⭐ ${a0.fromName} → ${a0.toName} 자동 흡수! (${a0.note})`, pos, '#ffe066');
+      const msgTxt = a0.same ? `✨ ${a0.toName} ${a0.note}` : `⭐ ${a0.fromName} → ${a0.toName} 자동 흡수! (${a0.note})`;
+      floatNum(msgTxt, pos, '#ffe066');
     }
   }
   saveRun();
@@ -20943,7 +21226,7 @@ function forgeScreen() {
       const sq = SL.squadSynergy(run);
       const synTxt = sq.tags.length ? sq.tags.join(' · ') : '💡 근접+원거리+지원 3역할 편성 또는 짝 선원 조합 시 전원 시너지 발동!';
       modal.className = '';
-      modal.innerHTML = `<h2>⚔️ 파티 편성 · 개인 장비 · 훈련실</h2><p class="forge-top">금화 <b>${run.gold}</b> · 훈련권 <b>${t}</b> · 출전 <b>${deployedN}/${cap}</b>명 · 선실 대기 <b>${benchN}/${SL.CFG.reserveCap}</b>명 · 가방 장비 <b>${bag.length}</b>개</p><p class="forge-msg" style="color:#8be8d8;margin-top:-2px">${synTxt}</p><p class="forge-msg${bad ? ' bad' : ''}">${msg || (swapId ? '교대할 상대 선원을 누르세요 (취소는 한 번 더 클릭)' : '출전↔대기 자유 교대 · 개인 장비 탈부착 · 전 선원 직접 육성')}</p>`;
+      modal.innerHTML = `<h2>⚔️ 파티 편성 · 개인 장비</h2><p class="forge-top">출전 <b>${deployedN}/${cap}</b>명 · 선실 대기 <b>${benchN}/${SL.CFG.reserveCap}</b>명 · 가방 장비 <b>${bag.length}</b>개 <small style="color:#a8b8c0">(레벨·조합·장비는 매 밤 승리 3택 카드로 획득)</small></p><p class="forge-msg" style="color:#8be8d8;margin-top:-2px">${synTxt}</p><p class="forge-msg${bad ? ' bad' : ''}">${msg || (swapId ? '교대할 상대 선원을 누르세요 (취소는 한 번 더 클릭)' : '같은 종은 자동 합체됩니다 · 여기선 출전 교대와 장비 탈부착만 깔끔하게!')}</p>`;
 
       // 🎒 선단 장비 가방 바
       const bagBar = el('div', '');
@@ -20976,7 +21259,7 @@ function forgeScreen() {
         const info = el('div', '');
         const sr = u.skillRank || 0;
         const badge = isDep ? `<span style="background:#7a5614;color:#ffe699;padding:1px 5px;border-radius:4px;font-size:10px;">출전 ${idx + 1}${run.absorbTargetId === u.id ? ' ⭐' : ''}</span>` : '<span style="background:#263b52;color:#9ed4ff;padding:1px 5px;border-radius:4px;font-size:10px;">선실 대기</span>';
-        info.innerHTML = `<div style="font-weight:800;color:#ffe4a3">${badge} ${ev ? ev.name : SL.CREW[u.type].name} <small style="color:#8be0ff">Lv${u.level}</small></div><div style="font-size:11px;color:#c9b496">♥${Math.round(st.hp)} · ⚔${Math.round(st.atk)} · 기술 ★${sr}/${SL.TRAIN_MAX_SKILL}</div>`;
+        info.innerHTML = `<div style="font-weight:800;color:#ffe4a3">${badge} ${ev ? ev.name : SL.CREW[u.type].name} <small style="color:#8be0ff">Lv${u.level} ${'★'.repeat(SL.starOf(u))}</small></div><div style="font-size:11px;color:#c9b496">${SL.ROLE_NAME[SL.roleOf(u.type)] || '선원'} · ♥${Math.round(st.hp)} · ⚔${Math.round(st.atk)}${u.combo ? ' · ⚡조합' : ''}</div>`;
         head.appendChild(info);
         if (isDep) {
           const isStar = run.absorbTargetId === u.id;
@@ -21021,37 +21304,10 @@ function forgeScreen() {
         });
         rowTop.appendChild(bGe);
         card.appendChild(rowTop);
-
-        const bLv = el('button', 'fsym', `⬆ 훈련 (+1 LV) · ${priceTxt('level', u)}`);
-        bLv.type = 'button'; bLv.style.cssText = 'width:100%;justify-content:center;padding:5px;font-weight:800;font-size:12px;';
-        bLv.disabled = u.level >= SL.CFG.maxLevel || !afford('level', u);
-        bLv.addEventListener('click', () => act(SL.trainCrew(run, u.id), `${SL.CREW[u.type].name} Lv${u.level + 1} 훈련 완료`));
-        card.appendChild(bLv);
-
-        const bSk = el('button', 'fsym', sr >= SL.TRAIN_MAX_SKILL ? '✦ 기술 강화 MAX' : `✦ 기술 강화 ★${sr}→${sr + 1} · ${priceTxt('skill', u)}`);
-        bSk.type = 'button'; bSk.style.cssText = 'width:100%;justify-content:center;padding:5px;font-weight:800;font-size:12px;';
-        bSk.disabled = sr >= SL.TRAIN_MAX_SKILL || !afford('skill', u);
-        bSk.addEventListener('click', () => act(SL.upgradeCrewSkill(run, u.id), `${SL.CREW[u.type].name} 기술 ★${sr + 1} 강화`));
-        card.appendChild(bSk);
-
-        if (evoDef && evoDef.a && evoDef.b) {
-          const brow = el('div', '');
-          brow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;';
-          for (const br of ['a', 'b']) {
-            const cur = u.branch === br;
-            const bb = el('button', 'fsym' + (cur ? ' x2' : ''), `${cur ? '✓ ' : ''}${evoDef[br].n1}`);
-            bb.type = 'button'; bb.title = `${evoDef[br].d1} (${priceTxt('branch', u)})`;
-            bb.style.cssText = `padding:4px 4px;font-size:11px;justify-content:center;${cur ? 'border-color:#f5c542;color:#ffe699;' : ''}`;
-            bb.disabled = cur || !afford('branch', u);
-            bb.addEventListener('click', () => act(SL.switchCrewBranch(run, u.id, br), `${SL.CREW[u.type].name} → ${evoDef[br].n1} 전직`));
-            brow.appendChild(bb);
-          }
-          card.appendChild(brow);
-        }
         wrap.appendChild(card);
       });
       modal.appendChild(wrap);
-      const btns = el('div', 'port-btns'), go = el('button', 'big', t > 0 ? `닫기 (훈련권 ${t}장 보관)` : '닫기'); go.type = 'button';
+      const btns = el('div', 'port-btns'), go = el('button', 'big', '닫기'); go.type = 'button';
       go.addEventListener('click', done);
       btns.appendChild(go); modal.appendChild(btns);
       modal.hidden = false;
@@ -21219,48 +21475,106 @@ function seaScreen() {
     if (auto.pick) wait(0.3).then(() => { if (!modal.hidden) picks.firstChild.click(); });
   });
 }
-/* 항구(보물·상점)를 거쳐 다음 밤으로 */
+/* 12/04 1회 당김 오토배틀러 핵심 재미: 매 밤 승리 직후 「✨ 전리품 3택 성장 카드」 (금화로 새로고침 · 2장 고르기) */
+function nightDraftScreen() {
+  return new Promise((res) => {
+    let cards = SL.nightDraftChoices(run);
+    let rerolls = 0, picksLeft = 1, extraBought = false;
+    const pickedKeys = new Set();
+    const finish = () => { modal.hidden = true; modal.className = ''; saveRun(); renderTop(); renderCard(); res(); };
+    const draw = () => {
+      goldShown = run.gold; renderChest();
+      const sq = SL.squadSynergy(run);
+      const synLine = sq.tags.length ? sq.tags.join(' · ') : '근접·원거리·지원 3역할 또는 특수 조합을 맞춰 보세요';
+      modal.className = 'draft-modal';
+      modal.innerHTML = `<h2>✨ 밤 ${run.wave} 승리 전리품 — ${picksLeft > 1 ? `남은 선택 ${picksLeft}장` : '1장을 고르세요'}</h2>`
+        + `<p class="draft-sub">금화 <b>${run.gold}G</b> · ${synLine}</p>`;
+      const grid = el('div', 'draft-picks');
+      cards.forEach((c) => {
+        const b = el('button', `draft-card ${c.rarity || 'common'}${pickedKeys.has(c.key) ? ' picked' : ''}`);
+        b.type = 'button';
+        b.appendChild(el('span', 'draft-tag', c.tag));
+        const ic = el('div', 'draft-ico');
+        if (c.ico && c.ico.startsWith('u_')) ic.appendChild(portrait(c.ico, 54, 58));
+        else ic.appendChild(icon(c.ico || 'coin', 4));
+        b.appendChild(ic);
+        b.appendChild(el('h4', '', c.name));
+        b.appendChild(el('p', '', c.text));
+        b.addEventListener('click', () => {
+          if (pickedKeys.has(c.key)) return;
+          const out = SL.applyNightDraft(run, c);
+          pickedKeys.add(c.key);
+          picksLeft--;
+          sfx(c.rarity === 'legend' ? 'jackpot' : 'starUp');
+          if (out.msg) floatNum(out.msg, { x: 640, y: 150 }, c.rarity === 'legend' ? '#ffe066' : '#8be8d8');
+          if (picksLeft <= 0) finish();
+          else { saveRun(); draw(); }
+        });
+        grid.appendChild(b);
+      });
+      modal.appendChild(grid);
+      const foot = el('div', 'port-btns');
+      const rCost = SL.draftRerollCost(run, rerolls);
+      const bReroll = el('button', '', `🔄 새로고침 (${rCost}G)`);
+      bReroll.type = 'button';
+      bReroll.disabled = run.gold < rCost || pickedKeys.size > 0;
+      bReroll.addEventListener('click', () => {
+        if (run.gold < rCost || pickedKeys.size > 0) return;
+        run.gold -= rCost; rerolls++; sfx('uiClick');
+        cards = SL.nightDraftChoices(run);
+        saveRun(); draw();
+      });
+      foot.appendChild(bReroll);
+      const eCost = SL.draftExtraCost(run);
+      const bExtra = el('button', '', extraBought ? '✨ 2장 선택 활성!' : `✨ 1장 더 고르기 (${eCost}G)`);
+      bExtra.type = 'button';
+      bExtra.disabled = extraBought || run.gold < eCost;
+      bExtra.addEventListener('click', () => {
+        if (extraBought || run.gold < eCost) return;
+        run.gold -= eCost; extraBought = true; picksLeft++; sfx('buy');
+        saveRun(); draw();
+      });
+      foot.appendChild(bExtra);
+      modal.appendChild(foot);
+      modal.hidden = false;
+      if (auto.pick || params.auto) wait(0.25).then(() => { const first = grid.querySelector('button:not(.picked)'); if (!modal.hidden && first) first.click(); });
+    };
+    draw();
+  });
+}
+/* 항구(3택 성장 카드·보스 보상)를 거쳐 다음 밤으로 */
 async function toPort() {
   setPhase('result');
-  // 12/01 구우 님 "보물 상자·개조권이 실제로는 전혀 안 쓰인다": 상자는 이긴 밤 바로 연다 (나중에 열기도 가능). 예전엔 준비 화면 버튼에만 있었다
-  while (run.pendingChests > 0) { const ok = await relicPick(!auto.pick); if (!ok) break; saveRun(); }
-  // 막의 보스를 이겼으면: 그 바다의 이야기, 다음 바다 고르기 (시안 9)
   const lb = run.lastBattle;
-  if (lb && lb.win && (SL.isBossWave(lb.wave) || SL.isMiniBossWave(lb.wave))) AUD.scene('victory');   // 12/04 보스를 이긴 뒤 승리 곡
+  if (lb && lb.win && (SL.isBossWave(lb.wave) || SL.isMiniBossWave(lb.wave))) AUD.scene('victory');
+  // 12/04 매 밤 승리 직후 핵심 재미: 「✨ 전리품 3택 성장 카드」 (1탭 선택 후 즉시 다음 밤 진행!)
+  if (lb && lb.win && run.draftDoneWave !== lb.wave) {
+    await nightDraftScreen();
+    run.draftDoneWave = lb.wave; saveRun();
+  }
+  while (run.pendingChests > 0) { const ok = await relicPick(!auto.pick); if (!ok) break; saveRun(); }
   if (lb && lb.win && lb.actClear && run.actDone !== lb.wave) {
-    if (lb.sea && !(meta.seaWon || (meta.seaWon = {}))[lb.sea]) { meta.seaWon[lb.sea] = 1; saveMeta(); }   // 항로 지도 '✓ 정복' 배지
+    if (lb.sea && !(meta.seaWon || (meta.seaWon = {}))[lb.sea]) { meta.seaWon[lb.sea] = 1; saveMeta(); }
     await storyScene('c_' + lb.sea);
-    await crewArc(lb.sea);   // 12/01 QA S6
+    await crewArc(lb.sea);
     if (lb.actClear === 1 && !run.seas[1]) SL.chooseSea(run, await seaScreen());
     run.actDone = lb.wave; saveRun();
   }
-  if (run.reelDue) { await reelScreen(); saveRun(); }   // 보스를 이긴 보상
-  if (run.joinDue) { await joinScreen(); saveRun(); }   // 11/23 1막 뒤: 새 바다 선원 둘
-  if (run.swapDue) { await swapScreen(); saveRun(); }   // 새 바다, 새 선원
-  // 12/04 방향성 개편: 매 밤 팝업 피로감 삭감 — 막 안의 마디 밤(3·5·8·10)에만 갈림길/정비 등장, 일반 밤은 즉시 다음 밤 직행!
+  if (run.reelDue) { await reelScreen(); saveRun(); }
+  if (run.joinDue) { await joinScreen(); saveRun(); }
+  if (run.swapDue) { await swapScreen(); saveRun(); }
+  // 12/04 3택 성장 카드로 항구/상점/훈련/갈림길 팝업 피로도 통합: 지도는 조용히 전투 칸으로 자동 전진
   if (!run.routeTaken) {
-    const retry = lb && !lb.win && SL.isBossWave(run.wave);
-    const nx = run.wave + 1, nAct = ((nx - 1) % SL.CFG.actLen) + 1;
-    const isMilestone = save.autoSail ? (nAct === 5 || nAct === 10) : (nAct === 3 || nAct === 5 || nAct === 8 || nAct === 10);
-    if (retry) run.routeTaken = 'combat';
-    else if (!isMilestone && nx <= SL.CFG.maxWave) {
-      // 일반 밤: 이어진 칸 중 전투/기본 칸을 조용히 진행 (선택지 피로감 제거)
+    const nx = run.wave + 1;
+    if (nx <= SL.CFG.maxWave) {
       const ch = SL.mapChoices(run, nx);
       const pickNd = ch.find((n) => n.type === 'combat') || ch[0];
       if (pickNd) SL.takeMapNode(run, nx, pickNd.i);
-      run.routeTaken = 'quiet';
-    } else {
-      run.routeTaken = await takeNode(nx);
     }
+    run.routeTaken = 'quiet';
     saveRun();
   }
-  const k = run.routeTaken;
-  if (k === 'boss' || k === 'miniboss' || k === 'port') await portShop();   // 보스/중간보스 직전만 항구 정비
-  else if (k === 'gamble' || k === 'event') await eventScreen();
-  else if (k === 'elite') await banner('👑 수금원 기함<small>정예 추가 · 이기면 보물 확정</small>', 'bad', 1.2);
-  if (k === 'forge' || run.forgeDue) await forgeScreen();   // 훈련·전직실 노드일 때만 열기
   run.forgeSeen = run.pendingForge || 0;
-  if (run.reelDue) { await reelScreen(); }
   run.routeTaken = 'done'; saveRun();
   while (run.pendingChests > 0) { const ok = await relicPick(!auto.pick); if (!ok) break; saveRun(); }
   run.routeTaken = null;
