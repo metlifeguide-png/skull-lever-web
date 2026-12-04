@@ -13174,6 +13174,35 @@ function markHit(B, src, tg, x0, y0) {
     for (const o of hits) damage(B, src, o, src.atk * (0.25 + 0.05 * mk.gun), false, true);
   }
 }
+/* 12/04 공격 방식 다양화: 매 타격 콤보 + 주변 적 수(2명 이상이면 한 바퀴 돌려베기 / 부채꼴 연사 / 산탄 포격)에 따라 동작·효과가 살아 움직인다 */
+function pickMeleeStyle(B, u, tg) {
+  u.atkSeq = (u.atkSeq || 0) + 1;
+  const seq = u.atkSeq;
+  let nearN = 0;
+  for (const o of B.units) if (o.alive && !o.reserve && o.team !== u.team && Math.hypot(o.x - u.x, o.y - u.y) <= 34) nearN++;
+  // 주변에 적이 2명 이상이면: 한 바퀴 돌려베기 (아군 전 근접·중갑 + 대장/보스)
+  if (nearN >= 2 && (u.team === 0 || u.big) && (seq % 2 === 0 || u.cleave)) return { st: 'spin', spinAoe: 1 };
+  if (u.type === 'anc' || u.type === 'shld' || u.type === 'coral' || u.type === 'brute') {
+    const rot = ['hslash', 'bash', 'smash'];
+    const st = rot[(seq - 1) % rot.length];
+    return { st, mul: st === 'smash' ? 1.18 : 1 };
+  }
+  if (u.type === 'monk') {
+    const rot = ['dslash', 'hop', 'hslash', 'heavy'];
+    const st = rot[(seq - 1) % rot.length];
+    return { st, mul: st === 'heavy' ? 1.2 : 1 };
+  }
+  if (u.type === 'jack' || u.type === 'fencer') {
+    const rot = ['thrust', 'dslash', 'hslash', 'heavy'];
+    const st = rot[(seq - 1) % rot.length];
+    return { st, mul: st === 'heavy' ? 1.22 : 1 };
+  }
+  // 마리(cut)·쌍둥이·데비·해골 등 검객 4단 콤보: 종베기 → 횡베기 → 대각선베기 → 크게베기!
+  const rot = ['vslash', 'hslash', 'dslash', 'heavy'];
+  const st = rot[(seq - 1) % rot.length];
+  return { st, mul: st === 'heavy' ? 1.22 : 1 };
+}
+
 function attack(B, u, tg) {
   const d = Math.hypot(tg.x - u.x, tg.y - u.y);
   u.face = tg.x >= u.x ? 1 : -1;
@@ -13181,14 +13210,18 @@ function attack(B, u, tg) {
   if (u.type === 'drum' || u.type === 'drummer') { ev(B, { t: 'beat', id: u.uid, x: u.x, y: u.y, team: u.team }); return; }
   if (u.kind === 'melee') {
     const charging = !!(u.charge && !u.charged);
-    ev(B, { t: 'atk', id: u.uid, kind: 'melee', x: u.x, y: u.y, tx: tg.x, ty: tg.y, team: u.team, big: u.big, type: u.type, cleave: u.cleave || 0, chargeHit: charging ? 1 : 0 });
-    if (u.cleave) {
+    const ms = pickMeleeStyle(B, u, tg);
+    const atkMul = ms.mul || 1;
+    ev(B, { t: 'atk', id: u.uid, kind: 'melee', style: ms.st, seq: u.atkSeq, x: u.x, y: u.y, tx: tg.x, ty: tg.y, team: u.team, big: u.big, type: u.type, cleave: u.cleave || (ms.spinAoe ? 30 : 0), chargeHit: charging ? 1 : 0 });
+    const cleaveR = Math.max(u.cleave || 0, ms.spinAoe ? 30 : 0);
+    if (cleaveR) {
       // 11/29 보스(선장·1막 보스)는 패턴이 생긴 대신 평타 둘레 베기 0.6 → 0.42
-      const ck = u.team === 0 ? 0.75 : (u.big === 2 || u.type === 'mate') ? 0.42 : 0.6;
-      ev(B, { t: 'cleave', x: tg.x, y: tg.y, r: u.cleave, wave: u.wave, id: u.uid, team: u.team, big: u.big || 0, type: u.type });   // 11/29 적의 둘레 베기도 보이게
-      for (const o of B.units) if (o.alive && o.team !== u.team && o !== tg && Math.hypot(o.x - tg.x, o.y - tg.y) <= u.cleave) { damage(B, u, o, u.atk * ck, true);  }
+      const ck = ms.spinAoe && !u.cleave ? 0.55 : u.team === 0 ? 0.75 : (u.big === 2 || u.type === 'mate') ? 0.42 : 0.6;
+      ev(B, { t: 'cleave', x: ms.spinAoe ? u.x : tg.x, y: ms.spinAoe ? u.y : tg.y, r: cleaveR, wave: u.wave, id: u.uid, team: u.team, big: u.big || 0, type: u.type });
+      const cx = ms.spinAoe ? u.x : tg.x, cy = ms.spinAoe ? u.y : tg.y;
+      for (const o of B.units) if (o.alive && !o.reserve && o.team !== u.team && o !== tg && Math.hypot(o.x - cx, o.y - cy) <= cleaveR) { damage(B, u, o, u.atk * ck, true); }
     }
-    const cm = charging ? u.charge : 1; u.charged = true;   // 돌격병: 첫 타격만 세다
+    const cm = (charging ? u.charge : 1) * atkMul; u.charged = true;   // 돌격병: 첫 타격만 세다
     // 12/01 구우 님: 칼 궤적이 두 번(쌍둥이·쌍검 마리 휘두르기 갈래)이면 피해도 두 번 (합계는 그대로: 절반 + 0.11초 뒤 절반)
     if (u.team === 0 && (u.type === 'twin' || (u.type === 'cut' && u.cleave))) {
       damage(B, u, tg, u.atk * cm * 0.5, true);
@@ -13205,19 +13238,46 @@ function attack(B, u, tg) {
     if (u.mk && u.mk.cut && B.rng() < MARKS.cut.v(u.mk.cut)) { u.cdT = Math.min(u.cdT, 0.12); ev(B, { t: 'dbl', id: u.uid, x: u.x, y: u.y }); }
     else if (u.ab.triple && u.ab.tripleN) { u.swings = (u.swings || 0) + 1; if (u.swings % u.ab.tripleN === 0) { u.cdT = Math.min(u.cdT, 0.12); ev(B, { t: 'dbl', id: u.uid, x: u.x, y: u.y }); } }   // 11/23: 총잡이 '한 발 더'를 물려받은 칼잡이는 한 번 더 벤다
   } else if (u.kind === 'shot') {
-    const T = Math.max(0.06, d / 420);
-    B.projs.push({ k: 'shot', src: u, tg, t: 0, T, x0: u.x, y0: u.y, type: u.type });
+    u.atkSeq = (u.atkSeq || 0) + 1;
+    const shotSt = ['quick', 'step_shot', 'fan'][(u.atkSeq - 1) % 3];
+    const T = Math.max(0.06, d / (shotSt === 'fan' ? 470 : 420));
     u.shots++;
+    if (shotSt === 'fan' && u.team === 0) {
+      // 적이 여럿이면 부채꼴 2발 동시 사격, 혼자면 강한 집중 사격
+      const others = B.units.filter((o) => o.alive && !o.reserve && o.team !== u.team && o !== tg)
+        .sort((a, b) => Math.hypot(a.x - tg.x, a.y - tg.y) - Math.hypot(b.x - tg.x, b.y - tg.y));
+      if (others.length) {
+        B.projs.push({ k: 'shot', src: u, tg, t: 0, T, x0: u.x, y0: u.y, type: u.type, mul: 0.68 });
+        B.projs.push({ k: 'shot', src: u, tg: others[0], t: -0.04, T: Math.max(0.06, Math.hypot(others[0].x - u.x, others[0].y - u.y) / 460), x0: u.x, y0: u.y, type: u.type, mul: 0.62 });
+      } else {
+        B.projs.push({ k: 'shot', src: u, tg, t: 0, T, x0: u.x, y0: u.y, type: u.type, mul: 1.2 });
+      }
+    } else {
+      B.projs.push({ k: 'shot', src: u, tg, t: 0, T, x0: u.x, y0: u.y, type: u.type });
+    }
     const extra = !!(u.ab.triple && u.shots % (u.ab.tripleN || 3) === 0);
     if (extra) B.projs.push({ k: 'shot', src: u, tg, t: -0.15, T, x0: u.x, y0: u.y, type: u.type });
     if (u.mk && u.mk.cut && B.rng() < MARKS.cut.v(u.mk.cut)) { B.projs.push({ k: 'shot', src: u, tg, t: -0.1, T, x0: u.x, y0: u.y, type: u.type }); ev(B, { t: 'dbl', id: u.uid, x: u.x, y: u.y }); }
-    ev(B, { t: 'atk', id: u.uid, kind: 'shot', x: u.x, y: u.y, tx: tg.x, ty: tg.y, team: u.team, T, type: u.type, extra });
+    ev(B, { t: 'atk', id: u.uid, kind: 'shot', style: shotSt, x: u.x, y: u.y, tx: tg.x, ty: tg.y, team: u.team, T, type: u.type, extra });
   } else {
-    const T = 0.45 + d / 520;
+    u.atkSeq = (u.atkSeq || 0) + 1;
+    const bombSt = ['lob', 'low_cannon', 'cluster'][(u.atkSeq - 1) % 3];
+    const T = (bombSt === 'low_cannon' ? 0.30 : 0.45) + d / (bombSt === 'low_cannon' ? 680 : 520);
     u.bombs++;
-    B.projs.push({ k: 'bomb', src: u, tx: tg.x, ty: tg.y, t: 0, T, x0: u.x, y0: u.y, mul: u.ab.firstBig && u.bombs === 1 ? 2 : 1 });
+    const baseMul = u.ab.firstBig && u.bombs === 1 ? 2 : 1;
+    if (bombSt === 'cluster' && u.team === 0) {
+      const alt = B.units.find((o) => o.alive && !o.reserve && o.team !== u.team && o !== tg);
+      if (alt) {
+        B.projs.push({ k: 'bomb', src: u, tx: tg.x, ty: tg.y, t: 0, T, x0: u.x, y0: u.y, mul: baseMul * 0.65 });
+        B.projs.push({ k: 'bomb', src: u, tx: alt.x, ty: alt.y, t: -0.10, T: T + 0.06, x0: u.x, y0: u.y, mul: baseMul * 0.6 });
+      } else {
+        B.projs.push({ k: 'bomb', src: u, tx: tg.x, ty: tg.y, t: 0, T, x0: u.x, y0: u.y, mul: baseMul * 1.18 });
+      }
+    } else {
+      B.projs.push({ k: 'bomb', src: u, tx: tg.x, ty: tg.y, t: 0, T, x0: u.x, y0: u.y, mul: baseMul });
+    }
     if (u.mk && u.mk.cut && B.rng() < MARKS.cut.v(u.mk.cut)) { B.projs.push({ k: 'bomb', src: u, tx: tg.x + 6, ty: tg.y, t: -0.15, T, x0: u.x, y0: u.y, mul: 0.7 }); ev(B, { t: 'dbl', id: u.uid, x: u.x, y: u.y }); }
-    ev(B, { t: 'atk', id: u.uid, kind: 'bomb', x: u.x, y: u.y, tx: tg.x, ty: tg.y, team: u.team, T, type: u.type });
+    ev(B, { t: 'atk', id: u.uid, kind: 'bomb', style: bombSt, x: u.x, y: u.y, tx: tg.x, ty: tg.y, team: u.team, T, type: u.type });
     if (u.combo) comboOnAttack(B, u, tg);
   }
   if (u.team === 0 && u.rank >= 2 && !u.ally) tierOnAttack(B, u, tg);   // 11/29 Lv6 각성기 · Lv9 궁극기 (타수 계열)
@@ -17512,7 +17572,7 @@ function atkStyle(type, cleave, big) {
   if (type === 'elite') return 'smash';
   return 'slash';
 }
-const ATK_DUR = { slash: 0.22, double: 0.32, smash: 0.32, spin: 0.46, sweep: 0.36, hop: 0.26, bash: 0.24, thrust: 0.2 };
+const ATK_DUR = { vslash: 0.24, hslash: 0.22, dslash: 0.24, heavy: 0.38, slash: 0.22, double: 0.32, smash: 0.34, spin: 0.44, sweep: 0.36, hop: 0.28, bash: 0.24, thrust: 0.2 };
 const WEAPON = { anc: 'anc', cut: 'cut' };   // 한 바퀴 휘두르기에서 사슬 끝에 그리는 무기
 /* 손에 든 무기 (시안 8.7): 근접 캐릭터·해골 모두 공격할 때 무기 그림이 손에서 들려 올라갔다 내리쳐진다
    kind: diag(칼처럼 오른쪽 위를 향한 그림, 손잡이가 왼쪽 아래) · hang(닻처럼 고리가 위, 아래로 늘어지는 그림) */
@@ -17574,23 +17634,127 @@ function drawWeapon(g, id, x, y, ang, sc) {
   g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(ang); g.scale(sc, sc);
   g.drawImage((g === fg && IMGH[id]) || img, -img.width / 2, -img.height / 2, img.width, img.height); g.restore();
 }
-/* 휘두르는 궤적: 몸 앞에서 위→아래로 도는 초승달 */
+/* 휘두르는 궤적 (12/04 다양화): 종베기·횡베기·대각선베기(↘/↗)·크게베기(X강타)·회전베기·방패·찌르기 */
 function drawSwing(g, s) {
-  if (s.st === 'bash') { const k = s.t / s.dur; if (k < 0.5) { g.globalAlpha = 1 - k * 2; g.fillStyle = '#e6edf7'; g.fillRect(s.x + s.dir * 8, FLOOR + s.y - 16, 1.33, 12); g.globalAlpha = 1; } return; }   // 방패 번쩍
-  if (s.st === 'thrust') { const k = s.t / s.dur; if (k < 0.6) { g.globalAlpha = 1 - k / 0.6; g.fillStyle = '#ffffff'; const L = 6 + 10 * Math.sin(k / 0.6 * Math.PI); g.fillRect(s.dir > 0 ? s.x + 6 : s.x - 6 - L, FLOOR + s.y - 11, L, 0.67); g.globalAlpha = 1; } return; }   // 레이피어 끝 빛줄기
+  if (s.st === 'bash') {
+    const k = s.t / s.dur;
+    if (k < 0.65) {
+      g.save(); g.globalAlpha = 1 - k / 0.65;
+      g.strokeStyle = '#e6edf7'; g.lineWidth = 2;
+      g.beginPath(); g.arc(s.x + s.dir * (8 + k * 8), FLOOR + s.y - 10, 6 + k * 9, -1.1, 1.1); g.stroke();
+      g.restore();
+    }
+    return;
+  }
+  if (s.st === 'thrust') {
+    const k = s.t / s.dur;
+    if (k < 0.65) {
+      const cols = SWING[s.type] || SWING.grunt;
+      g.save(); g.globalAlpha = 1 - k / 0.65;
+      const L = 10 + 14 * Math.sin(k / 0.65 * Math.PI);
+      const sx0 = s.x + s.dir * 5, sy0 = FLOOR + s.y - 11;
+      g.strokeStyle = cols[1]; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(sx0, sy0); g.lineTo(sx0 + s.dir * L, sy0); g.stroke();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(sx0 + s.dir * 2, sy0); g.lineTo(sx0 + s.dir * (L + 3), sy0); g.stroke();
+      g.restore();
+    }
+    return;
+  }
   if (s.st === 'spin' || s.st === 'sweep') return drawSpin(g, s);
   if (s.st === 'smash') return drawSmash(g, s);
-  if (s.st === 'double' && s.t > s.dur * 0.35 && !s.second) { s.second = 1; swings.push(Object.assign({}, s, { t: 0, st: 'slash', flipArc: 1, second: 1 })); }
-  const k = s.t / s.dur, cols = SWING[s.type] || SWING.grunt;
-  const r = s.r, cx = s.x + s.dir * 4, cy = FLOOR + s.y - 9;
+  if (s.st === 'double' && s.t > s.dur * 0.35 && !s.second) { s.second = 1; swings.push(Object.assign({}, s, { t: 0, st: 'dslash', flipArc: 1, second: 1 })); }
+
+  const k = s.t / s.dur, fade = 1 - k;
+  if (fade <= 0) return;
+  const cols = SWING[s.type] || SWING.grunt;
+  const r = s.r, cx = s.x + s.dir * 6, cy = FLOOR + s.y - 11;
+
+  // 1) 종베기 (vslash): 위→아래 수직으로 내리꽂는 날카로운 세로 호
+  if (s.st === 'vslash') {
+    const a0 = -Math.PI * 0.62, a1 = Math.PI * 0.42;
+    const head = a0 + (a1 - a0) * Math.min(1, k * 1.8), tail = Math.max(a0, head - 1.45);
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16, ang = tail + (head - tail) * t;
+      const px = cx + Math.cos(ang) * (r * 0.58) * s.dir, py = cy + Math.sin(ang) * (r * 1.25);
+      g.globalAlpha = fade * (0.3 + 0.7 * t);
+      g.fillStyle = cols[t > 0.78 ? 0 : t > 0.4 ? 1 : 2];
+      const th = t > 0.75 ? 3.5 : 2.5;
+      g.fillRect(Math.round(px), Math.round(py), th, th);
+    }
+    g.globalAlpha = 1;
+    return;
+  }
+
+  // 2) 횡베기 (hslash): 허리 높이에서 앞으로 납작하고 길게 베는 수평 호
+  if (s.st === 'hslash') {
+    const a0 = -Math.PI * 0.48, a1 = Math.PI * 0.48;
+    const head = a0 + (a1 - a0) * Math.min(1, k * 1.9), tail = Math.max(a0, head - 1.4);
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16, ang = tail + (head - tail) * t;
+      const px = cx + Math.cos(ang) * (r * 1.38) * s.dir, py = cy + 2 + Math.sin(ang) * (r * 0.32);
+      g.globalAlpha = fade * (0.3 + 0.7 * t);
+      g.fillStyle = cols[t > 0.75 ? 0 : t > 0.35 ? 1 : 2];
+      g.fillRect(Math.round(px), Math.round(py), 4, 2.2);
+    }
+    g.globalAlpha = 1;
+    return;
+  }
+
+  // 3) 대각선 베기 (dslash): ↘ 내려베기 / ↗ 올려베기 사선 검기
+  if (s.st === 'dslash') {
+    const up = !!((s.seq || 0) % 2) !== !!s.flipArc;
+    const prog = Math.min(1, k * 1.95);
+    const x0 = cx - s.dir * r * 0.45, y0 = cy + (up ? r * 0.65 : -r * 0.75);
+    const x1 = cx + s.dir * r * 1.15, y1 = cy + (up ? -r * 0.75 : r * 0.65);
+    const t0 = Math.max(0, prog - 0.75);
+    for (let i = 0; i <= 16; i++) {
+      const f = i / 16, u = t0 + (prog - t0) * f;
+      const bend = Math.sin(u * Math.PI) * 5;
+      const px = x0 + (x1 - x0) * u + s.dir * bend, py = y0 + (y1 - y0) * u;
+      g.globalAlpha = fade * (0.28 + 0.72 * f);
+      g.fillStyle = cols[f > 0.75 ? 0 : f > 0.38 ? 1 : 2];
+      const th = f > 0.72 ? 3.6 : 2.4;
+      g.fillRect(Math.round(px), Math.round(py), th, th);
+    }
+    g.globalAlpha = 1;
+    return;
+  }
+
+  // 4) 크게 베기 (heavy): 거대한 황금/백색 2중 대호 + X자 교차 섬광!
+  if (s.st === 'heavy') {
+    const R = r * 1.48;
+    const a0 = -2.05, a1 = 1.25;
+    const head = a0 + (a1 - a0) * Math.min(1, k * 1.65), tail = Math.max(a0, head - 2.1);
+    for (let i = 0; i <= 22; i++) {
+      const t = i / 22, ang = tail + (head - tail) * t;
+      const px = cx + Math.cos(ang) * R * s.dir, py = cy + Math.sin(ang) * R * 0.85;
+      g.globalAlpha = fade * (0.35 + 0.65 * t);
+      g.fillStyle = t > 0.72 ? '#ffffff' : t > 0.35 ? '#ffe07a' : cols[1];
+      const th = t > 0.65 ? 5 : 3.5;
+      g.fillRect(Math.round(px), Math.round(py), th, th);
+    }
+    // 교차 X 섬광 (임팩트 순간)
+    if (k > 0.12 && k < 0.65) {
+      const xa = 1 - (k - 0.12) / 0.53;
+      g.save(); g.globalAlpha = xa * 0.85; g.strokeStyle = '#fff4c2'; g.lineWidth = 2;
+      const ix = cx + s.dir * R * 0.65, iy = cy;
+      g.beginPath();
+      g.moveTo(ix - 8, iy - 8); g.lineTo(ix + 8, iy + 8);
+      g.moveTo(ix + 8, iy - 8); g.lineTo(ix - 8, iy + 8);
+      g.stroke(); g.restore();
+    }
+    g.globalAlpha = 1;
+    return;
+  }
+
+  // 기본 slash
   const a0 = s.flipArc ? 1.1 : -1.6, a1 = s.flipArc ? -1.6 : 1.1, head = a0 + (a1 - a0) * Math.min(1, k * 1.6);
   if (s.wpn && k < 0.7) drawWeapon(g, s.wpn, cx + Math.cos(head) * r * s.dir, cy + Math.sin(head) * r * 0.8, (head + 1.2) * s.dir, 0.7);
   const tail = s.flipArc ? Math.min(a0, head + 1.5) : Math.max(a0, head - 1.5);
   for (let i = 0; i <= 14; i++) {
     const t = i / 14, ang = tail + (head - tail) * t;
     const px = cx + Math.cos(ang) * r * s.dir, py = cy + Math.sin(ang) * r * 0.8;
-    const fade = 1 - k;
-    if (fade <= 0) break;
     g.globalAlpha = fade * (0.3 + 0.7 * t);
     g.fillStyle = cols[t > 0.8 ? 0 : t > 0.4 ? 1 : 2];
     const th = s.big ? 4 : 3;
@@ -17972,26 +18136,46 @@ function renderBattle(g, dt) {
       else if (ast === 'hop') { sy = 1 - 0.14 * k; sx = 1 + 0.1 * k; x -= u.face * 2 * k; }
       else { rot = -0.08 * k; x -= u.face * 1.5 * k; }
     }
-    // 휘두르는 동작: 모양마다 다르게
+    // 휘두르는 동작: 종베기·횡베기·대각선·크게베기·회전베기마다 몸동작을 확연히 다르게!
     if (v.atk) {
       const p = v.atk.t / v.atk.dur, k = 1 - p;
       switch (v.atk.st) {
-        case 'spin':   // 12/01 구우 님: 좌우 반전(sx=cos)으로 도는 흉내 대신, 제자리에서 몸을 비틀고 닻 궤적·바람은 swings가 그린다
-          if (IMG[spr + '@spin_0']) lift = Math.sin(p * Math.PI) * 1.5;
-          else { rot = Math.sin(p * Math.PI * 2) * 0.12; sx = 1 - 0.08 * Math.sin(p * Math.PI); x += u.face * 1.5 * Math.sin(p * Math.PI); lift = Math.sin(p * Math.PI) * 2; }
+        case 'spin':
+          if (IMG[spr + '@spin_0']) lift = Math.sin(p * Math.PI) * 2.5;
+          else { rot = Math.sin(p * Math.PI * 2) * 0.24; sx = 1 - 0.14 * Math.sin(p * Math.PI); x += u.face * 2.5 * Math.sin(p * Math.PI); lift = Math.sin(p * Math.PI) * 4; }
+          break;
+        case 'vslash':   // 종베기: 살짝 떠올랐다 앞으로 확 내려찍기
+          lift = p < 0.3 ? (p / 0.3) * 3.5 : Math.max(0, 3.5 * (1 - (p - 0.3) / 0.4));
+          rot = p < 0.25 ? -0.14 * (p / 0.25) : 0.22 * k;
+          sy = p < 0.25 ? 1.08 : 0.93 + 0.07 * p;
+          x += u.face * 4 * k;
+          break;
+        case 'hslash':   // 횡베기: 자세를 낮추고 앞으로 길게 긋기
+          sy = 0.88 + 0.12 * p; sx = 1.12 - 0.12 * p;
+          x += u.face * 5.5 * k; rot = 0.08 * k;
+          break;
+        case 'dslash':   // 대각선 베기: 경쾌한 사선 홉 & 스윙
+          lift = Math.sin(p * Math.PI) * 3.5;
+          rot = (p < 0.35 ? -0.16 : 0.2) * k;
+          x += u.face * 5 * k;
+          break;
+        case 'heavy':    // 크게 베기: 앞 28% 뒤로 기 모으기 → 확 앞으로 대강타!
+          if (p < 0.28) { const w = p / 0.28; x -= u.face * 4 * w; rot = -0.22 * w; lift = 2 * w; sx = 1 - 0.08 * w; sy = 1 + 0.08 * w; }
+          else { const s = 1 - (p - 0.28) / 0.72; x += u.face * 8 * s; rot = 0.28 * s; sx = 1 + 0.14 * s; sy = 1 - 0.1 * s; }
           break;
         case 'sweep': x += u.face * 3 * k; sx = 1 + 0.12 * k; rot = 0.05 * k; break;
-        case 'bash': x += u.face * 5 * (1 - p) * (1 - p); break;   // 방패째 몸으로 들이받기 (12/01: 맞는 순간 가장 앞으로, 예전엔 0.12초 늦게)
-        case 'thrust': x += u.face * 6 * (1 - p) * (1 - p); break;   // 쭉 찌르고 빠지기 (12/01: 맞는 순간 끝까지 뻗음, 예전엔 0.10초 늦게)
-        case 'smash': x += u.face * 2 * k; sy = 1 - 0.1 * k; sx = 1 + 0.08 * k; break;
-        case 'hop': lift = 7 * k + 4 * Math.sin(p * Math.PI); x += u.face * 9 * k; rot = 0.2 * k; break;   // 뛰어올라 덮친 뒤 제자리로
+        case 'bash': x += u.face * 6 * (1 - p) * (1 - p); break;
+        case 'thrust': x += u.face * 7 * (1 - p) * (1 - p); sx = 1 + 0.1 * k; break;
+        case 'smash': lift = p < 0.35 ? (p / 0.35) * 5 : 0; x += u.face * 3.5 * k; sy = 1 - 0.14 * k; sx = 1 + 0.12 * k; rot = 0.18 * k; break;
+        case 'hop': lift = 7 * k + 4 * Math.sin(p * Math.PI); x += u.face * 9 * k; rot = 0.2 * k; break;
         default: x += u.face * 2 * k; rot = 0.03 * k; break;
       }
-      if (u.team === 0 && v.atk.st !== 'spin') x += u.face * 3.5 * Math.min(1, p / 0.12) * (p < 0.6 ? 1 : (1 - p) / 0.4);   // 12/01 아군: 때리는 동안 3.5px 내딛기
+      if (u.team === 0 && v.atk.st !== 'spin' && v.atk.st !== 'heavy') x += u.face * 3.5 * Math.min(1, p / 0.12) * (p < 0.6 ? 1 : (1 - p) / 0.4);
     }
-    // 원거리는 예전처럼 살짝 앞으로
-    if (v.lunge > 0 && u.kind !== 'melee') { const k = v.lunge; x += u.face * k * 2; rot = 0.1 * k; }
-    if (v.recoil > 0) x -= u.face * v.recoil * 2;
+    // 원거리 홉 사격 / 반동
+    if (v.hopShot > 0) { v.hopShot = Math.max(0, v.hopShot - dt); const hp = v.hopShot / 0.26; lift += Math.sin(hp * Math.PI) * 5; x -= u.face * hp * 4; }
+    if (v.lunge > 0 && u.kind !== 'melee') { const k = v.lunge; x += u.face * k * 2.5; rot = 0.12 * k; }
+    if (v.recoil > 0) x -= u.face * v.recoil * 2.5;
     x += v.kb || 0;
     if (v.squash > 0) { sx *= 1 + 0.2 * v.squash; sy *= 1 - 0.16 * v.squash; }   // 맞으면 납작해졌다 돌아온다
     // 9.7: 발밑 팀 색 원 (수십 마리가 섞여도 누가 누군지)
@@ -18013,7 +18197,7 @@ function renderBattle(g, dt) {
       } else if (ast && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.22) pose.aF = AW * (1 - Math.max(0, u.cdT) / 0.22);   // 준비: 뒤로 든다
       if (AF.gun || u.kind !== 'melee') { if (v.recoil > 0) pose.aF = -0.35 * v.recoil; else if (v.lunge > 0) pose.aF = -0.25 * v.lunge; }   // 총: 쏘면 위로 튐
       if (v.beat && nowT - v.beat < 0.18) { const kb = 1 - (nowT - v.beat) / 0.18; if (v.beatSide === 'L') pose.aB = 0.9 * kb; else pose.aF = 1.1 * kb; }   // 북: 번갈아 내려친다
-      rot = 0; sx = 1; sy = 1;   // 팔이 있으면 몸 전체를 기울이지 않고 팔로 움직인다
+      rot = v.atk ? rot * 0.65 : 0; sx = v.atk ? 1 + (sx - 1) * 0.5 : 1; sy = v.atk ? 1 + (sy - 1) * 0.5 : 1;   // 12/04 팔+몸통 동작 조화 (종/횡/대각/강타 체감 극대화)
     }
     // 9.6.1: 공격 순간 그림 (보스코·마리·샘 시험) — 휘두르는 한가운데 0.1초 남짓만 다른 그림으로 바꾼다
     const aid = 'a_' + u.type, hasAtk = u.team === 0 && !u.combo && IMG[aid] && spr === 'u_' + u.type && !save.noAtkArt && (save.noFrames || !IMG[spr + '@atk_1']) && !(HK === 1.5 && ARTM[spr]);
@@ -19513,13 +19697,15 @@ function onBattleEvent(e) {
       vw.lunge = 1; if (e.kind !== 'melee') vw.shotT = nowT;
       const dir = e.tx >= e.x ? 1 : -1;
       if (e.kind === 'melee') {
-        const st = atkStyle(e.type, e.cleave, e.big), dur = ATK_DUR[st];
+        const st = e.style || atkStyle(e.type, e.cleave, e.big), dur = ATK_DUR[st] || 0.24;
         vw.lunge = 0; vw.atk = { st, t: 0, dur };
-        const r = st === 'spin' || st === 'sweep' ? Math.max(15, (e.cleave || 16) * 0.85) : e.big ? 15 : e.type === 'anc' ? 13 : e.type === 'monk' ? 7 : 10;
+        const r = st === 'spin' || st === 'sweep' ? Math.max(18, (e.cleave || 20) * 0.92) : st === 'heavy' ? 14 : e.big ? 15 : e.type === 'anc' ? 14 : e.type === 'monk' ? 9 : 12;
         const unit = B.units[e.id - 1], spr = unit ? battleSpr(unit) : sprOf(e.type);
-        const drawnWpn = !!(IMG[`${spr}@atk_1`] || ARTS[spr]);   // 그림 속에 무기가 이미 있다
-        if (!drawnWpn || st === 'spin') swings.push({ x: e.x + (st === 'hop' ? dir * 6 : e.team === 0 && st !== 'spin' ? dir * 4 : 0), y: e.y, dir, t: 0, dur: dur + 0.04, st: st === 'hop' ? 'slash' : st, r, type: e.type, big: e.big || e.type === 'anc', wpn: st === 'spin' && !drawnWpn ? WEAPON[e.type] : null });   // 12/01 회전은 그림이 있어도 원형 궤적을 그린다
-        if (st === 'spin') { sfx('whoosh', null, 120); puff(e.x - dir * 6, e.y, 4, '#c9d4e0'); puff(e.x + dir * 6, e.y, 4, '#c9d4e0'); }   // 회전 바람 먼지
+        const drawnWpn = !!(IMG[`${spr}@atk_1`] || ARTS[spr]);
+        // 12/04 모든 근접 공격에 종/횡/대각/강타/회전베기 검기 궤적을 선명하게 그려준다!
+        swings.push({ x: e.x + (st === 'hop' ? dir * 6 : e.team === 0 && st !== 'spin' ? dir * 4 : 0), y: e.y, dir, t: 0, dur: dur + 0.05, st: st === 'hop' ? 'dslash' : st, seq: e.seq || 0, r, type: e.type, big: e.big || st === 'heavy' || e.type === 'anc', wpn: st === 'spin' && !drawnWpn ? WEAPON[e.type] : null });
+        if (st === 'spin') { sfx('whoosh', null, 110); puff(e.x - dir * 7, e.y, 4, '#c9d4e0'); puff(e.x + dir * 7, e.y, 4, '#c9d4e0'); }
+        if (st === 'heavy') { hitStop = Math.max(hitStop, 0.035); puff(e.tx, e.ty, 5, '#ffe08a'); sfx('whoosh', null, 100); }
         if (e.type === 'anc' || e.big) { puff(e.tx, e.ty, e.big ? 8 : 5); if (e.type === 'anc') MVFX.play('wave', e.tx, e.ty, { scale: 0.72, speed: 1.4, flip: dir < 0, gap: 450 }); }
         if (e.type === 'collector') puff(e.tx, e.ty, 6, '#f5c542');   // 금화 자루: 금화가 튄다
         if (e.type === 'shld') puff(e.tx, e.ty, 4, '#c9c5d4');
@@ -19538,12 +19724,16 @@ function onBattleEvent(e) {
         else if (e.type === 'cook') sfx('uiClick', null, 90);
         else if (['harp', 'pois', 'rope', 'lookout', 'surg', 'alch', 'bard'].includes(e.type)) { sfx('whoosh', null, 90); vw.lunge = 1; }
         else if (e.type === 'nav') { sfx('heal', null, 120); vw.lunge = 0.6; }
-        else { addFx('projectiles/muzzle-pistol', e.x + dir * 8, e.y, { flip: dir < 0, height: 12, life: 0.18 }); if (e.type === 'buckshot') MVFX.play('shotgun', e.tx, e.ty, { scale: 0.72, speed: 1.45, flip: dir < 0, gap: 320 }); if (!fsAtk) sfxC('gun', 'hit', 70); vw.recoil = 1; vw.lunge = 0; }
+        else { addFx('projectiles/muzzle-pistol', e.x + dir * 8, e.y, { flip: dir < 0, height: e.style === 'fan' ? 16 : 12, life: 0.18 }); if (e.type === 'buckshot') MVFX.play('shotgun', e.tx, e.ty, { scale: 0.72, speed: 1.45, flip: dir < 0, gap: 320 }); if (!fsAtk) sfxC('gun', 'hit', 70); vw.recoil = e.style === 'fan' ? 1.5 : 1; vw.lunge = 0; }
+        if (e.style === 'step_shot') vw.hopShot = 0.26;
         if (e.team === 1 && e.type !== 'netter') puff(e.x + dir * 8, e.y, 3, '#ff5a4a');   // 11/29 적 총구 붉은 섬광
         if (e.type === 'sniper') { beams.push({ x0: e.x, y0: e.y, x1: e.tx, y1: e.ty, t: 0, col: '#ff3a3a' }); if (!fsAtk) sfx('metal', null, 160); }   // 저격선
         if (e.extra) nums.push({ x: e.x, y: e.y - 8, str: '+1', col: '#f5c542', t: 0 });
       } else {
-        vw.lunge = 1; if (!fsAtk) sfx('place', null, 120);
+        vw.lunge = e.style === 'low_cannon' ? 0 : 1;
+        if (e.style === 'low_cannon') vw.recoil = 1.5;
+        if (e.style === 'cluster') vw.hopShot = 0.22;
+        if (!fsAtk) sfx('place', null, 120);
         if (e.team === 1) { const mu = B && B.units[e.id - 1]; telegraphs.push({ shape: 'circle', x: e.tx, y: e.ty, r: (mu && mu.aoe) || 15, sy: 1, t: 0, dur: e.T || 0.6, dashed: true }); playPose(vw, ['skill_1', 'skill_2'], 0.1); }   // 11/29 포격 착탄 예고
       }
       break;
