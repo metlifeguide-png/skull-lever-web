@@ -10169,7 +10169,7 @@ return { PAL, S, INFO, DIGITS };
 </script>
 <script>
 /* 규칙 */
-self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":2,"cap":6,"maxWave":100,"pullsPerNight":1,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":1,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":3,"wild":7},"reelCap":{"crew":0.28,"wild":0.1},"coinValue":5,"coinLine":24,"shiny":0.14,"hpMul":3.45,"foeAtkMul":1.06,"bossHpMul":1.02,"hordeHp":0.45,"waveScale":[0.78,0.92,1.08,1.25,1.44,1.64,1.85,2.08,2.32,2.6,2.85,3.12,3.4,3.7,4.02,4.35,4.7,5.06,5.44,5.85,6.22,6.62,7.04,7.48,7.94,8.42,8.92,9.44,9.98,10.55,11.15,11.78,12.42,13.08,13.78,14.5,15.24,16,16.8,17.65,18.45,19.3,20.18,21.08,22.02,22.98,23.98,25,26.06,27.18,28.25,29.38,30.54,31.74,32.98,34.26,35.58,36.94,38.34,39.8,41.2,42.66,44.16,45.7,47.28,48.92,50.6,52.32,54.1,55.94,57.7,59.54,61.42,63.36,65.35,67.4,69.5,71.66,73.88,76.18,78.4,80.7,83.06,85.48,87.98,90.54,93.18,95.88,98.66,101.55,104.4,107.35,110.4,113.55,116.8,120.15,123.6,127.15,130.8,135],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":0,"foeUp":0,"potMul":1},"warn":{"name":"경고","at":2,"elite":0,"extra":1,"foeUp":0.15,"potMul":1.35,"shinyMul":1.8,"gaugeMul":1.3},"frenzy":{"name":"광란","at":3,"elite":1,"extra":1,"curses":1,"foeUp":0.35,"potMul":1.65,"forge":1},"doom":{"name":"파멸","at":4,"elite":1,"extra":1,"foeUp":0.7,"foeStep":0.35,"potMul":2,"potMulStep":0.2,"potMulMax":2.4,"legend":1,"note":"12/04 1회/밤(보스 2회) 개편: 불필요한 해골 떼 스팸 차단"}},"killRewardCap":{"base":18,"perWave":5,"note":"12/04 3만G 폭주 차단: 타이트한 골드 경제"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":25,"softStep":0.04,"hard":40,"note":"빛나는 선원: 25번 연속 안 나오면 다음부터 4%p씩 오르고, 40번째에는 반드시 (12/01 수집 개편: 너무 흔해서 12/0.06/20에서 낮춤)"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
+self.BALANCE_TABLE = {"version":2,"note":"해골 레버 v2 밸런스 표. logic.js의 CFG·BAL 기본값을 덮어쓴다. 환경 변수(SINC·HPM 등)로 시험 중인 값은 이 표보다 앞선다.","cfg":{"lives":2,"cap":6,"maxWave":100,"pullsPerNight":1,"pullCost":[0],"reelSkullP":0,"bigPull":2,"toll":10,"dryFrom":2,"skullP0":0.05,"skullIncAct1":0.08,"skullInc":0.12,"skullMax":0.72,"weights":{"coin":3,"wild":7},"reelCap":{"crew":0.28,"wild":0.1},"coinValue":5,"coinLine":24,"shiny":0.14,"hpMul":3.45,"foeAtkMul":1.06,"bossHpMul":1.02,"hordeHp":0.45,"waveScale":[0.78,0.92,1.08,1.25,1.44,1.64,1.85,2.08,2.32,2.6,2.85,3.12,3.4,3.7,4.02,4.35,4.7,5.06,5.44,5.85,6.22,6.62,7.04,7.48,7.94,8.42,8.92,9.44,9.98,10.55,11.15,11.78,12.42,13.08,13.78,14.5,15.24,16,16.8,17.65,18.45,19.3,20.18,21.08,22.02,22.98,23.98,25,26.06,27.18,28.25,29.38,30.54,31.74,32.98,34.26,35.58,36.94,38.34,39.8,41.2,42.66,44.16,45.7,47.28,48.92,50.6,52.32,54.1,55.94,57.7,59.54,61.42,63.36,65.35,67.4,69.5,71.66,73.88,76.18,78.4,80.7,83.06,85.48,87.98,90.54,93.18,95.88,98.66,101.55,104.4,107.35,110.4,113.55,116.8,120.15,123.6,127.15,130.8,135],"shooterFrom":4,"trophyPer":3,"trophyMax":6,"bet":{"quiet":3,"fast":[10,12,14],"fastGold":[30,8],"big":[6,8,10],"rich":[7,10,13],"edge":0.35}},"anger":{"calm":{"name":"평온","skulls":0,"foeUp":0,"potMul":1},"warn":{"name":"경고","at":2,"elite":0,"extra":1,"foeUp":0.15,"potMul":1.35,"shinyMul":1.8,"gaugeMul":1.3},"frenzy":{"name":"광란","at":3,"elite":1,"extra":1,"curses":1,"foeUp":0.35,"potMul":1.65,"forge":1},"doom":{"name":"파멸","at":4,"elite":1,"extra":1,"foeUp":0.7,"foeStep":0.35,"potMul":2,"potMulStep":0.2,"potMulMax":2.4,"legend":1,"note":"12/04 1회/밤(보스 2회) 개편: 불필요한 해골 떼 스팸 차단"}},"killRewardCap":{"base":18,"perWave":5,"note":"12/04 3만G 폭주 차단: 타이트한 골드 경제"},"chestGauge":{"perWin":25,"full":100},"stat":{"lvStep":0.18,"lvSoftFrom":8,"lvStepSoft":0.07,"star":[1,1.45,2.1],"starLv":[3,6],"rareRelicAtk":0.05,"note":"레벨 배율 = 1 + lvStep × min(lvSoftFrom-1, 레벨-1) + lvStepSoft × max(0, 레벨-lvSoftFrom)"},"forge":{"removeCost":[90,200,400],"minSyms":5,"upgradeCost":60,"upgradeStep":0.85,"upgradeW":1.5,"upgradeShiny":0.05,"multCost":100,"multMax":2},"danger":{"safe":0.75,"tense":0.4,"powSafe":1.6,"powTense":0.9},"counters":{"3":["sniper"],"4":["netter"],"7":["netter","sniper"],"8":["splitter"],"9":["netter","splitter"],"11":["netter","sniper"],"12":["netter","splitter","sniper"],"13":["netter","netter"],"14":["netter","splitter","sniper"]},"seaMap":{"tries":60,"w":{"combat":0.5,"elite":0.15,"forge":0.2,"gamble":0.15}},"relic":{"rareWeight":0.45},"pity":{"shiny":{"softFrom":25,"softStep":0.04,"hard":40,"note":"빛나는 선원: 25번 연속 안 나오면 다음부터 4%p씩 오르고, 40번째에는 반드시 (12/01 수집 개편: 너무 흔해서 12/0.06/20에서 낮춤)"},"relicRare":{"softFrom":10,"softStep":0.08,"hard":20,"note":"희귀 보물(칸마다 한 번): 10번 연속 안 나오면 8%p씩 오르고, 20번째 칸에는 반드시"}}};
 /* 해골 레버 (가제) — 규칙과 전투 계산. 화면 없이도 돌아간다 (tools/sim.js가 같은 파일을 쓴다). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -10500,7 +10500,7 @@ const FOES = {
 const RIVAL_FROM = 16;   // 2막 후반부터
 
 const CFG = {
-  reserveCap: 2,
+  reserveCap: 10,         // 12/04 어스토니시아·파판식 선원단 로스터: 출전 3~6명 + 선실 대기 최대 10명(총 16명 보유·자유 교대)
   diveCrowd: 4,           // 11/23 구우 님 "마리가 안쪽으로 파고드는 게 2마리는 너무 적다": 뛰어들 자리 주변 적 2 → 4마리까지
   maxWave: 100,           // 12/04 100밤 연속 원정 = 10막(10개 해역) × 10밤 · 매 10밤 체크포인트 · 밤 101+는 무한 심연
   dt: 1 / 60,             // 10.4: 전투 한 걸음. 승산·화면·자동 플레이가 모두 이 값을 쓴다
@@ -10796,6 +10796,54 @@ const MARKS = {
   monk: { name: '원숭이 문신', v: (l) => 0.06 * l, text: (l) => `공격 속도 +${pc(0.06 * l)}` },
 };
 const markSlots = (level) => (level >= 5 ? 4 : level >= 3 ? 3 : 2);
+
+/* 12/04 선원 개인 장비 1칸 (탈부착 자유 · 상점 구매 · 중간/막 보스 확정 드롭) */
+const GEAR = {
+  saber:     { name: '명검 커틀러스', ico: 'cut',  text: '공격력 +22%', atk: 0.22 },
+  buckler:   { name: '강철 버클러',   ico: 'anc',  text: '최대 체력 +28% · 받는 피해 -8%', hp: 0.28, guard: 0.08 },
+  pistol:    { name: '쌍열 권총',     ico: 'gun',  text: '공격 속도 +20%', spd: 0.20 },
+  scope:     { name: '황동 조준경',   ico: 'nav',  text: '치명타 +15% · 공격력 +10%', crit: 0.15, atk: 0.10 },
+  vamp:      { name: '핏빛 반지',     ico: 'ring', text: '피해 흡혈 10% · 최대 체력 +12%', leech: 0.10, hp: 0.12 },
+  talisman:  { name: '심연 부적',     ico: 'skull',text: '초당 체력 1.5% 재생 · 보스 피해 +18%', regen: 0.015, slayer: 0.18 },
+  keg:       { name: '소형 화약통',   ico: 'can',  text: '공격력 +15% · 범위 +8', atk: 0.15, aoe: 8, cleave: 8 },
+  compass_g: { name: '황금 나침반',   ico: 'coin', text: '처치 판돈 +3 · 공격 속도 +12%', loot: 3, spd: 0.12 },
+};
+const GEAR_KEYS = Object.keys(GEAR);
+function grantGear(run, kind) {
+  run.bag = run.bag || [];
+  const k = kind && GEAR[kind] ? kind : GEAR_KEYS[Math.floor(run.rngs.reward() * GEAR_KEYS.length)];
+  const g = { id: 'g' + (run.gearUid = (run.gearUid || 0) + 1), kind: k };
+  run.bag.push(g);
+  return g;
+}
+function equipGear(run, crewId, gearId) {
+  run.bag = run.bag || [];
+  const u = (run.crew || []).find((c) => c.id === crewId);
+  const bi = run.bag.findIndex((g) => g.id === gearId);
+  if (!u || bi < 0) return { ok: false, reason: '대상이나 장비가 없다' };
+  const g = run.bag.splice(bi, 1)[0];
+  if (u.gear) run.bag.push(u.gear);
+  u.gear = g;
+  return { ok: true, gear: g };
+}
+function unequipGear(run, crewId) {
+  run.bag = run.bag || [];
+  const u = (run.crew || []).find((c) => c.id === crewId);
+  if (!u || !u.gear) return { ok: false, reason: '장착한 장비가 없다' };
+  const g = u.gear;
+  u.gear = null;
+  run.bag.push(g);
+  return { ok: true, gear: g };
+}
+function swapCrewSlots(run, idA, idB) {
+  const arr = run.crew || [];
+  const ia = arr.findIndex((c) => c.id === idA), ib = arr.findIndex((c) => c.id === idB);
+  if (ia < 0 || ib < 0 || ia === ib) return false;
+  const pa = arr[ia].pos, pb = arr[ib].pos;
+  const tmp = arr[ia]; arr[ia] = arr[ib]; arr[ib] = tmp;
+  arr[ia].pos = pa || null; arr[ib].pos = pb || null;
+  return true;
+}
 
 /* 보물: 1회 레버 + 소수 정예(3~6명) 기준으로 개편 (12/04). */
 const RELICS = {
@@ -11429,7 +11477,7 @@ const LINES = [
 function newRun(seed, opts) {
   const run = {
     seed: seed >>> 0, rngs: createRngStreams(seed), pity: {},
-    wave: 0, lives: CFG.lives, crew: [], relics: [], gold: 0, pendingChests: 0, buffsNext: {}, tonight: {}, shop: null,
+    wave: 0, lives: CFG.lives, crew: [], relics: [], bag: [], gearUid: 0, dryNights: 0, gold: 0, pendingChests: 0, buffsNext: {}, tonight: {}, shop: null,
     pot: 0, foes: [], allies: [], pulls: 0, curse: 0, nudges: 0, skullsTonight: 0,
     grid: null, next: null, uid: 1, result: null, lastBattle: null,
     stats: { pulls: 0, skulls: 0, units: 0, wins: 0, losses: 0, bestPot: 0, eliteKills: 0, gold: 0 },
@@ -11472,6 +11520,7 @@ function newRun(seed, opts) {
   if (lv(L, 'holy')) run.buffsNext = { holy: 1 };
   addCrew(run, run.syms[0], { plain: true });   // 12/04 소수 정예(3→6명): 기본 2명(마리+보스코 등) 배치 출발 → 1밤 레버로 3명째 합류!
   if (run.syms[1]) addCrew(run, run.syms[1], { plain: true });
+  grantGear(run, 'saber');   // 12/04 첫 출항 기본 개인 장비 1점 지급 (선실/카드에서 자유 탈부착)
   if (lv(L, 'vet')) for (const u of run.crew) u.level = Math.max(u.level, 1 + lv(L, 'vet'));
   if (lead) {
     const u = run.crew[0];
@@ -11566,7 +11615,7 @@ function startWave(run) {
   run.rule = isBossWave(run.wave) ? (regionOf(run).rule || null) : null;   // 보스의 슬롯 규칙
   if (run.rule === 'fog' && hasBossKey(run, 'fog')) run.rule = null;   // 12/01 안개 등불 3단계: 안개가 걷힌다
   run.seized = null; run.stuck = []; run.spc = { m: 0, s: 0 }; run.gustDue = 0;
-  run.foes = []; run.allies = []; run.pot = 0; run.pulls = 0; run.curse = 0; run.skullsTonight = 0;
+  run.foes = []; run.allies = []; run.pot = 0; run.pulls = 0; run.curse = 0; run.skullsTonight = 0; run.hitLineTonight = 0;
   run.tonight = run.buffsNext || {}; run.buffsNext = {};
   // v2 빚쟁이의 분노: 밤마다 처음부터. angerN = 분노가 센 당기기 수 (성수·은도금 레버·은 십자가는 한 번 늦게, 저주 12단계는 한 번 일찍)
   // 11/29: 성수·은 십자가·장부가 겹쳐도 -1까지만 (실플레이: -3에서 시작해 공짜 당기기 폭주)
@@ -12098,10 +12147,19 @@ function pull(run) {
   run.angerN = anger0 + 1;   // 이번 당기기의 분노 단계 (줄에서 오는 선원의 빛남 2배가 바로 적용되게 먼저 올린다)
   const lines = evaluate(run, fresh, changed, events, 0, pS);
   orderTick(run, events);
-  if (!scripted && dryLevel(run) === CFG.dryFrom) recruitAfterDrySpins(run, events);
+  if (lines > 0) { run.hitLineTonight = (run.hitLineTonight || 0) + lines; run.dryNights = 0; }
+  // 12/04 슬롯 꽝/적중 정상화: 줄이 맞아야 선원 합류! 밤 당김이 끝났는데 0줄 꽝이면 전원 XP+1·금화+8 보정 (+ 2밤 연속 꽝일 때만 1명 천장 합류)
+  const anyHit = (run.hitLineTonight || 0) > 0 || events.some((e) => e.t === 'coinLine' || e.t === 'wildLine');
+  if (!scripted && run.pulls >= spinCap(run) && !anyHit) {
+    run.dryNights = (run.dryNights || 0) + 1;
+    run.gold = (run.gold || 0) + 8;
+    for (const u of run.crew.slice(0, capOf(run))) xpGive(run, u, 1);
+    events.push({ t: 'bonus', why: 'miss', amt: 8 });
+    if (run.dryNights >= 2) { run.dryNights = 0; recruitAfterDrySpins(run, events); }
+  }
   // 12/04 꽝 보험(1회 레버 개편): 선원 줄이 안 맞으면 출전 전원 경험치 +2 · 금화 +10
   const insured = has(run, 'insure') && (run.insureUsed || 0) < 1 && lines === 0
-    && !events.some((e) => e.t === 'coinLine' || e.t === 'wildLine' || (e.t === 'bonus' && e.why === 'recruit'));
+    && !events.some((e) => e.t === 'coinLine' || e.t === 'wildLine');
   if (insured) {
     run.insureUsed = (run.insureUsed || 0) + 1;
     run.gold = (run.gold || 0) + 10;
@@ -12318,7 +12376,11 @@ function merge(run, aId, bId, mode) {
   if (p.fuseSpec) run.stats.fusions = (run.stats.fusions || 0) + 1;
   if (p.combo) { b.combo = p.combo; b.type = COMBOS[p.combo].base; b.branch = p.branch; run.stats.combos = (run.stats.combos || 0) + 1; }
   b.star = starOf({ level: b.level });   // v2: ★ (레벨 3 = ★2, 레벨 6 = ★3)
-  { const a0 = run.crew.find((u) => u.id === aId); if (a0 && gradeRank(a0.grade) > gradeRank(b.grade)) { b.grade = a0.grade; b.shiny = true; if (GRADES[a0.grade].hero) b.hero = true; } }   // 12/01 색 등급은 높은 쪽이 남는다
+  { const a0 = run.crew.find((u) => u.id === aId);
+    if (a0 && gradeRank(a0.grade) > gradeRank(b.grade)) { b.grade = a0.grade; b.shiny = true; if (GRADES[a0.grade].hero) b.hero = true; }
+    // 12/04 개인 장비 보호: 먹히는 선원이 장비를 끼고 있으면 받는 선원에게 옮기거나 가방으로 안전 복귀
+    if (a0 && a0.gear) { if (!b.gear) b.gear = a0.gear; else (run.bag = run.bag || []).push(a0.gear); a0.gear = null; }
+  }   // 12/01 색 등급은 높은 쪽이 남는다
   // 12/01 앞(출전) 선원을 뒤(대기) 선원에 합쳐도 결과 선원이 출전 자리를 지킨다
   const a = run.crew.find((u) => u.id === aId), cap = capOf(run), ia = run.crew.indexOf(a), ib = run.crew.indexOf(b);
   if (ia >= 0 && ia < cap && ib >= cap) { run.crew[ia] = b; run.crew.splice(ib, 1); if (a.pos) b.pos = { x: a.pos.x, y: a.pos.y }; }
@@ -12486,6 +12548,16 @@ function crewStats(run, u) {
     if (u.skillRank > 0) { tac.atk += 0.12 * u.skillRank; tac.hp += 0.10 * u.skillRank; s.cd /= 1 + 0.06 * u.skillRank; }
     // 12/04 먹이기 미세 성장(fedN 0~12): 먹일 때마다 영구 공 +1.5% · 체 +2% 누적
     if (u.fedN > 0) { tac.atk += 0.015 * u.fedN; tac.hp += 0.02 * u.fedN; }
+    // 12/04 개인 장비 1칸 보너스
+    const gd = u.gear && GEAR[u.gear.kind];
+    if (gd) {
+      if (gd.atk) tac.atk += gd.atk;
+      if (gd.hp) tac.hp += gd.hp;
+      if (gd.spd) s.cd /= 1 + gd.spd;
+      if (gd.aoe && s.aoe > 0) s.aoe += gd.aoe;
+      if (gd.cleave && s.kind === 'melee') s.cleave = Math.max(s.cleave, 12) + gd.cleave;
+      s.gear = gd;
+    }
   }
   s.atk *= (1 + tac.atk) * syn.atk;
   s.hp *= (1 + tac.hp) * syn.hp;
@@ -12743,6 +12815,15 @@ function mkUnit(B, team, type, s, x, y, extra) {
   if (mk.cook) u.regen = MARKS.cook.v(mk.cook);
   if (mk.curse && !(u.ab && u.ab.revive)) u.ab = Object.assign({}, u.ab, { revive: MARKS.curse.v(mk.curse), reviveN: 1 });
   if (mk.can && u.kind === 'bomb') u.aoe += 2 * mk.can;
+  const gd = s.gear;
+  if (gd) {
+    if (gd.crit) u.critC = (u.critC || 0) + gd.crit;
+    if (gd.leech) u.leech = (u.leech || 0) + gd.leech;
+    if (gd.guard) u.guard = Math.min(0.75, (u.guard || 0) + gd.guard);
+    if (gd.regen) u.regen = (u.regen || 0) + gd.regen;
+    if (gd.loot) u.loot = (u.loot || 0) + gd.loot;
+    if (gd.slayer) u.slayer = (u.slayer || 0) + gd.slayer;
+  }
   return u;
 }
 /* 9.7: 목표 둘레 자리. 작은 상대 7자리, 큰 상대 10자리. 자리는 한 명씩만 맡는다 */
@@ -13269,7 +13350,12 @@ function attack(B, u, tg) {
   const d = Math.hypot(tg.x - u.x, tg.y - u.y);
   u.face = tg.x >= u.x ? 1 : -1;
   // 9.7: 북은 쏘지 않고 친다. 북소리가 같은 편 공격을 빠르게 한다 (북 선원은 출전 효과, 북꾼 해골은 살아 있는 동안)
-  if (u.type === 'drum' || u.type === 'drummer') { ev(B, { t: 'beat', id: u.uid, x: u.x, y: u.y, team: u.team }); return; }
+  if (u.type === 'drum' || u.type === 'drummer') {
+    u.atkSeq = (u.atkSeq || 0) + 1;
+    const beatSt = ['quick', 'step_shot', 'fan'][(u.atkSeq - 1) % 3];
+    ev(B, { t: 'beat', id: u.uid, style: beatSt, x: u.x, y: u.y, team: u.team });
+    return;
+  }
   if (u.kind === 'melee') {
     const charging = !!(u.charge && !u.charged);
     const ms = pickMeleeStyle(B, u, tg);
@@ -14058,8 +14144,13 @@ function finishBattle(run, B) {
     // 12/04 100밤 원정: 매 막 보스(10·20·...·90)를 이기면 목숨 +1 회복 (하드코어 제외 · 상한 3)
     if (isBossWave(run.wave) && run.wave < CFG.maxWave && !run.hardcore && run.lives < 3) { run.lives++; out.bossLife = 1; }
     run.gold += out.pot; run.stats.gold += out.pot; run.stats.wins++; run.stats.eliteKills += B.eliteKills;
-    // 12/04 소수 정예 원정대 전투 성장: 밤을 이길 때마다 출전 선원 전원 전투 경험치 +1 (보스 승리 시 +2)
-    { const winXp = isBossWave(run.wave) || isMiniBossWave(run.wave) ? 2 : 1; for (const u of run.crew.slice(0, capOf(run))) xpGive(run, u, winXp); }
+    // 12/04 소수 정예 원정대 전투 성장: 출전 전원 XP +1(보스 +2) + 대기 선실 동료도 보스·짝수 밤 XP +1 공유 성장!
+    {
+      const cap = capOf(run), bossN = isBossWave(run.wave) || isMiniBossWave(run.wave), winXp = bossN ? 2 : 1;
+      for (const u of run.crew.slice(0, cap)) xpGive(run, u, winXp);
+      if (bossN || run.wave % 2 === 0) for (const u of run.crew.slice(cap)) xpGive(run, u, 1);
+      if (bossN) out.gearDrop = grantGear(run);
+    }
     // 12/04 1회 레버 주문서(전원 생존 승리) 판정
     if (run.order && !run.order.done && run.order.kind === 'clean') {
       const deadAllies = B.units.filter((u) => u.team === 0 && !u.ally && !u.alive).length;
@@ -14279,6 +14370,9 @@ function makeShop(run) {
   }
   const rel = relicChoices(run, 1)[0];
   if (rel) offers.push({ k: 'relic', id: rel, price: relicPrice(run, rel) });
+  // 12/04 항구 상점 개인 장비 1점
+  const gk = GEAR_KEYS[Math.floor(run.rngs.reward() * GEAR_KEYS.length)];
+  offers.push({ k: 'gear', id: gk, price: 38 + run.wave * 2 });
   const pk = Object.keys(POTIONS);
   for (let i = 0; i < 2 + rk(run, 'shop'); i++) {
     if (!pk.length) {   // 11/30: 물품(4종)이 다 나왔으면 남은 칸은 보물 한 점 더 (예전엔 항구 단골 3단계에서 항구가 멈췄음)
@@ -14315,6 +14409,7 @@ function buy(run, i) {
   run.gold = Math.max(0, run.gold - o.price); o.sold = true;
   if (o.k === 'crew') { o.unit = addCrew(run, o.sym, { level: o.level, rs: 'reward' }); }
   else if (o.k === 'relic') { run.relics.push(o.id); if (o.id === 'tear' && !run.hardcore) run.lives++; }
+  else if (o.k === 'gear') { o.gear = grantGear(run, o.id); }
   else if (o.k === 'life') { if (!run.hardcore) run.lives++; run.livesBought = (run.livesBought || 0) + 1; run.lifeAct = actOf(run.wave); }
   else if (o.id === 'train') { for (const u of run.crew) { u.xp++; while (u.level < CFG.maxLevel && u.xp >= xpNeed(u.level)) { u.xp -= xpNeed(u.level); u.level++; } } }
   else if (o.id === 'nudge') addBuff(run, 'nudge', 2);   // 11/28: 설명대로 밀기 +2 (예전엔 =1로 +1만, 사건에서 받은 밀기도 덮어썼다)
@@ -14963,7 +15058,7 @@ function serialize(run) {
   return JSON.stringify(o);
 }
 /* 10.4: 예전 저장에 없는 칸은 기본값으로 채운다 (닻 횟수가 없으면 NaN이 되던 것) */
-const SAVE_DEFAULTS = () => ({ anchor: null, anchorsLeft: CFG.anchorsPerNight, freeNext: 0, wardNext: 0, spyNext: 0, cellsSeen: {}, devices: [], relics: [], allies: [], foes: [], stuck: [],
+const SAVE_DEFAULTS = () => ({ anchor: null, anchorsLeft: CFG.anchorsPerNight, freeNext: 0, wardNext: 0, spyNext: 0, cellsSeen: {}, devices: [], relics: [], bag: [], gearUid: 0, dryNights: 0, allies: [], foes: [], stuck: [],
   tonight: {}, buffsNext: {}, nudges: 0, curse: 0, pulls: 0, pot: 0, gold: 0, lives: 1, skullsTonight: 0, pendingChests: 0, order: null, orderOffer: null, stats: { pulls: 0, skulls: 0, units: 0, wins: 0, losses: 0, bestPot: 0, eliteKills: 0, gold: 0 } });
 function deserialize(str) {
   let o; try { o = JSON.parse(str); } catch (e) { return null; }
@@ -15048,7 +15143,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, swapCrewSlots, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -17636,6 +17731,11 @@ const SKILL_CONTACT = {
 };
 function frameOf0(spr, v, u, walking, wph) {
   const has = (k) => IMG[spr + '@' + k];
+  if (v.beat && nowT - v.beat < 0.28 && v.beatSt && has(v.beatSt + '_1')) {
+    const dtB = nowT - v.beat;
+    const fi = dtB < 0.06 && has(v.beatSt + '_0') ? 0 : dtB < 0.18 ? 1 : has(v.beatSt + '_2') ? 2 : 1;
+    return spr + '@' + v.beatSt + '_' + fi;
+  }
   if (v.beat && nowT - v.beat < 0.2 && IMG['b_' + spr.slice(2) + '_' + (v.beatSide || 'L')]) return 'b_' + spr.slice(2) + '_' + (v.beatSide || 'L');   // 북 치는 그림
   // 10.1 (조작감 영상: 준비 동작은 그림으로만): 때리기 직전 0.05초에 미리 들고, 맞는 순간엔 바로 내리친 그림 (예전엔 맞은 뒤 0.08초 동안 들고 있었다)
   if (!v.atk && u.kind === 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.05 && u.cdT > -0.3 && has('atk_0')) return spr + '@atk_0';
@@ -19006,9 +19106,10 @@ function renderTop() {
   const reward = $('#btnReward');
   reward.hidden = phase !== 'prep' || !!run.result || !run.pendingChests;
   reward.textContent = `보물 상자 ${run.pendingChests || 0}개`;
-  const fb = $('#btnForge');   // 12/04 선장실 → 동료 훈련·전직실 (준비 단계에서 언제든 금화/훈련권으로 이용)
+  const fb = $('#btnForge');   // 12/04 파티 편성 · 개인 장비 · 훈련실 (출전/대기 로스터 관리)
   fb.hidden = phase !== 'prep' || !!run.result || !(run.crew && run.crew.length);
-  fb.textContent = (run.pendingForge || 0) > 0 ? `⚔️ 훈련·전직 (🎟${run.pendingForge})` : '⚔️ 훈련·전직실';
+  const bagN = (run.bag || []).length, tkN = run.pendingForge || 0;
+  fb.textContent = `⚔️ 파티·장비${bagN ? ` 🎒${bagN}` : ''}${tkN ? ` 🎟${tkN}` : ''}`;
   const db = $('#btnDebt');   // 12/01 항해 중 빚 장부
   if (db) { db.hidden = phase !== 'prep' || !!run.result || noSave; $('#debtBadge').textContent = meta.debt || 0; }
   renderChest();
@@ -19047,12 +19148,13 @@ function renderAnger() {
   av.style.color = st.level >= 3 ? '#d79aff' : st.level >= 2 ? 'var(--red)' : st.level >= 1 ? 'var(--gold)' : 'var(--text)';
   if ((run.angerN || 0) !== lastAngerN) { if (lastAngerN > -99 && (run.angerN || 0) > lastAngerN) bump(av); lastAngerN = run.angerN || 0; }
   $('#lever').classList.toggle('cursed', run.pulls > 0 && st.level >= 2);
-  // 다음 당기기 1줄 예고 (레버는 늘 공짜. 빚쟁이 선장의 밤만 금화 값)
-  // 11/29 친구 피드백: 밤당 레버 상한(기본 5회) · 레버 옆 '남은 N/5회'
+  // 12/04 레버 라벨 정리: 일반 밤(1회)은 불필요한 '0/1회' 대신 '레버 당기기 / 당김 완료', 보스전(2회)만 횟수 표시
   const N = angerNote(nx), capP = SL.spinCap(run), left = Math.max(0, capP - run.pulls);
-  const pl = $('#pullsLeft'); pl.textContent = `남은 ${left}/${capP}회`; pl.classList.toggle('last', left <= 1);
-  $('#nextFree').textContent = left === 0 ? '레버 끝' : run.rule === 'toll' ? `레버 🪙${SL.CFG.toll}` : '공짜 레버';
-  $('#nextRisk').textContent = (left === 0 ? '' : '다음: ' + N.risk) + (SL.dryLevel(run) ? ' · 👥 선원 보장' : '');
+  const pl = $('#pullsLeft');
+  pl.textContent = capP <= 1 ? (left > 0 ? '레버 당기기' : '당김 완료') : (left > 0 ? `보스전 ${left}/${capP}회` : '당김 완료');
+  pl.classList.toggle('last', left === 0);
+  $('#nextFree').textContent = left === 0 ? '당김 완료' : run.rule === 'toll' ? `레버 🪙${SL.CFG.toll}` : '레버 준비';
+  $('#nextRisk').textContent = (left === 0 ? '' : '다음: ' + N.risk) + ((run.dryNights || 0) >= 1 && left > 0 ? ' · 👥 이번 꽝 시 동료 보장' : '');
   $('#nextGain').textContent = left === 0 ? '' : '이기면 ' + N.gain;
   $('#rowNext').title = `다음 당기기 → ${nx.name}\n위험: ${N.risk}\n이기면: ${N.gain}`;
 }
@@ -19207,6 +19309,16 @@ function traitRows(u) {
   for (let i = u.traits.length; i < SL.traitSlots(u.level); i++) h += '<div class="empty">빈 특성 칸 · 합성으로</div>';
   for (const m of u.marks || []) { const M = SL.MARKS[m.id]; h += `<div class="mark"><b>흡수 · ${M.name} ${SL.TIER[m.lv]}</b><span>${M.text(m.lv)}</span></div>`; }
   if (u.fedN > 0) h += `<div class="mark"><b>동료 흡수 성장 (${u.fedN}/20)</b><span>공격 +${(u.fedN * 1.5).toFixed(1).replace(/\.0$/, '')}% · 체력 +${u.fedN * 2}%</span></div>`;
+  // 12/04 개인 장비 1칸 표시 및 즉시 탈부착
+  const gd = u.gear && SL.GEAR[u.gear.kind];
+  if (gd) {
+    h += `<div class="mark" style="border-color:#d4a038"><b>🗡 장비 · ${gd.name}</b><span>${gd.text}</span><button type="button" class="gear-unequip" data-cid="${u.id}" style="margin-left:auto;padding:2px 6px;font-size:11px;">해제</button></div>`;
+  } else if ((run.bag || []).length && phase === 'prep') {
+    const g0 = run.bag[0], G0 = SL.GEAR[g0.kind];
+    h += `<div class="mark"><b>🗡 개인 장비 칸 (비어 있음)</b><button type="button" class="gear-equip" data-cid="${u.id}" data-gid="${g0.id}" style="margin-left:auto;padding:2px 7px;font-size:11px;">${G0.name} 장착</button></div>`;
+  } else {
+    h += `<div class="empty">🗡 개인 장비 칸 · 상점/보스 전리품 장착</div>`;
+  }
   // 12/04 합성 안내: 같은 선원 ★승급 · 다른 선원 경험치 1/2 + 고유 특성 흡수 + 미세 성장
   h += `<div class="give">같은 선원 → <b>★${Math.min(3, SL.starOf(u) + 1)}</b> · 다른 선원 → <b>경험치 1/2 + 특성 흡수</b></div>`;
   if (!u.combo) { const pals = [...new Set(run.syms.concat(run.crew.map((c) => c.type)))].filter((k) => k !== u.type && SL.CREW[k] && SL.comboOfTypes(u.type, k)); if (pals.length) h += `<div class="give">조합 짝 (둘 다 Lv3 특화 시): ${pals.map((k) => `${SL.CREW[k].name} → <b>${SL.COMBOS[SL.comboOfTypes(u.type, k)].name}</b>`).join(' · ')}</div>`; }
@@ -19214,6 +19326,16 @@ function traitRows(u) {
 }
 const CARD_X = '<button class="card-x" type="button">닫기 ✕</button>';
 $('#card').addEventListener('click', (e) => {
+  const eq = e.target.closest('.gear-equip');
+  if (eq && phase === 'prep' && !busy) {
+    if (SL.equipGear(run, +eq.dataset.cid, eq.dataset.gid).ok) { sfx('buy'); saveRun(); renderTop(); renderCard(); }
+    return;
+  }
+  const uq = e.target.closest('.gear-unequip');
+  if (uq && phase === 'prep' && !busy) {
+    if (SL.unequipGear(run, +uq.dataset.cid).ok) { sfx('uiClick'); saveRun(); renderTop(); renderCard(); }
+    return;
+  }
   if (!e.target.closest('.card-x')) return;
   if (findCrewKey(pinKey)) closedCrewCard = pinKey; else pinKey = null;
   sfx('uiClick'); renderCrewTools(); renderCard();
@@ -19226,8 +19348,8 @@ function renderCard() {
   const key = drag && drag.moved ? (drag.target || drag.key) : (pinKey !== closedCrewCard ? pinKey : null);
   const u0 = key && key[0] === 'c' ? findCrewKey(key) : null;
   const v = u0 ? { kind: 'crew', ref: u0 } : key ? pv.get(key) : null;
-  let sig = key + '|' + run.crew.length + '|' + run.syms.join('') + (run.reel ? JSON.stringify(run.reel.w) : '') + '|' + run.pot + (B ? '|B' + B.wave : '');   // 11/29: 전투가 시작되면 대장 변이 줄을 다시 그린다
-  if (v && v.kind === 'crew') sig += '|' + v.ref.level + '.' + v.ref.xp + '.' + v.ref.traits.map((t) => t.id + t.tier).join('') + (v.ref.marks || []).map((m) => m.id + m.lv).join('') + '.' + (v.ref.fedN || 0) + '.' + (v.ref.skillRank || 0) + '.' + (v.ref.ascend || 0) + '.' + (v.ref.inherit || []).length + '.' + (v.ref.boost || 0);   // 11/29 융합 칭호·칸 + 12/04 흡수·훈련
+  let sig = key + '|' + run.crew.length + '|' + run.syms.join('') + (run.reel ? JSON.stringify(run.reel.w) : '') + '|' + run.pot + '|B' + ((run.bag && run.bag.length) || 0) + (B ? '|BT' + B.wave : '');
+  if (v && v.kind === 'crew') sig += '|' + v.ref.level + '.' + v.ref.xp + '.' + v.ref.traits.map((t) => t.id + t.tier).join('') + (v.ref.marks || []).map((m) => m.id + m.lv).join('') + '.' + (v.ref.fedN || 0) + '.' + (v.ref.skillRank || 0) + '.' + (v.ref.gear ? v.ref.gear.id : '') + '.' + (v.ref.ascend || 0) + '.' + (v.ref.inherit || []).length + '.' + (v.ref.boost || 0);
   if (card.dataset.sig === sig) return;
   card.dataset.sig = sig;
   // 11/23 구우 님 "설명을 내려서 보기 힘들다": 선원·해골을 누르면 왼쪽 칸 전체를 설명으로 쓴다 (닫기 또는 빈 곳을 누르면 슬롯으로)
@@ -19365,6 +19487,7 @@ async function playLine(e, n, tasks) {
   // v2 빚쟁이의 분노 (화면 전면 개편은 Task 3. 여기서는 멈추지 않고 보이게만)
   if (e.t === 'ward') { floatNum(`성수 국자: 해골을 막았다 · 판돈 +${e.amt}`, stagePos($('#potIcon')), '#9ff0b4'); setPot(potShown + e.amt); await wait(0.15); return; }   // 11/28
   if (e.t === 'bonus' && e.why === 'insure') { floatNum(`꽝 보험: 전원 XP+2 · 금화 +${e.amt || 10}`, stagePos($('#potIcon')), '#ffe066'); renderTop(); await wait(0.2); return; }
+  if (e.t === 'bonus' && e.why === 'miss') { floatNum(`줄 꽝 보정 · 전원 XP+1 · 금화 +${e.amt || 8}`, stagePos($('#potIcon')), '#9fe3ff'); renderTop(); await wait(0.2); return; }
   if (e.t === 'salvo') { floatNum(`💣 심연의 일제포격 장전! 화약값 금화 -${e.cost}`, cellStage(e.c, e.r), '#ffb04a'); sfx('boom'); renderTop(); await wait(0.5); return; }   // 12/01 QA G2
   if (e.t === 'overflowGold') { floatNum(`선원 정원 초과 · 판돈 +${e.overflowGold}`, stagePos($('#potIcon')), '#ffe066'); setPot(potShown + e.overflowGold); await wait(0.15); return; }   // 11/29 밤당 릴 선원 상한
   if (e.t === 'anger' && e.ally) {   // 11/28 배신자의 깃발: 분노가 보낸 대장이 우리 편으로
@@ -19560,7 +19683,7 @@ async function doSpin(k, n) {
   for (let c = 0; c < 3; c++) cellFx[c] = [null, null, null];
   lineFx = [];
   const res = SL.pull(run);
-  { const capP = SL.spinCap(run), left = Math.max(0, capP - run.pulls), pl = $('#pullsLeft'); if (pl) { pl.textContent = `남은 ${left}/${capP}회`; pl.classList.toggle('last', left <= 1); } }   // 당긴 즉시 남은 횟수 피드백
+  { const capP = SL.spinCap(run), left = Math.max(0, capP - run.pulls), pl = $('#pullsLeft'); if (pl) { pl.textContent = capP <= 1 ? (left > 0 ? '레버 당기기' : '당김 완료') : (left > 0 ? `보스전 ${left}/${capP}회` : '당김 완료'); pl.classList.toggle('last', left === 0); } }
   if (res.cost) { goldShown = run.gold; renderTop(); potShown = run.pot; $('#potVal').textContent = Math.round(run.pot); }   // v2: 레버는 공짜 (예전 저장·시험 값 호환만)
   if (run.rule === 'toll') {   // 빚쟁이 선장의 밤: 레버 값
     goldShown = run.gold; renderChest();
@@ -20054,7 +20177,7 @@ function onBattleEvent(e) {
     case 'shove': { const vw = view(e.id); vw.kb = (vw.kb || 0) + 1; playPose(vw, ['knock', 'land'], 0.13); break; }
     case 'splash': { cleaves.push({ x: e.x, y: e.y, r: e.r, t: 0, col: e.type === 'pois' ? '#7fe08e' : '#c9c5d4' }); break; }
     case 'beat': {   // 9.7: 북을 친다 — 북 선원이 꿍 하고 눌리고, 소리 고리가 퍼지고, 같은 편 머리 위에 빨라짐 표시
-      const bv0 = view(e.id); bv0.squash = IMG['b_drum_L'] ? 0.3 : 0.9; bv0.beat = nowT; bv0.beatSide = bv0.beatSide === 'L' ? 'R' : 'L';   // 왼손·오른손 번갈아
+      const bv0 = view(e.id); bv0.squash = IMG['b_drum_L'] ? 0.3 : 0.9; bv0.beat = nowT; bv0.beatSt = e.style || null; bv0.beatSide = bv0.beatSide === 'L' ? 'R' : 'L';   // 왼손·오른손 번갈아 + 12/04 3종 타격 동작
       rings.push({ x: e.x, y: e.y, t: 0, col: e.team === 0 ? '#ffd27a' : '#ff8a5a' });
       if (e.team === 1) { MVFX.play('void_surge', e.x, e.y, { scale: 0.75, speed: 1.3, gap: 600 }); playPose(bv0, ['skill_1', 'skill_2'], 0.1); }   // 11/29 천둥 북꾼: 해골 쪽 북은 공허 파동
       else MVFX.play('melody', e.x, e.y, { scale: 0.72, speed: 1.35, gap: 650 });
@@ -20247,6 +20370,7 @@ async function doSail() {
       + `${wonBets.length ? `<br><span class="betwin">내기 성공: ${wonBets.map((x) => `${SL.BETS[x.id].name} (${x.text})`).join(', ')}</span>` : ''}`
       + `${featLine(out.report) || (mvp ? `<br><span class="mvp">가장 잘 싸운 선원: ${mvp.name} (피해 ${mvp.dealt})</span>` : '')}</small>`, 'good', wonBets.length ? 2.2 : 1.8);
     if (out.lifeGain || out.bossLife) { maxLives = Math.max(maxLives, run.lives); renderTop(); floatNum('목숨 +1', stagePos($('#lives')), '#ff8fa0'); }
+    if (out.gearDrop && SL.GEAR[out.gearDrop.kind]) floatNum(`🗡 개인 장비 획득: ${SL.GEAR[out.gearDrop.kind].name}`, { x: 640, y: 155 }, '#ffe066');
     potShown = out.pot; $('#potVal').textContent = out.pot;
     await payGold(out.pot, gold0);
     await b;
@@ -20619,44 +20743,96 @@ function npcBeside(sel, spr) {
 /* ---------- 12/04 선장실 개편: 「⚔️ 동료 훈련·전직실」 (자주등장/심볼제거/×2골드 전면 폐기) ---------- */
 function forgeScreen() {
   return new Promise((res) => {
-    let msg = '', bad = false;
-    const done = () => { run.forgeDue = 0; modal.hidden = true; sfx('uiClick'); renderTop(); renderCard(); syncPrep(); saveRun(); res(); };
+    let msg = '', bad = false, swapId = null, selGearId = null;
+    const done = () => { run.forgeDue = 0; modal.hidden = true; sfx('uiClick'); renderTop(); renderCrewTools(); renderCard(); syncPrep(); saveRun(); res(); };
     const act = (r, ok) => {
-      if (r && r.ok) { sfx('starUp'); msg = ok + (r.ticket ? ' · 훈련권 사용' : ` · 🪙 -${r.cost}`); bad = false; }
+      if (r && r.ok) { sfx('starUp'); msg = ok + (r.ticket ? ' · 훈련권 사용' : r.cost ? ` · 🪙 -${r.cost}` : ''); bad = false; }
       else { sfx('uiError'); msg = (r && r.reason) || '못 한다'; bad = true; }
       saveRun(); draw();
     };
     const draw = () => {
       goldShown = run.gold; renderChest();
-      const t = run.pendingForge || 0;
-      const crew = (run.crew || []).slice(0, SL.capOf(run));
+      const t = run.pendingForge || 0, cap = SL.capOf(run), bag = run.bag || [];
+      if (selGearId && !bag.some((g) => g.id === selGearId)) selGearId = null;
+      if (!selGearId && bag.length) selGearId = bag[0].id;
+      const allCrew = run.crew || [], deployedN = Math.min(cap, allCrew.length), benchN = Math.max(0, allCrew.length - cap);
       const priceTxt = (kind, u) => (t > 0 ? '🎟 무료' : `🪙 ${SL.trainCost(run, kind, u)}`);
       const afford = (kind, u) => t > 0 || (run.gold || 0) >= SL.trainCost(run, kind, u);
       modal.className = '';
-      modal.innerHTML = `<h2>⚔️ 동료 훈련·전직실</h2><p class="forge-top">금화 <b>${run.gold}</b> · 훈련권 <b>${t}</b> · 정예 <b>${crew.length}/${SL.capOf(run)}</b>명</p><p class="forge-msg${bad ? ' bad' : ''}">${msg || '보유한 소수 정예 선원을 직접 훈련·전직·기술 강화하세요'}</p>`;
+      modal.innerHTML = `<h2>⚔️ 파티 편성 · 개인 장비 · 훈련실</h2><p class="forge-top">금화 <b>${run.gold}</b> · 훈련권 <b>${t}</b> · 출전 <b>${deployedN}/${cap}</b>명 · 선실 대기 <b>${benchN}/${SL.CFG.reserveCap}</b>명 · 가방 장비 <b>${bag.length}</b>개</p><p class="forge-msg${bad ? ' bad' : ''}">${msg || (swapId ? '교대할 상대 선원을 누르세요 (취소는 한 번 더 클릭)' : '출전↔대기 자유 교대 · 개인 장비 탈부착 · 전 선원 직접 육성')}</p>`;
+
+      // 🎒 선단 장비 가방 바
+      const bagBar = el('div', '');
+      bagBar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding:6px 8px;margin-bottom:6px;background:rgba(28,20,14,.9);border:1px solid #6b4c2e;border-radius:6px;font-size:12px;';
+      bagBar.appendChild(el('b', '', '🎒 장비 가방:'));
+      if (!bag.length) {
+        bagBar.appendChild(el('span', '', '비어 있음 (항구 상점·중간/막 보스 격파 시 획득)'));
+      } else {
+        for (const g of bag) {
+          const G = SL.GEAR[g.kind], active = selGearId === g.id;
+          const gb = el('button', 'fsym', `🗡 ${G.name} (${G.text})`);
+          gb.type = 'button';
+          gb.style.cssText = `padding:3px 7px;font-size:11px;${active ? 'border-color:#ffe066;color:#ffe699;background:rgba(120,85,20,.45);' : ''}`;
+          gb.addEventListener('click', () => { selGearId = g.id; sfx('uiClick'); draw(); });
+          bagBar.appendChild(gb);
+        }
+      }
+      modal.appendChild(bagBar);
+
       const wrap = el('div', 'forge train-grid');
-      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;width:100%;max-height:420px;overflow-y:auto;padding:2px;';
-      for (const u of crew) {
+      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;width:100%;max-height:390px;overflow-y:auto;padding:2px;';
+      allCrew.forEach((u, idx) => {
+        const isDep = idx < cap, isSwapSel = swapId === u.id;
         const st = SL.crewStats(run, u), ev = SL.evoOf(u), evoDef = SL.EVO[u.type];
         const card = el('div', 'forge-col');
-        card.style.cssText = 'padding:10px;display:flex;flex-direction:column;gap:6px;background:rgba(20,14,11,.92);border:1px solid #6b4c2e;border-radius:8px;';
+        card.style.cssText = `padding:10px;display:flex;flex-direction:column;gap:5px;background:${isDep ? 'rgba(24,18,12,.94)' : 'rgba(14,18,24,.94)'};border:1px solid ${isSwapSel ? '#58e6ff' : isDep ? '#c4963e' : '#4a607a'};border-radius:8px;`;
         const head = el('div', '');
         head.style.cssText = 'display:flex;align-items:center;gap:8px;';
         head.appendChild(portrait(crewSpr(u), 36, 38));
         const info = el('div', '');
         const sr = u.skillRank || 0;
-        info.innerHTML = `<div style="font-weight:800;color:#ffe4a3">${ev ? ev.name : SL.CREW[u.type].name} <small style="color:#8be0ff">Lv${u.level}</small></div><div style="font-size:11px;color:#c9b496">♥${Math.round(st.hp)} · ⚔${Math.round(st.atk)} · 기술 ★${sr}/${SL.TRAIN_MAX_SKILL}</div>`;
+        const badge = isDep ? `<span style="background:#7a5614;color:#ffe699;padding:1px 5px;border-radius:4px;font-size:10px;">출전 ${idx + 1}</span>` : '<span style="background:#263b52;color:#9ed4ff;padding:1px 5px;border-radius:4px;font-size:10px;">선실 대기</span>';
+        info.innerHTML = `<div style="font-weight:800;color:#ffe4a3">${badge} ${ev ? ev.name : SL.CREW[u.type].name} <small style="color:#8be0ff">Lv${u.level}</small></div><div style="font-size:11px;color:#c9b496">♥${Math.round(st.hp)} · ⚔${Math.round(st.atk)} · 기술 ★${sr}/${SL.TRAIN_MAX_SKILL}</div>`;
         head.appendChild(info);
         card.appendChild(head);
 
+        // 태그 교대 + 개인 장비 1칸 줄
+        const rowTop = el('div', '');
+        rowTop.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;';
+        if (allCrew.length >= 2) {
+          const bSw = el('button', 'fsym', isSwapSel ? '교대 취소' : swapId ? '⇄ 여기와 교대!' : (isDep ? '⇄ 대기랑 교대' : '⇄ 출전 교대'));
+          bSw.type = 'button';
+          bSw.style.cssText = `padding:5px 4px;font-size:11px;justify-content:center;${swapId && !isSwapSel ? 'border-color:#58e6ff;color:#9ef0ff;' : ''}`;
+          bSw.addEventListener('click', () => {
+            if (!swapId) { swapId = u.id; sfx('uiClick'); draw(); return; }
+            if (swapId === u.id) { swapId = null; sfx('uiClick'); draw(); return; }
+            const ok = SL.swapCrewSlots(run, swapId, u.id);
+            swapId = null;
+            if (ok) { sfx('place'); msg = '파티 출전 편성을 교대했습니다!'; bad = false; saveRun(); syncPrep(); }
+            draw();
+          });
+          rowTop.appendChild(bSw);
+        }
+        const gd = u.gear && SL.GEAR[u.gear.kind];
+        const bGe = el('button', 'fsym', gd ? `🗡 ${gd.name} ✕` : (selGearId ? `🗡 ${SL.GEAR[bag.find((x) => x.id === selGearId).kind].name} 장착` : '장비 없음'));
+        bGe.type = 'button'; bGe.title = gd ? `${gd.text} (누르면 해제)` : (selGearId ? SL.GEAR[bag.find((x) => x.id === selGearId).kind].text : '가방에 장비 없음');
+        bGe.style.cssText = `padding:5px 4px;font-size:11px;justify-content:center;${gd ? 'border-color:#f5c542;color:#ffe699;' : ''}`;
+        bGe.disabled = !gd && !selGearId;
+        bGe.addEventListener('click', () => {
+          if (gd) act(SL.unequipGear(run, u.id), `${SL.CREW[u.type].name} 장비 해제`);
+          else if (selGearId) act(SL.equipGear(run, u.id, selGearId), `${SL.CREW[u.type].name} 장비 장착`);
+        });
+        rowTop.appendChild(bGe);
+        card.appendChild(rowTop);
+
         const bLv = el('button', 'fsym', `⬆ 훈련 (+1 LV) · ${priceTxt('level', u)}`);
-        bLv.type = 'button'; bLv.style.cssText = 'width:100%;justify-content:center;padding:6px;font-weight:800;';
+        bLv.type = 'button'; bLv.style.cssText = 'width:100%;justify-content:center;padding:5px;font-weight:800;font-size:12px;';
         bLv.disabled = u.level >= SL.CFG.maxLevel || !afford('level', u);
         bLv.addEventListener('click', () => act(SL.trainCrew(run, u.id), `${SL.CREW[u.type].name} Lv${u.level + 1} 훈련 완료`));
         card.appendChild(bLv);
 
         const bSk = el('button', 'fsym', sr >= SL.TRAIN_MAX_SKILL ? '✦ 기술 강화 MAX' : `✦ 기술 강화 ★${sr}→${sr + 1} · ${priceTxt('skill', u)}`);
-        bSk.type = 'button'; bSk.style.cssText = 'width:100%;justify-content:center;padding:6px;font-weight:800;';
+        bSk.type = 'button'; bSk.style.cssText = 'width:100%;justify-content:center;padding:5px;font-weight:800;font-size:12px;';
         bSk.disabled = sr >= SL.TRAIN_MAX_SKILL || !afford('skill', u);
         bSk.addEventListener('click', () => act(SL.upgradeCrewSkill(run, u.id), `${SL.CREW[u.type].name} 기술 ★${sr + 1} 강화`));
         card.appendChild(bSk);
@@ -20668,7 +20844,7 @@ function forgeScreen() {
             const cur = u.branch === br;
             const bb = el('button', 'fsym' + (cur ? ' x2' : ''), `${cur ? '✓ ' : ''}${evoDef[br].n1}`);
             bb.type = 'button'; bb.title = `${evoDef[br].d1} (${priceTxt('branch', u)})`;
-            bb.style.cssText = `padding:5px 4px;font-size:11px;justify-content:center;${cur ? 'border-color:#f5c542;color:#ffe699;' : ''}`;
+            bb.style.cssText = `padding:4px 4px;font-size:11px;justify-content:center;${cur ? 'border-color:#f5c542;color:#ffe699;' : ''}`;
             bb.disabled = cur || !afford('branch', u);
             bb.addEventListener('click', () => act(SL.switchCrewBranch(run, u.id, br), `${SL.CREW[u.type].name} → ${evoDef[br].n1} 전직`));
             brow.appendChild(bb);
@@ -20676,7 +20852,7 @@ function forgeScreen() {
           card.appendChild(brow);
         }
         wrap.appendChild(card);
-      }
+      });
       modal.appendChild(wrap);
       const btns = el('div', 'port-btns'), go = el('button', 'big', t > 0 ? `닫기 (훈련권 ${t}장 보관)` : '닫기'); go.type = 'button';
       go.addEventListener('click', done);
@@ -21215,6 +21391,7 @@ function offerInfo(o) {
   if (o.k === 'crew') { const d = SL.CREW[o.sym]; return { ico: 'u_' + o.sym, sc: 2, badge: o.level > 1 ? 'Lv' + o.level : '', tag: '선원 고용', name: d.name, text: d.skill }; }
   if (o.k === 'life') return { ico: 'heart', sc: 3, badge: '+1', tag: '목숨', name: '유예 계약서', text: '목숨 +1. 한 막에 한 번, 살 때마다 값이 두 배' };
   if (o.k === 'relic') { const R = SL.RELICS[o.id]; return { ico: R.icon[0], sc: 3, badge: R.icon[1], tag: R.rare ? '귀한 보물' : '보물', name: R.name, text: R.text }; }
+  if (o.k === 'gear') { const G = SL.GEAR[o.id]; return { ico: G.ico, sc: 3, badge: '장비', tag: '개인 장비', name: G.name, text: G.text }; }
   const P = SL.POTIONS[o.id]; return { ico: P.icon[0], sc: 3, badge: P.icon[1], tag: '하룻밤 물품', name: P.name, text: P.text };
 }
 /* 항구: 번 금화로 선원·보물·물품을 산다 */
