@@ -15938,7 +15938,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205l';
+const GAME_VER = 'v2.1205m';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16218,7 +16218,7 @@ const AUD = (() => {
   const BGM_MAP = /*BGM_MAP*/{"tavern":["bgm_tavern.mp3"],"sea_bay":["bgm_sea_bay.mp3"],"sea_fog":["bgm_sea_fog.mp3"],"sea_coral":["bgm_sea_coral.mp3"],"sea_storm":["bgm_sea_storm.mp3"],"sea_wreck":["bgm_sea_wreck.mp3"],"sea_maw":["bgm_sea_maw.mp3"],"sea_blood":["bgm_sea_blood.mp3"],"sea_bones":["bgm_sea_bones.mp3"],"sea_kraken":["bgm_sea_kraken.mp3"],"sea_throne":["bgm_sea_kraken.mp3"],"miniboss":["bgm_miniboss.mp3"],"boss_bay":["bgm_boss_act1.mp3"],"boss_fog":["bgm_boss_act1.mp3"],"boss_coral":["bgm_boss_act2.mp3"],"boss_storm":["bgm_boss_act2.mp3"],"boss_wreck":["bgm_boss_act2.mp3"],"boss_maw":["bgm_boss_final.mp3"],"boss_blood":["bgm_boss_final.mp3"],"boss_bones":["bgm_boss_final.mp3"],"boss_kraken":["bgm_boss_final.mp3"],"boss_throne":["bgm_boss_final.mp3"],"boss1":["bgm_boss_act1.mp3"],"boss2":["bgm_boss_act2.mp3"],"boss3":["bgm_boss_final.mp3"]}/*/BGM_MAP*/;
   const ZONES = BGM_MAP;
   const canOgg = ok && !!new Audio().canPlayType('audio/ogg; codecs="vorbis"');
-  const trackUrl = (t) => `audio/bgm/${/\.ogg$/.test(t) && !canOgg ? t.replace(/\.ogg$/, '.mp3') : t}?v=mx7s9u16`;
+  const trackUrl = (t) => `audio/bgm/${/\.ogg$/.test(t) && !canOgg ? t.replace(/\.ogg$/, '.mp3') : t}?v=1205m`;
   const has = (z) => Array.isArray(ZONES[z]) && ZONES[z].length > 0;
   const SEA_ZONE = { bay: 'sea_bay', fog: 'sea_fog', coral: 'sea_coral', storm: 'sea_storm', wreck: 'sea_wreck', maw: 'sea_maw', blood: 'sea_blood', bones: 'sea_bones', kraken: 'sea_kraken', throne: 'sea_throne' };
   // 바다 환경음 루프 (파도·바람 / 폭풍·비). 폭풍 띠는 BGM 자체에 폭우·천둥이 섞여 있어 은은하게만
