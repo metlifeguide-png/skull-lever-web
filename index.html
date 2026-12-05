@@ -15943,7 +15943,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205n';
+const GAME_VER = 'v2.1205o';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16523,6 +16523,8 @@ function flipCanvasH(cv) {
   return c;
 }
 for (const id of Object.keys(IMG)) if (needsBaseFlip(id)) { IMG[id] = flipCanvasH(IMG[id]); if (IMGW[id]) IMGW[id] = flipCanvasH(IMGW[id]); }
+// 12/05 저격수 샘(evo_gun_b6)의 해골 그림자 idle_0을 정상 인간 얼굴 idle_1로 통일
+if (IMG['evo_gun_b6@idle_1']) { IMG['evo_gun_b6@idle_0'] = IMG['evo_gun_b6@idle_1']; if (IMGW['evo_gun_b6@idle_1']) IMGW['evo_gun_b6@idle_0'] = IMGW['evo_gun_b6@idle_1']; }
 const sprOf = (type) => (SL.CREW[type] ? 'u_' + type : 'f_' + type);
 function tintSpr(id, col, a, alpha) {
   const src = IMG[id], c = mk(src.width, src.height), g = c.getContext('2d');
@@ -16781,17 +16783,19 @@ function foeSpr(type) {
 }
 // 조합 선원은 전용 그림이 있으면 그걸 쓴다
 /* 11/29 Lv6+ 각성 외형: 이번 판 릴에 없는 선원 그림을 상위 전직 외형으로 재활용 (릴에 있는 선원이면 헷갈리지 않게 원래 그림) */
+const NO_EVO_SPR = new Set(['evo_cut_a6']);   // 12/05 좀비 피부·유령 갑옷(evo_cut_a6) 영구 제외 — 마리는 인간 쌍검 유지!
 const EVO_SPR_MAP = {
-  // 12/05 각성 외형은 본인 전용 각성 갑옷/무기 그림(evo_*)만 사용 (콩→군의관 같은 엉뚱한 타인 그림 돌려쓰기 제거)
-  cut: { a: 'evo_cut_a6', b: 'evo_cut_b6' }, gun: { a: 'evo_gun_a6', b: 'evo_gun_b6' }, anc: { a: 'evo_anc_a6', b: 'evo_anc_b6' },
+  // 12/05 각성 외형은 본인 전용 인간 각성 갑옷/무기 그림(evo_*)만 사용 (좀비형 evo_cut_a6 제외)
+  cut: { b: 'evo_cut_b6' }, gun: { a: 'evo_gun_a6', b: 'evo_gun_b6' }, anc: { a: 'evo_anc_a6', b: 'evo_anc_b6' },
 };
 function crewSpr(u) {
   const combo = u.combo && 'c_' + u.combo;
   if (combo && IMG[combo]) return combo;
   if (u.branch && u.level >= SL.EVO_LV[0]) {
-    const id = (!u.combo && (EVO_SPR_MAP[u.type] || {})[u.branch]) || `evo_${u.type}_${u.branch}6`;
+    const mapped = !u.combo && (EVO_SPR_MAP[u.type] || {})[u.branch];
+    const id = mapped || `evo_${u.type}_${u.branch}6`;
     const onReel = id.startsWith('u_') && run && (run.syms || []).includes(id.slice(2));
-    if (IMG[id] && !onReel) return id;
+    if (!NO_EVO_SPR.has(id) && IMG[id] && !onReel) return id;
   }
   return 'u_' + u.type;
 }
@@ -17615,8 +17619,9 @@ function drawEvoGear(g, u, x, py, top, h, face, now, layer) {
   const px = (c, xx, yy, w, hh) => { g.fillStyle = c; g.fillRect(Math.round(xx), Math.round(yy), w || 1, hh || 1); };
   g.save();
   if (layer === 'back') {
-    if (rank >= 1 && u.branch && !u.combo && !IMG[`evo_${u.type}_${u.branch}6`]) {
-      // 12/05 전용 evo_* 스프라이트가 아직 없는 선원: 얼굴을 가리지 않는 등 뒤 특화 문양/날개(A 청록 · B 적금)로 특화 즉시 구분!
+    const evoId = u.branch ? `evo_${u.type}_${u.branch}6` : '';
+    if (rank >= 1 && u.branch && !u.combo && (NO_EVO_SPR.has(evoId) || !IMG[evoId])) {
+      // 12/05 전용 evo_* 스프라이트가 없거나 제외된 특화(쌍검 마리 포함): 등 뒤 펄럭이는 특화 망토/기운(A 청록 · B 적금)으로 즉시 구분!
       const isB = u.branch === 'b', c1 = isB ? P.red : '#4fc8e8', c2 = isB ? P.gold : '#d0f8ff';
       const bx = cx - f * 5, by = Math.round(top + h * 0.34);
       g.globalAlpha = 0.92;
@@ -17624,10 +17629,11 @@ function drawEvoGear(g, u, x, py, top, h, face, now, layer) {
         px('#17121f', bx - (f > 0 ? 4 : 0), by, 5, 7);
         px(c1, bx - (f > 0 ? 3 : 0), by + 1, 3, 5);
         px(c2, bx - (f > 0 ? 3 : -1), by + 1, 2, 1);
-      } else {     // A 특화: 청록·강철 쌍날개 기운 (등 뒤)
-        px('#17121f', bx - (f > 0 ? 4 : 0), by, 5, 6);
-        px(c1, bx - (f > 0 ? 3 : 0), by + 1, 3, 4);
-        px(c2, bx - (f > 0 ? 2 : -1), by + 2, 2, 2);
+      } else {     // A 특화: 청록·은빛 쌍검/스카프 기운 (등 뒤)
+        const sw = Math.round(Math.sin(now * 6) * 1);
+        px('#17121f', bx - (f > 0 ? 5 : 0), by, 6, 6);
+        px(c1, bx - (f > 0 ? 4 : 0), by + 1, 4, 4);
+        px(c2, bx - (f > 0 ? 4 : -1), by + 2 + sw * 0.5, 3, 2);
       }
     }
     if (rank >= 3) {   // Lv9 이중 마법진 (발밑, 서로 반대로 돈다)
@@ -18454,8 +18460,8 @@ const SKILL_CONTACT = {
 };
 function frameOf0(spr, v, u, walking, wph) {
   const has = (k) => IMG[spr + '@' + k];
-  const baseSpr = u.team === 0 ? 'u_' + u.type : spr;
-  const pickAtkSpr = (k) => (IMG[spr + '@' + k] ? spr : (baseSpr !== spr && IMG[baseSpr + '@' + k] ? baseSpr : null));
+  // 12/05 진화(evo_*)·조합(c_*) 선원이 공격 순간 Lv1 기본 외형(u_*)으로 되돌아가지 않도록, 항상 현재 외형(spr) 자체 프레임만 사용!
+  const pickAtkSpr = (k) => (IMG[spr + '@' + k] ? spr : null);
   const hasMultiAtk = !!(pickAtkSpr('hslash_0') || pickAtkSpr('vslash_0') || pickAtkSpr('bash_0'));
   if (v.beat && nowT - v.beat < 0.36 && v.beatSt) {
     const bs = pickAtkSpr(v.beatSt + '_1');
@@ -18466,8 +18472,8 @@ function frameOf0(spr, v, u, walking, wph) {
     }
   }
   if (v.beat && nowT - v.beat < 0.2 && IMG['b_' + spr.slice(2) + '_' + (v.beatSide || 'L')]) return 'b_' + spr.slice(2) + '_' + (v.beatSide || 'L');   // 북 치는 그림
-  // 12/05 구버전 @atk_0(머리 위 들기) 선행 표시는 다중 공격 모션이 없는 캐릭터에만 적용!
-  if (!hasMultiAtk && !v.atk && u.kind === 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.05 && u.cdT > -0.3 && has('atk_0')) return spr + '@atk_0';
+  // 12/05 구버전 @atk_0(하늘로 들기) 선행 표시는 다중 공격·조합·진화 외형에서 생략해 공중 들기 멈춤 방지
+  if (!hasMultiAtk && !spr.startsWith('c_') && !spr.startsWith('evo_') && !v.atk && u.kind === 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.05 && u.cdT > -0.3 && has('atk_0')) return spr + '@atk_0';
   // 12/05 실제 공격 동작별 전용 도트 프레임(종베기·횡베기·대각선·크게베기·회전베기·방패강타·내려찍기) — Lv6+ 진화/조합 포함 전부 재생!
   if (v.atk && v.atk.st) {
     const st = v.atk.st, aspr = pickAtkSpr(st + '_0') || pickAtkSpr(st + '_1');
@@ -18505,7 +18511,7 @@ function frameOf0(spr, v, u, walking, wph) {
   if (u.team === 0 && u.kind !== 'melee' && v.shotT != null && nowT - v.shotT < 0.2 && has('atk_1')) return spr + '@' + (nowT - v.shotT < 0.12 ? 'atk_1' : 'atk_2');   // 12/01 아군 원거리: 쏘는 그림 0.12초 + 마무리 0.08초
   if (u.kind !== 'melee' && (v.lunge > 0.3 || v.recoil > 0.3) && has('atk_1')) return spr + '@' + (v.lunge > 0.55 || v.recoil > 0.55 ? 'atk_1' : 'atk_2');   // 12/01 쏘는 그림 0.06초 → 0.09초 (근접과 같게)
   const hasMultiShot = !!pickAtkSpr('quick_0');
-  if (!hasMultiShot && !v.atk && u.kind !== 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.08 && u.cdT > -0.3 && !(v.lunge > 0) && has('atk_0')) return spr + '@atk_0';   // 12/01+12/05 다중 사격 모션이 있는 선원은 구버전 하늘 겨누기(@atk_0) 생략
+  if (!hasMultiShot && !spr.startsWith('evo_') && !v.atk && u.kind !== 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.08 && u.cdT > -0.3 && !(v.lunge > 0) && has('atk_0')) return spr + '@atk_0';   // 12/01+12/05 다중 사격·진화 외형은 하늘 겨누기(@atk_0) 생략
   if (v.hitT != null && nowT - v.hitT < 0.1 && has('hit')) return spr + '@hit';   // 12/01 타이밍: 맞기 그림 0.07초 → 0.10초 (흰 번쩍임과 따로, 북 칠 때 눌림과도 따로)
   if (walking && has('walk_0')) return spr + '@walk_' + (Math.floor(((wph / (Math.PI * 2)) % 1 + 1) % 1 * 4) % 4);
   return spr + '@idle_' + (Math.sin(nowT * 2.6 + u.uid * 0.9) > 0.3 && has('idle_1') ? 1 : 0);
@@ -20794,7 +20800,7 @@ function onBattleEvent(e) {
         const r = st === 'spin' || st === 'sweep' ? Math.max(18, (e.cleave || 20) * 0.92) : st === 'heavy' ? 14 : e.big ? 15 : e.type === 'anc' ? 14 : e.type === 'monk' ? 9 : 12;
         const unit = B.units[e.id - 1], spr = unit ? battleSpr(unit) : sprOf(e.type);
         const baseSpr = e.team === 0 ? 'u_' + e.type : spr;
-        const hasPixSt = !!(IMG[`${spr}@${st}_1`] || IMG[`${baseSpr}@${st}_1`]);
+        const hasPixSt = !!IMG[`${spr}@${st}_1`];
         const drawnWpn = !!(IMG[`${spr}@atk_1`] || ARTS[spr]);
         // 12/05 전용 픽셀 동작이 이미 그려진 캐릭터는 덧칠 검기를 빼서 실제 픽셀 자세가 가리지 않게 (보스/중간보스는 타격 존재감을 위해 강타 궤적 항상 표시!)
         if (!hasPixSt || e.big) swings.push({ x: e.x + (st === 'hop' ? dir * 6 : e.team === 0 && st !== 'spin' ? dir * 4 : 0), y: e.y, dir, t: 0, dur: dur + 0.05, st: e.big ? (e.big === 2 ? 'heavy' : 'smash') : (st === 'hop' ? 'dslash' : st), seq: e.seq || 0, r: e.big ? Math.max(r, 18) : r, type: e.type, big: e.big || st === 'heavy' || e.type === 'anc', wpn: st === 'spin' && !drawnWpn ? WEAPON[e.type] : null });
@@ -20820,7 +20826,7 @@ function onBattleEvent(e) {
         else if (e.type === 'nav') { sfx('heal', null, 120); vw.lunge = 0.6; }
         else {
           const rUnit = B && B.units[e.id - 1], rSpr = rUnit ? battleSpr(rUnit) : (e.team === 0 ? 'u_' + e.type : foeSpr(e.type));
-          const hasPixGun = !!(IMG[`${rSpr}@${e.style || 'quick'}_1`] || (e.team === 0 && IMG[`u_${e.type}@${e.style || 'quick'}_1`]));
+          const hasPixGun = !!IMG[`${rSpr}@${e.style || 'quick'}_1`];
           if (!hasPixGun) addFx('projectiles/muzzle-pistol', e.x + dir * 8, e.y, { flip: dir < 0, height: e.style === 'fan' ? 16 : 12, life: 0.18 });
           if (e.type === 'buckshot') MVFX.play('shotgun', e.tx, e.ty, { scale: 0.72, speed: 1.45, flip: dir < 0, gap: 320 });
           if (!fsAtk) sfxC('gun', 'hit', 70); vw.recoil = e.style === 'fan' ? 1.5 : 1; vw.lunge = 0;
