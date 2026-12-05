@@ -10594,7 +10594,7 @@ const CFG = {
   pullCost: [0],
   reelSkullP: 0,
   anchorsPerNight: 1,
-  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 9), standPush: 0.58, foeGap: +(typeof process !== 'undefined' && process.env && process.env.FGAP || 18), gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 22),   // 12/05 근접 아군 겹침 해소(gapMelee 15→22, standPush 0.45→0.58)
+  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 9), standPush: 0.42, foeGap: +(typeof process !== 'undefined' && process.env && process.env.FGAP || 18), gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 18),   // 12/05 근접 진동(떨림) 방지 + 위아래 자연 분산
   dryFrom: 2,             // 그 밤에 선원이 아직 오지 않았다면 이 횟수부터 한 명을 구한다
   maxLevel: +(typeof process !== 'undefined' && process.env && process.env.MAXLV || 30),   // 12/04 100밤 원정: 최종 레벨 상한 Lv30
   lvGain: 0.4,            // 레벨 6까지 체력·공격이 오르는 폭
@@ -12976,30 +12976,47 @@ const starOf = (u) => {
    - 시너지(곱하기): 진화·특수 조합의 배율 × 희귀 보물 */
 /* 12/04 조합·역할 시너지: 무작정 고레벨 1~2명보다 3역할 균형 편대·특수 조합·특성 흡수가 확실히 유리하게 */
 function squadSynergy(run) {
-  const out = { atk: 0, hp: 0, spd: 0, tacAtk: 0, tacHp: 0, tags: [] };   // atk·hp = 곱연산 시너지 / tacAtk·tacHp = 합연산 전술 버킷
+  const out = { atk: 0, hp: 0, spd: 0, tacAtk: 0, tacHp: 0, tags: [], details: [] };   // atk·hp = 곱연산 시너지 / tacAtk·tacHp = 합연산 전술 버킷
   if (!run || !run.crew) return out;
   const dep = run.crew.slice(0, capOf(run));
   if (!dep.length) return out;
   const roles = new Set();
-  let fronts = 0, combos = 0;
+  let fronts = 0, combos = 0, auraAtk = 0, auraSpd = 0, potPct = 0, songPct = 0;
+  const auraSrc = [];
   for (const u of dep) {
     const rg = roleOf(u.type);
     if (rg) roles.add(rg);
     if (CREW[u.type] && CREW[u.type].front) fronts++;
     if (u.combo) combos++;
+    const ab = crewAb(u), nm = (evoOf(u) || CREW[u.type]).name;
+    if (ab.aura) { auraAtk += ab.aura; auraSrc.push(`✨ ${nm}: 모든 선원 공격 +${Math.round(ab.aura * 100)}%`); }
+    if (ab.auraSpd) { auraSpd += ab.auraSpd; auraSrc.push(`🥁 ${nm}: 모든 선원 공속 +${Math.round(ab.auraSpd * 100)}%`); }
+    if (ab.potBonus || ab.potExtra) {
+      const pp = (ab.potBonus ? 0.15 + 0.05 * Math.max(0, (u.level || 1) - 1) : 0) + (ab.potExtra || 0);
+      potPct += pp; auraSrc.push(`🪙 ${nm}: 승리 시 판돈 +${Math.round(pp * 100)}%`);
+    }
+    if (ab.song) { songPct += ab.song; auraSrc.push(`🎵 ${nm}: 3초마다 전원 공 +${Math.round(ab.song * 100)}%`); }
   }
   if (roles.size >= 3) {
     out.atk += 0.18; out.hp += 0.16; out.spd += 0.08;
     out.tags.push('⚓ 3역할 공+18%·체+16%·속+8%');
+    out.details.push('⚓ 3역할 편대 (전열·원거리·지원): 전원 공 +18%, 체 +16%, 공속 +8%');
   } else if (roles.size === 2 && fronts >= 1) {
     out.atk += 0.08; out.hp += 0.08;
     out.tags.push('⚔ 전·후열 공/체+8%');
+    out.details.push('⚔ 전·후열 협공: 전원 공 +8%, 체 +8%');
   }
   if (combos > 0) {
     const n = Math.min(3, combos);
     out.tacAtk += 0.06 * n; out.tacHp += 0.05 * n;   // 12/05 QA: 곱연산 시너지 → 합연산 전술 버킷, 조합당 공 +6% · 체 +5%
     out.tags.push(`⚡ 조합×${n} 공+${n * 6}%·체+${n * 5}%`);
+    out.details.push(`⚡ 특수 조합 결속 (${n}명): 전원 공 +${n * 6}%, 체 +${n * 5}%`);
   }
+  if (auraAtk > 0) out.tags.push(`✨ 오라 공+${Math.round(auraAtk * 100)}%`);
+  if (auraSpd > 0) out.tags.push(`🥁 오라 공속+${Math.round(auraSpd * 100)}%`);
+  if (potPct > 0) out.tags.push(`🪙 판돈+${Math.round(potPct * 100)}%`);
+  if (songPct > 0) out.tags.push(`🎵 연주 공+${Math.round(songPct * 100)}%/3초`);
+  out.details.push(...auraSrc);
   return out;
 }
 function crewStats(run, u) {
@@ -13341,8 +13358,7 @@ function mkUnit(B, team, type, s, x, y, extra) {
 /* 9.7: 목표 둘레 자리. 작은 상대 7자리, 큰 상대 10자리. 자리는 한 명씩만 맡는다 */
 function slotPos(B, u, tg, reach) {
   const N = tg.big ? CFG.ringBig : CFG.ring;
-  const minR = (Math.max(4, u.rad || 0) + Math.max(4, tg.rad || 0) + (tg.big ? 10 : 4)) * CFG.unitSc;
-  const r = Math.min(reach - 0.4, Math.max(reach - 1.2, minR));
+  const r = Math.max(10, reach - 2.5);   // 12/05 사거리 안쪽 2.5px에 안정 정착 → 사거리 경계 진동 원천 차단
   if (!B.slots) B.slots = {};
   let m = B.slots[tg.uid]; if (!m) m = B.slots[tg.uid] = {};
   // 자리를 맡은 유닛이 죽었거나 다른 상대로 바꾸었으면 비운다
@@ -14542,7 +14558,7 @@ function stepBattle(B, dt) {
       if (sp) { gx = sp.x; gy = sp.y; stop = 1; }
       else { const a = Math.atan2(u.y - tg.y, u.x - tg.x); gx = tg.x + Math.cos(a) * (reach - 1); gy = tg.y + Math.sin(a) * (reach - 1) * 0.95; stop = 1; u.retT = Math.min(u.retT, 0.3); }   // 10.3.1: 자리가 없어도 서서 기다리지 않고 다가가 싸운다 (벽 쪽 자리가 빠져 보스 옆에 서 있기만 하던 것)
     }
-    const inRange = d <= reach + 1.2;
+    const inRange = d <= reach + 1.8;
     if (u.skT != null || true) { if (u.skT != null) u.skT -= dt; if (!u.summoned && trySkill(B, u, us)) continue; }   // 10.1 상황 기술
     if (inRange && u.cdT <= 0) { attack(B, u, tg); u.cdT = Math.max(u.cdMin || 0, u.cd * (0.9 + 0.2 * B.rng()) / (1 + B.haste[u.team] + (u.hasteT > B.t ? u.hasteK || 0 : 0) + (u.lastStand ? COMEBACK.lsHaste : 0))); }   // 11/29 함대 결속·대항해의 함성 공속 + 12/01 최후의 발악 공속
     let dvx = 0, dvy = 0;
@@ -14584,30 +14600,34 @@ function stepBattle(B, dt) {
       for (let j = i + 1; j < us.length; j++) {
         const b = us[j]; if (!b.alive) continue;
         const ra = Math.max(4, a.rad || 0), rb = Math.max(4, b.rad || 0);
-        const bodyMin = (ra + rb + (a.big || b.big ? 14 : 6)) * CFG.unitSc;
+        const bodyMin = (ra + rb + (a.big || b.big ? 10 : 4)) * CFG.unitSc;
         const min = a.team === b.team
           ? ((a.team === 1 ? CFG.foeGap : a.kind !== 'melee' || b.kind !== 'melee' ? 9 : CFG.gapMelee) + a.rad + b.rad) * CFG.unitSc
           : bodyMin;
-        let dx = b.x - a.x, dy = (b.y - a.y) * (a.team === b.team ? 1.12 : 1.55);
+        let dx = b.x - a.x, dy = (b.y - a.y) * (a.team === b.team ? 1.15 : 1.5);
         if (Math.abs(dx) > min || Math.abs(dy) > min) continue;
         let d = Math.hypot(dx, dy);
         if (d >= min) continue;
         if (d < 0.01) { dx = (i % 2 ? 0.3 : -0.3); dy = (j % 2 ? 1 : -1); d = 1; }
-        const push = (min - d) * (a.team === b.team && d < min * 0.85 ? 0.24 : 0.15);   // 12/05 같은 편 근접이 겹치면 빠르게 위/아래로 벌림
+        const push = (min - d) * 0.14;   // 12/05 부드러운 감쇠 분리 (앞뒤 진동 방지)
         // 싸우고 있는(멈춰 선) 유닛은 거의 밀리지 않는다. 걸어오는 쪽이 비켜 선다
-        const wt = (u) => (u.big ? 0.15 : 0.5) * (u.moving ? 1 : CFG.standPush);   // 10.0.3: 서서 싸우는 같은 편도 겹치면 조금씩 벌어진다
+        const wt = (u) => (u.big ? 0.15 : 0.5) * (u.moving ? 1 : CFG.standPush);
         let wa = wt(a), wb = wt(b);
         if (a.team !== b.team) {
-          // 12/05 보스·근접 유닛 몸통 겹침 방지: 최소 몸통 거리 안으로 파고들지 못하게 강하게 분리
-          const bPush = (bodyMin - d) * 0.92;
-          const wa2 = a.big && !b.big ? 0.12 : !a.big && b.big ? 0.88 : 0.5;
+          // 12/05 적과의 몸통 겹침 방지: 사거리 안쪽에서 부드럽게 분리 (과도한 반발 진동 방지)
+          const bPush = (bodyMin - d) * 0.42;
+          const wa2 = a.big && !b.big ? 0.15 : !a.big && b.big ? 0.85 : 0.5;
           const wb2 = 1 - wa2;
           a.x -= (dx / d) * bPush * wa2; a.y -= (dy / d) * bPush * wa2 * 0.35;
           b.x += (dx / d) * bPush * wb2; b.y += (dy / d) * bPush * wb2 * 0.35;
           continue;
         }
-        a.x -= (dx / d) * push * wa; a.y -= (dy / d) * push * wa;
-        b.x += (dx / d) * push * wb; b.y += (dy / d) * push * wb;
+        // 12/05 같은 편 겹침은 주로 위/아래(Y축)로 벌려 X축 사거리 밖으로 밀려나며 흔들리지 않게!
+        const syDir = Math.abs(dy) < 1.5 ? (a.uid < b.uid ? 1 : -1) : Math.sign(dy);
+        const px = (dx / d) * push * 0.25;
+        const py = (Math.abs(dy) < 1.5 ? syDir * push * 0.85 : (dy / d) * push * 0.95);
+        a.x -= px * wa; a.y -= py * wa;
+        b.x += px * wb; b.y += py * wb;
       }
       if (a.y < 3) a.y = 3; if (a.y > B.H - 3) a.y = B.H - 3;
       const xmin = a.team === 0 ? 14 : 6; if (a.x < xmin) a.x = xmin; if (a.x > B.W - 6 && !a.reserve) a.x = B.W - 6;
@@ -16035,7 +16055,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205q';
+const GAME_VER = 'v2.1205r';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -18204,12 +18224,18 @@ function drawStars(g, n, x, y) {
 function renderDeckZones(g) {
   const bc = benchCrew().length;
   g.save();
-  // 대기 구역 바닥 살짝 어둡게 깔아 출전 갑판과 한눈에 구분
-  g.fillStyle = bc ? 'rgba(8, 16, 26, .24)' : 'rgba(8, 16, 26, .10)';
+  // 대기 구역 바닥 살짝 어둡게 깔아 출전 갑판과 한눈에 구분 (+ 12/05 드래그 교대 하이라이트)
+  const dragBenchIn = drag?.moved && !drag.target && drag.toBench;
+  const dragFieldIn = drag?.moved && !drag.target && drag.toField;
+  g.fillStyle = dragBenchIn ? 'rgba(90, 175, 255, .28)' : bc ? 'rgba(8, 16, 26, .24)' : 'rgba(8, 16, 26, .10)';
   g.fillRect(2, FLOOR + 1, 48, 105);
+  if (dragFieldIn) {
+    g.fillStyle = 'rgba(255, 215, 95, .14)';
+    g.fillRect(53, FLOOR + 1, 102, 105);
+  }
   // 세로 점선 경계 (x = 51)
-  g.strokeStyle = bc ? 'rgba(155, 212, 255, .48)' : 'rgba(210, 224, 235, .20)';
-  g.lineWidth = 1;
+  g.strokeStyle = (dragBenchIn || dragFieldIn) ? 'rgba(255, 224, 120, .9)' : bc ? 'rgba(155, 212, 255, .48)' : 'rgba(210, 224, 235, .20)';
+  g.lineWidth = (dragBenchIn || dragFieldIn) ? 1.5 : 1;
   g.setLineDash([3, 3]);
   g.beginPath(); g.moveTo(51.5, FLOOR + 2); g.lineTo(51.5, FLOOR + 105); g.stroke();
   g.setLineDash([]);
@@ -20089,7 +20115,11 @@ function renderDecide() {
   if (synRow && synTxt && run) {
     const sq = SL.squadSynergy(run);
     synRow.classList.toggle('on', sq.tags.length > 0);
-    synTxt.textContent = sq.tags.length ? sq.tags.join(' · ') : '3역할·조합 편성 시 시너지 발동';
+    synTxt.textContent = sq.tags.length ? sq.tags.join(' · ') : '3역할·조합·오라 선원 출전 시 버프 발동';
+    synRow.title = sq.details && sq.details.length
+      ? '현재 적용 중인 팀 시너지 · 선원 오라:\n' + sq.details.join('\n')
+      : '전열·원거리·지원 편성이나 별의 항해사·북잡이 같은 오라 선원을 출전시키면 여기에서 적용 버프를 확인할 수 있습니다.';
+    synRow.style.cursor = sq.details && sq.details.length ? 'help' : '';
   }
   $('#potVal').textContent = Math.round(potShown);
   { const tx = SL.trophyXp(run), lab = $('#rowPot .lab');   // 10.4 전리품 경험치
@@ -23688,12 +23718,18 @@ fcv.addEventListener('pointermove', (e) => {
     if (drag.pointerId !== e.pointerId || drag.pick) return;
     if (!drag.moved && Math.hypot(p.x - drag.sx, p.y - drag.sy) > 3) drag.moved = true;
     if (drag.moved) {
-      // 11/28 구우 님: 끌어서 다른 선원 발밑 원에 놓으면 합성, 출전 선원이 빈 곳이면 자리 이동. 대기 선원은 출전 선원 위로 끌어 합치기
+      // 11/28+12/05: 다른 선원 위 = 합성, 대기→출전(x>=54) 빈 곳 = 즉시 출전 교대, 출전→대기(x<54) 빈 곳 = 즉시 대기석 이동
       drag.target = crewAction ? null : mergeTargetAt(p, drag.key);
+      drag.toBench = false; drag.toField = false;
       if (drag.target) { drag.landing = null; drag.cursor = null; }
       else if (drag.bench) {
         drag.landing = null;
+        drag.toField = p.x >= 54;
         drag.cursor = { x: clamp(p.x, 8, FW - 8), y: clamp(p.y + 4, 6, 104) };
+      } else if (p.x < 54 && run.crew.length > SL.capOf(run)) {
+        drag.landing = null;
+        drag.toBench = true;
+        drag.cursor = { x: clamp(p.x, 8, 50), y: clamp(p.y + 4, 6, 104) };
       } else {
         drag.cursor = null;
         const pos = crewDropPosition(p), vr = visibleRun();
@@ -23733,8 +23769,10 @@ const dragTip = (() => { const t = document.createElement('div'); t.id = 'dragTi
 function showDragTip(e, target) {
   if (!e) { dragTip.hidden = true; return; }
   const t = target && findCrewKey(target), hm = t && drag ? mergeHint(drag.key, target) : null;
-  dragTip.textContent = !t ? (drag?.bench ? '선원 위에 놓아 합치기' : '자리 이동') : hm && hm.kind === 'combo' ? `조합 → ${hm.text}` : `${hm ? hm.text : '합성'} → ${(SL.evoOf(t) || SL.CREW[t.type]).name}`;
-  dragTip.className = !t ? 'move' : hm && hm.kind === 'combo' ? 'combo' : 'merge';
+  dragTip.textContent = !t
+    ? (drag?.toField ? '⚔ 놓아서 바로 출전 교대!' : drag?.toBench ? '↩ 놓아서 대기석으로 이동!' : drag?.bench ? '출전 갑판으로 끌어 합류 · 선원 위=합성' : '자리 이동 (왼쪽 대기석으로 끌면 교대)')
+    : hm && hm.kind === 'combo' ? `조합 → ${hm.text}` : `${hm ? hm.text : '합성'} → ${(SL.evoOf(t) || SL.CREW[t.type]).name}`;
+  dragTip.className = !t ? (drag?.toField || drag?.toBench ? 'combo' : 'move') : hm && hm.kind === 'combo' ? 'combo' : 'merge';
   dragTip.style.left = (e.clientX + 14) + 'px'; dragTip.style.top = (e.clientY - 30) + 'px';
   dragTip.hidden = false;
 }
@@ -23839,7 +23877,30 @@ function endDrag(e) {
     }
     else if (d.moved || Math.hypot(p.x - d.sx, p.y - d.sy) > 3) {
       const u = findCrewKey(d.key);
-      if (!crewAction && u && run.crew.indexOf(u) < SL.capOf(run)) {
+      const cap = SL.capOf(run), idx = u ? run.crew.indexOf(u) : -1;
+      if (!crewAction && u && idx >= cap && p.x >= 54) {
+        // 12/05 대기석 선원을 출전 갑판 빈 곳으로 꺼내면 즉시 출전 합류 (가까운 출전 선원과 자연 교대!)
+        let bestI = cap - 1, bd = 1e9;
+        for (let i = 0; i < cap; i++) {
+          const dv = pv.get('c' + run.crew[i].id);
+          const dd = dv ? Math.hypot(dv.x - p.x, dv.y - p.y) : 999;
+          if (dd < bd) { bd = dd; bestI = i; }
+        }
+        const outU = run.crew[bestI];
+        run.crew[bestI] = u; run.crew[idx] = outU;
+        u.pos = crewDropPosition(p); delete outU.pos;
+        pinKey = d.key; crewNote = ''; sfx('place');
+        floatNum(`⚔ ${(SL.evoOf(u) || SL.CREW[u.type]).name} 출전 합류!`, fieldStage(u.pos.x, u.pos.y, 24), '#ffe066');
+        afterChange();
+      } else if (!crewAction && u && idx >= 0 && idx < cap && p.x < 54 && run.crew.length > cap) {
+        // 12/05 출전 선원을 왼쪽 대기석으로 넣으면 대기 선원과 즉시 교대!
+        const inU = run.crew[cap];
+        run.crew[idx] = inU; run.crew[cap] = u;
+        if (u.pos) inU.pos = { ...u.pos }; delete u.pos;
+        pinKey = 'c' + inU.id; crewNote = ''; sfx('place');
+        floatNum(`⇄ ${(SL.evoOf(inU) || SL.CREW[inU.type]).name} 교대 출전!`, fieldStage(96, 52, 24), '#8be8d8');
+        afterChange();
+      } else if (!crewAction && u && idx >= 0 && idx < cap) {
         u.pos = crewDropPosition(p);
         pinKey = d.key; crewNote = ''; sfx('place'); afterChange();
       }
@@ -23894,6 +23955,12 @@ $('#slot').addEventListener('click', doPull);
 $('#btnSail').addEventListener('click', doSail);
 $('#btnReward').addEventListener('click', openHeldReward);
 $('#btnForge').addEventListener('click', openForge);
+$('#rowSyn').addEventListener('click', () => {
+  if (!run) return;
+  const sq = SL.squadSynergy(run);
+  const txt = sq.details && sq.details.length ? sq.details.join('\n') : '적용 중인 시너지·오라가 아직 없습니다';
+  tip('syn', txt.replace(/\n/g, '<br>'), $('#rowSyn'));
+});
 $('#btnDebt').addEventListener('click', () => { if (phase !== 'prep' || busy || !modal.hidden || !run || run.result) return; sfx('uiClick'); ledgerScreen(true); });
 $('#btnBenchToggle').addEventListener('click', () => { benchFolded = !benchFolded; sfx('uiClick'); renderCrewTools(); });
 // 11/28 자동 분배 세 버튼: 마우스를 올리거나 포커스하면 받는 선원 머리 위에 미리보기, 떼거나 누르면 바로 지운다
