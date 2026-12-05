@@ -10490,8 +10490,8 @@ const COMBOS = {
     ab: { hpMul: 1.4, atkMul: 1.3, cleave: 16 }, cmk: { can: 4 } },
   harpoon: { pair: ['net', 'gun'], base: 'gun', name: '작살 포수', d: '· 작살이 적을 꿰뚫는다\n· 맞은 자리 주변 적을 그물로 2초 묶는다 (공격 40% 느려짐)\n· 공격 +50% · 관통탄 II, 그물 III',
     ab: { atkMul: 1.5, rangeAdd: 20 }, cmk: { gun: 2, net: 3 } },
-  witch: { pair: ['cook', 'curse'], base: 'cook', name: '마녀 요리사', d: '· 저주 수프로 다친 동료 3명을 고친다\n· 고친 동료는 3초 동안 공격 +15%\n· 쓰러지면 한 번 망령으로 되살아남 (체력 50%) · 우리 편 공격 +10%',
-    ab: { healN: 3, aura: 0.1, hpMul: 1.3, revive: 0.5 }, cmk: { cook: 5, curse: 3 } },
+  witch: { pair: ['cook', 'curse'], base: 'cook', name: '마녀 요리사', d: '· 저주 수프로 다친 동료 3명 치유 + 3초간 공격 +18%\n· 전투 중 1회, 쓰러진 아군을 체력 50%로 즉시 부활!\n· 우리 편 공격 +12% · 치유 속도 +15%',
+    ab: { healN: 3, aura: 0.12, cdMul: 0.85, fieldRevive: 0.5 }, cmk: { cook: 5 } },
   thief: { pair: ['monk', 'nav'], base: 'monk', name: '보물 도둑', d: '· 적 뒷줄로 뛰어든다\n· 적을 쓰러뜨릴 때마다 판돈 +8 강탈\n· 공격 +30% · 지도 V, 원숭이 II',
     ab: { atkMul: 1.3 }, cmk: { nav: 5, monk: 2 } },
   cannoneer: { pair: ['can', 'gun'], base: 'can', name: '화포 명사수', d: '· 멀리서 큰 폭탄을 쏜다\n· 세 번째 공격마다 관통 탄환 2발을 함께 쏜다\n· 공격 +38% · 화약 III, 쌍칼 II',
@@ -10502,26 +10502,26 @@ const COMBOS = {
     ab: { guard: 0.35, hpMul: 1.5 }, cmk: { anc: 4, net: 4 } },
   // 12/01 QA G1 새 조합 13개 (바탕 선원의 기술 + 짝의 공통 능력)
   // 12/05 QA: 조합 ab도 addAb 규칙으로 더한다 → AB_MAX 칸(독·산탄·노래·성장·구조·불 기름·표식 등)은 '큰 쪽'이라 더할 몫이 아니라 최종 값으로 적는다
-  war_drum: { pair: ['drum', 'anc'], base: 'drum', name: '전쟁 북 갑판장', d: '· 북소리로 우리 편 공격 속도 +20%, 공격 +6%\n· 받는 피해 -15%\n· 체력 +40% · 닻 III',
-    ab: { auraSpd: 0.08, aura: 0.06, hpMul: 1.4, guard: 0.15 }, cmk: { anc: 3 } },
+  war_drum: { pair: ['drum', 'anc'], base: 'drum', name: '전쟁 북 갑판장', d: '· 북소리로 모든 아군 공격 속도 +16%, 공격 +10%\n· 철벽 박자: 모든 아군 받는 피해 -12%!\n· 닻 III 타고남',
+    ab: { auraSpd: 0.16, aura: 0.1, auraGuard: 0.12 }, cmk: { anc: 3 } },
   whaler: { pair: ['harp', 'net'], base: 'harp', name: '고래잡이 작살단', d: '· 뒷줄을 노리는 작살이 맞은 적을 2초 묶는다 (공격 40% 느려짐)\n· 큰 적에게 피해 더\n· 공격 +50% · 그물 III',
     ab: { atkMul: 1.5, slow: 2, slowPow: 0.4, slayer: 0.2 }, cmk: { net: 3 } },
   shieldblade: { pair: ['shld', 'cut'], base: 'shld', name: '방패 검사', d: '· 방패로 막으며 옆의 적까지 함께 벤다\n· 공격 +40%\n· 체력 +30% · 받는 피해 -10% · 쌍칼 III',
     ab: { cleave: 14, atkMul: 1.4, hpMul: 1.3, guard: 0.1 }, cmk: { cut: 3 } },
-  poison_pot: { pair: ['pois', 'cook'], base: 'pois', name: '독솥 요리사', d: '· 독이 더 진하다 (독 피해 +45%)\n· 준 피해의 20% 회복\n· 체력 +30% · 양념 III',
-    ab: { poison: 2.2, leech: 0.2, hpMul: 1.3 }, cmk: { cook: 3 } },
+  poison_pot: { pair: ['pois', 'cook'], base: 'pois', name: '독솥 요리사', d: '· 독 피해 +45% + 독 걸린 적 사망 시 주변으로 독 전염!\n· 3초마다 가장 다친 동료 2명 해독 치유\n· 양념 III 타고남',
+    ab: { poison: 2.2, poisonSpread: 28, healer: 3, healN: 2 }, cmk: { cook: 3 } },
   twin_guns: { pair: ['twin', 'gun'], base: 'twin', name: '쌍권총 형제', d: '· 둘이 함께 싸우며 권총을 곁들인다\n· 공격 +50%\n· 치명타 +10% · 관통탄 III',
     ab: { atkMul: 1.5, crit: 0.1 }, cmk: { gun: 3 } },
   lucky_monkey: { pair: ['jack', 'monk'], base: 'jack', name: '행운의 원숭이 도박꾼', d: '· 적을 쓰러뜨릴 때마다 판돈 +5\n· 판돈이 클수록 세다\n· 공격 +30% · 치명타 +10% · 원숭이 III',
     ab: { loot: 5, atkMul: 1.3, crit: 0.1 }, cmk: { monk: 3 } },
   cursed_duelist: { pair: ['fencer', 'curse'], base: 'fencer', name: '저주받은 결투가', d: '· 큰 적에게 결투를 건다\n· 쓰러지면 한 번 되살아남 (체력 50%)\n· 준 피해의 15% 회복 · 공격 +40% · 망령 III',
     ab: { reviveN: 1, reviveHp: 0.5, atkMul: 1.4, leech: 0.15 }, cmk: { curse: 3 } },
-  grapeshot: { pair: ['buckshot', 'can'], base: 'buckshot', name: '산탄 포격수', d: '· 산탄이 더 넓게 퍼진다\n· 공격 +40%\n· 화약 III',
+  grapeshot: { pair: ['buckshot', 'can'], base: 'buckshot', name: '산탄 포격수', d: '· 산탄이 더 넓게 퍼지며 맞은 적에게 화약 점화(사망 시 연쇄 폭발)\n· 공격 +40%\n· 화약 III',
     ab: { atkMul: 1.4, splash: 18 }, cmk: { can: 3 } },
   coral_wall: { pair: ['coral', 'shld'], base: 'coral', name: '산호 성벽', d: '· 싸울수록 더 단단해진다 (더 빨리 자란다)\n· 받는 피해 -20%\n· 체력 +50%',
     ab: { growth: 0.12, guard: 0.2, hpMul: 1.5 } },
-  rescue_team: { pair: ['surg', 'rope'], base: 'surg', name: '구조선 의무대', d: '· 쓰러진 동료를 체력 45%로 일으킨다\n· 밧줄잡이처럼 다친 동료를 뒤로 끌어낸다\n· 체력 +30%',
-    ab: { fieldRevive: 0.45, hpMul: 1.3, rescueThreshold: 0.43 } },
+  rescue_team: { pair: ['surg', 'rope'], base: 'surg', name: '구조선 의무대', d: '· 전투 중 1회, 쓰러진 동료를 체력 50%로 즉시 부활!\n· 체력 45% 이하 위험한 동료를 후열로 끌어와 보호\n· 3.2초마다 가장 다친 동료 응급 치료',
+    ab: { fieldRevive: 0.5, rescueThreshold: 0.45, healer: 3.2 } },
   pirate_band: { pair: ['bard', 'drum'], base: 'bard', name: '해적 악단', d: '· 노래가 더 힘차다 (우리 편 공격이 더 오른다)\n· 북 장단으로 우리 편 공격 속도 +8%\n· 음유시인 노래 + 북잡이 장단',
     ab: { song: 0.05, auraSpd: 0.08 } },
   plague_alch: { pair: ['alch', 'pois'], base: 'alch', name: '역병 연금술사', d: '· 동료 무기에 더 센 불 기름을 바른다\n· 자기 탄에도 독이 묻는다\n· 불 기름 +40%',
@@ -10531,7 +10531,7 @@ const COMBOS = {
   // 12/02 조합 2차 11개
   star_guide: { pair: ['lookout', 'nav'], base: 'lookout', name: '별빛 길잡이', d: '· 표적을 6초 동안 찍어 둔다 (받는 피해 +20%)\n· 적을 쓰러뜨릴 때마다 판돈 +4\n· 공격 +30% · 지도 III',
     ab: { spotTime: 6, loot: 4, atkMul: 1.3 }, cmk: { nav: 3 } },
-  blast_harpoon: { pair: ['harp', 'can'], base: 'harp', name: '폭약 작살수', d: '· 뒷줄을 노리는 작살이 박힌 자리에서 터진다 (둘레 적도 맞음)\n· 큰 적에게 피해 더\n· 공격 +40% · 화약 III',
+  blast_harpoon: { pair: ['harp', 'can'], base: 'harp', name: '폭약 작살수', d: '· 뒷줄을 노리는 작살이 폭발 + 화약 점화(사망 시 연쇄 폭발)\n· 큰 적에게 피해 더\n· 공격 +40% · 화약 III',
     ab: { splash: 12, atkMul: 1.4, slayer: 0.1 }, cmk: { can: 3 } },
   twin_blades: { pair: ['twin', 'cut'], base: 'twin', name: '쌍칼 형제', d: '· 둘이 함께 옆의 적까지 벤다\n· 준 피해의 10% 회복\n· 공격 +40% · 쌍칼 III',
     ab: { cleave: 14, atkMul: 1.4, leech: 0.1 }, cmk: { cut: 3 } },
@@ -10545,11 +10545,11 @@ const COMBOS = {
     ab: { growth: 0.12, leech: 0.15, hpMul: 1.4 }, cmk: { cook: 3 } },
   anchor_rope: { pair: ['rope', 'anc'], base: 'rope', name: '닻줄 구조대', d: '· 다친 동료를 더 일찍 뒤로 끌어낸다\n· 받는 피해 -10%\n· 체력 +30% · 닻 III',
     ab: { rescueThreshold: 0.53, guard: 0.1, hpMul: 1.3 }, cmk: { anc: 3 } },
-  field_hospital: { pair: ['surg', 'cook'], base: 'surg', name: '야전 병원', d: '· 쓰러진 동료를 체력 40%로 일으킨다\n· 우리 편 공격 +4%\n· 체력 +30% · 양념 III',
-    ab: { fieldRevive: 0.4, aura: 0.04, hpMul: 1.3 }, cmk: { cook: 3 } },
-  monkey_troupe: { pair: ['bard', 'monk'], base: 'bard', name: '원숭이 광대단', d: '· 노래가 더 힘차다 (우리 편 공격이 더 오른다)\n· 우리 편 공격 속도 +5% · 쓰러뜨릴 때마다 판돈 +3\n· 원숭이 III',
-    ab: { song: 0.05, auraSpd: 0.05, loot: 3 }, cmk: { monk: 3 } },
-  powder_store: { pair: ['alch', 'can'], base: 'alch', name: '불꽃 화약고', d: '· 동료 무기에 더 센 불 기름을 바른다\n· 자기 탄이 맞은 자리에서 터진다\n· 공격 +30% · 화약 III',
+  field_hospital: { pair: ['surg', 'cook'], base: 'surg', name: '야전 병원', d: '· 전투 중 1회, 쓰러진 동료를 체력 55%로 즉시 부활!\n· 2.6초마다 가장 다친 동료 2명 지속 치료\n· 우리 편 공격 +8% · 양념 III',
+    ab: { fieldRevive: 0.55, healer: 2.6, healN: 2, aura: 0.08 }, cmk: { cook: 3 } },
+  monkey_troupe: { pair: ['bard', 'monk'], base: 'bard', name: '원숭이 광대단', d: '· 3초마다 아군 공격 +6% (최대 4중첩)\n· 모든 아군 공격 속도 +14%\n· 출전 승리 시 판돈 +15% 보너스!',
+    ab: { song: 0.06, auraSpd: 0.14, potExtra: 0.15 }, cmk: { monk: 3 } },
+  powder_store: { pair: ['alch', 'can'], base: 'alch', name: '불꽃 화약고', d: '· 동료 무기에 더 센 불 기름을 바른다\n· 자기 탄이 폭발 + 화약 점화(사망 시 연쇄 폭발)\n· 공격 +30% · 화약 III',
     ab: { fireCoat: 1.0, splash: 8, atkMul: 1.3 }, cmk: { can: 3 } },
 };
 const COMBO_LV = [EVO_LV[0], EVO_LV[0]];   // 11/29 구우 님 확정: 둘 다 Lv3 이상 + 특화(branch) 선택 완료 시에만 특수 조합 (Lv3 미만은 재료로 소비)
@@ -13047,7 +13047,7 @@ function squadSynergy(run) {
   const dep = run.crew.slice(0, capOf(run));
   if (!dep.length) return out;
   const roles = new Set();
-  let fronts = 0, combos = 0, auraAtk = 0, auraSpd = 0, potPct = 0, songPct = 0;
+  let fronts = 0, combos = 0, auraAtk = 0, auraSpd = 0, auraGuard = 0, potPct = 0, songPct = 0;
   const auraSrc = [];
   for (const u of dep) {
     const rg = roleOf(u.type);
@@ -13057,6 +13057,7 @@ function squadSynergy(run) {
     const ab = crewAb(u), nm = (evoOf(u) || CREW[u.type]).name;
     if (ab.aura) { auraAtk += ab.aura; auraSrc.push(`✨ ${nm}: 모든 선원 공격 +${Math.round(ab.aura * 100)}%`); }
     if (ab.auraSpd) { auraSpd += ab.auraSpd; auraSrc.push(`🥁 ${nm}: 모든 선원 공속 +${Math.round(ab.auraSpd * 100)}%`); }
+    if (ab.auraGuard) { auraGuard += ab.auraGuard; auraSrc.push(`🛡️ ${nm}: 모든 선원 받는 피해 -${Math.round(ab.auraGuard * 100)}%`); }
     if (ab.potBonus || ab.potExtra) {
       const pp = (ab.potBonus ? 0.15 + 0.05 * Math.max(0, (u.level || 1) - 1) : 0) + (ab.potExtra || 0);
       potPct += pp; auraSrc.push(`🪙 ${nm}: 승리 시 판돈 +${Math.round(pp * 100)}%`);
@@ -13080,6 +13081,7 @@ function squadSynergy(run) {
   }
   if (auraAtk > 0) out.tags.push(`✨ 오라 공+${Math.round(auraAtk * 100)}%`);
   if (auraSpd > 0) out.tags.push(`🥁 오라 공속+${Math.round(auraSpd * 100)}%`);
+  if (auraGuard > 0) out.tags.push(`🛡️ 오라 방어+${Math.round(auraGuard * 100)}%`);
   if (potPct > 0) out.tags.push(`🪙 판돈+${Math.round(potPct * 100)}%`);
   if (songPct > 0) out.tags.push(`🎵 연주 공+${Math.round(songPct * 100)}%/3초`);
   out.details.push(...auraSrc);
@@ -13296,10 +13298,10 @@ function makeBattle(run, o) {
       }
     } else if (fogMul && u.kind !== 'melee') u.range *= fogMul;
   }
-  let aura = 0, auraSpd = 0;
-  for (const u of B.units) if (u.team === 0 && u.ab) { aura += u.ab.aura || 0; auraSpd += u.ab.auraSpd || 0; }
-  // v2: 선원의 공격 오라는 crewStats의 합연산 버킷에 이미 들어 있다. 여기서는 같이 싸우는 해골 대장(ally)에게만 곱한다
-  if (aura || auraSpd) for (const u of B.units) if (u.team === 0) { if (u.ally) u.atk *= 1 + aura; u.cd /= 1 + auraSpd; }
+  let aura = 0, auraSpd = 0, auraGuard = 0;
+  for (const u of B.units) if (u.team === 0 && u.ab) { aura += u.ab.aura || 0; auraSpd += u.ab.auraSpd || 0; auraGuard += u.ab.auraGuard || 0; }
+  // v2: 선원의 공격 오라는 crewStats의 합연산 버킷에 이미 들어 있다. 여기서는 같이 싸우는 해골 대장(ally)·공속·방어 오라를 반영
+  if (aura || auraSpd || auraGuard) for (const u of B.units) if (u.team === 0) { if (u.ally) u.atk *= 1 + aura; if (auraSpd) u.cd /= 1 + auraSpd; if (auraGuard) u.guard = Math.min(GUARD_MAX, (u.guard || 0) + auraGuard); }
   for (const u of B.units) if (u.cdMin && u.cd < u.cdMin) u.cd = u.cdMin;   // 12/05 QA: 공격 속도 오라까지 더한 뒤에도 공격 간격 바닥
   // 12/01 보조·힐러 필수 전투: 심연 독기(초당 최대 체력 %) + 저주 낙인. 지원 선원(요리사·외과의·항해사·음유시인·연금술사·북잡이)이
   // 레벨·진화할수록 독기 정화(ward)·아군 피해 감소(guard)·치유량(healPow)이 오르고, 낙인을 지우며 보호막을 건다
@@ -13609,16 +13611,17 @@ const MY_SKILL = {
     return { k: 'guard', name: '밧줄 구조', x, y, x1: u.x, y1: u.y, id2: a.uid, cd: 9 };
   },
   surg(B, u) {
-    if (u.fieldRevived) return null;
+    if (u.fieldRevived || !(u.ab && u.ab.fieldRevive)) return null;
+    // 12/05 후열 힐러(마녀 요리사·야전 병원·외과의)도 전열 아군을 확실히 살릴 수 있게 소생 사거리 92 → 180px 확장
     const target = B.units.filter((o) => !o.alive && o.team === u.team && o.ref != null && !o.reserve
-      && !o.fieldRescued && o.diedAt != null && dist(o, u) <= 92).sort((a, b) => b.diedAt - a.diedAt)[0];
+      && !o.fieldRescued && o.diedAt != null && dist(o, u) <= 180).sort((a, b) => b.diedAt - a.diedAt)[0];
     if (!target) return null;
     u.fieldRevived = true; target.fieldRescued = true; target.alive = true; target.revived = true;
     target.hp = target.maxHp * u.ab.fieldRevive; target.retT = 0;
     target.cdT = Math.max(0.35, target.cdT);
     feat(u, 'heal', target.hp);
     ev(B, { t: 'revive', id: target.uid, x: target.x, y: target.y });
-    return { k: 'heal', name: '응급 소생', x: u.x, y: u.y, tx: target.x, ty: target.y, id2: target.uid, cd: 90 };
+    return { k: 'heal', name: u.combo === 'witch' ? '망령 소생!' : '응급 소생', x: u.x, y: u.y, tx: target.x, ty: target.y, id2: target.uid, cd: u.combo === 'witch' ? 5 : 90 };
   },
   bard(B, u) {
     if (B.t < (B.songNext || 3) || (B.songCount || 0) >= 4) return null;
@@ -13744,8 +13747,12 @@ const MY_SKILL = {
 };
 function trySkill(B, u, us) {
   if ((u.skT = (u.skT == null ? 1.5 + B.rng() * 1.5 : u.skT)) > 0) return false;
-  if (u.team === 0 && MY_SKILL[u.type] && !u.ally) {
-    const r = MY_SKILL[u.type](B, u);
+  if (u.team === 0 && !u.ally) {
+    // 12/05 마녀 요리사(cook)·구조선 의무대(surg) 등 조합이 얻은 아군 부활(fieldRevive) · 밧줄 구조(rescueThreshold)도 실제 발동!
+    let r = null;
+    if (u.ab && u.ab.fieldRevive && !u.fieldRevived) r = MY_SKILL.surg(B, u);
+    if (!r && u.ab && u.ab.rescueThreshold && u.type !== 'rope') r = MY_SKILL.rope(B, u);
+    if (!r && MY_SKILL[u.type]) r = MY_SKILL[u.type](B, u);
     if (r) {
       // 10.4: 뛰어든 자리가 전장 밖이면 안으로 (올가 x=288, 핍 x=-2가 나왔다)
       const lo = u.team === 0 ? 14 : 6; u.x = Math.max(lo, Math.min(B.W - 6, u.x)); u.y = Math.max(3, Math.min(B.H - 3, u.y));
@@ -14075,7 +14082,7 @@ const COMBO_FX = {
   harpoon: { r: 26, slow: 2, slowF: 0.6, cd: 2 },
   thief: { loot: 8 },
   wall: { r: 28, slow: 2, slowF: 0.6, cd: 2.5 },
-  witch: { buff: 3, atk: 0.15 },
+  witch: { buff: 3, atk: 0.18 },
 };
 function comboSlow(o, t, f) { o.slowF = o.slowT > 0 ? Math.min(o.slowF || 1, f) : f; o.slowT = Math.max(o.slowT || 0, t); }
 function comboShot(B, u, tg, F, delay) {
@@ -14511,15 +14518,16 @@ function stepBattle(B, dt) {
       const pierce = p.pierce != null ? p.pierce : p.src.pierce, pm = p.mul || 1;   // 11/29 조합 탄(p.combo)은 저마다 관통 수·배율
       if (p.tg.alive || pierce) {
         const tx = p.tg.x, ty = p.tg.y;
-        if (p.tg.alive) { damage(B, p.src, p.tg, p.src.atk * pm, false); if (!p.combo && !p.tier) { markHit(B, p.src, p.tg, p.x0, p.y0); if (p.src.combo) comboOnShotHit(B, p.src, p.tg); } }   // 11/29 각성 탄(p.tier)도 문신·조합 효과는 다시 걸지 않는다
+        const isIgniteShot = p.src.team === 0 && (p.src.combo === 'grapeshot' || p.src.combo === 'blast_harpoon' || p.src.combo === 'powder_store');
+        if (p.tg.alive) { if (isIgniteShot) applyIgnite(B, p.src, p.tg); damage(B, p.src, p.tg, p.src.atk * pm, false); if (!p.combo && !p.tier) { markHit(B, p.src, p.tg, p.x0, p.y0); if (p.src.combo) comboOnShotHit(B, p.src, p.tg); } }   // 11/29 각성 탄(p.tier)도 문신·조합 효과는 다시 걸지 않는다
         if (pierce) {
           const dx = tx - p.x0, dy = ty - p.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, hits = [];
           for (const o of B.units) { if (!o.alive || o.team === p.src.team || o === p.tg) continue; const px = o.x - tx, py = o.y - ty, al = px * ux + py * uy, sd = Math.abs(px * uy - py * ux); if (al > 0 && al < 90 && sd < 6 + o.rad) hits.push([al, o]); }
           hits.sort((a, b) => a[0] - b[0]); const hs = hits.slice(0, pierce).map((h) => h[1]);
           ev(B, { t: 'pierce', x0: tx, y0: ty, x1: hs.length ? hs[hs.length - 1].x : tx + ux * 40, y1: hs.length ? hs[hs.length - 1].y : ty + uy * 40, team: p.src.team });
-          for (const o of hs) damage(B, p.src, o, p.src.atk * 0.7 * pm, false, true);
+          for (const o of hs) { if (isIgniteShot) applyIgnite(B, p.src, o); damage(B, p.src, o, p.src.atk * 0.7 * pm, false, true); }
         }
-        if (p.src.splash && !p.combo && !p.tier) { ev(B, { t: 'splash', x: tx, y: ty, r: p.src.splash, type: p.src.type }); for (const o of B.units) if (o.alive && o.team !== p.src.team && o !== p.tg && Math.hypot(o.x - tx, o.y - ty) <= p.src.splash) damage(B, p.src, o, p.src.atk * 0.5, false); }
+        if (p.src.splash && !p.combo && !p.tier) { ev(B, { t: 'splash', x: tx, y: ty, r: p.src.splash, type: p.src.type }); for (const o of B.units) if (o.alive && o.team !== p.src.team && o !== p.tg && Math.hypot(o.x - tx, o.y - ty) <= p.src.splash) { if (isIgniteShot) applyIgnite(B, p.src, o); damage(B, p.src, o, p.src.atk * 0.5, false); } }
       }
       if (p.src.aoe && p.src.kind === 'shot') for (const o of B.units) if (o.alive && o !== p.tg && o.team !== p.src.team && Math.hypot(o.x - p.tg.x, o.y - p.tg.y) <= p.src.aoe) { o.slowT = p.src.ab.slow || 0; o.slowF = 1 - (p.src.ab.slowPow || 0.4); }
     }
@@ -14603,6 +14611,11 @@ function stepBattle(B, dt) {
     if (u.team === 1 && BOSS_TYPES.includes(u.type) && bossStep(B, u, dt)) continue;   // 11/29 보스 패턴: 기 모으는 동안은 걷지도 치지도 않는다 (12/01 미니보스·거대 해골 포함)
     if (u.team === 0 && u.rank >= 2 && !u.ally) tierTick(B, u, dt);   // 11/29 지원 계열 각성기·궁극기 (시간 계열)
     if (u.team === 0 && u.cleanseCd) supportTick(B, u, dt);   // 12/01 지원 선원 낙인 정화·보호막
+    // 12/05 마녀 요리사·야전 병원·외과의: 일반 스킬 쿨타임과 무관하게 전열 아군이 쓰러지면 즉시 소생 발동!
+    if (u.team === 0 && !u.ally && u.ab && u.ab.fieldRevive && !u.fieldRevived) {
+      const rr = MY_SKILL.surg(B, u);
+      if (rr) ev(B, Object.assign({ t: 'skill', id: u.uid, team: u.team, type: u.type }, rr));
+    }
     if (u.ab.healer) {
       u.healT -= dt;
       if (u.healT <= 0) {
@@ -14776,7 +14789,11 @@ function finishBattle(run, B) {
     crew: run.crew.slice(0, capOf(run)).map((u) => u.type + u.level).join(' '), win: win ? 1 : 0, t: Math.round(B.t || 0) };
   if (win) {
     let bonus = 0;
-    for (const u of run.crew.slice(0, capOf(run))) if (CREW[u.type].ab.potBonus) bonus += 0.1 + 0.05 * u.level + (crewAb(u).potExtra || 0);
+    for (const u of run.crew.slice(0, capOf(run))) {
+      const ab = crewAb(u);
+      if (CREW[u.type].ab.potBonus) bonus += 0.1 + 0.05 * u.level;
+      if (ab.potExtra) bonus += ab.potExtra;
+    }
     bonus += 0.06 * rk(run, 'pot');
     // v2: 처치 보상(현상금 + 약탈)은 밤마다 상한까지만. 금화 그림 판돈은 그대로 (Review Focus #1: 무한 파밍 막기)
     const killRaw = Math.max(0, (run.bountyTonight || 0) + (B.loot || 0)), kcap = killCap(run);
@@ -16159,7 +16176,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205v';
+const GAME_VER = 'v2.1205w';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -22573,7 +22590,10 @@ const COMBO_SYM_LABEL = {
 };
 const COMBO_HOOK = {
   bayonet: '빈사 적 2연사', powder: '2타마다 점화·연쇄폭발', cannoneer: '3타마다 관통2발', harpoon: '적중 그물속박',
-  wall: '피격 그물반격', thief: '처치 판돈강탈', wraith: '처치 흡혈부활', witch: '치유+공격버프',
+  wall: '피격 그물반격', thief: '처치 판돈강탈', wraith: '처치 흡혈부활', witch: '3인치유+아군부활',
+  war_drum: '전원방어+공속오라', poison_pot: '독전염+2인치유', field_hospital: '2인지속치유+부활',
+  rescue_team: '위급구조+부활+치유', monkey_troupe: '전원공속+판돈15%', grapeshot: '광역산탄+연쇄점화',
+  blast_harpoon: '후열폭발+연쇄점화', powder_store: '불기름+연쇄점화',
 };
 function comboHookOf(id, C) {
   if (COMBO_HOOK[id]) return COMBO_HOOK[id];
