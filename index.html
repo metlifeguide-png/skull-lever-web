@@ -12508,16 +12508,8 @@ function pull(run) {
   const lines = evaluate(run, fresh, changed, events, 0, pS);
   orderTick(run, events);
   if (lines > 0) { run.hitLineTonight = (run.hitLineTonight || 0) + lines; run.dryNights = 0; }
-  // 12/04 슬롯 꽝/적중 정상화: 줄이 맞아야 선원 합류! 밤 당김이 끝났는데 0줄 꽝이면 전원 XP+1·금화+8 보정 (+ 2밤 연속 꽝일 때만 1명 천장 합류)
-  const anyHit = (run.hitLineTonight || 0) > 0 || events.some((e) => e.t === 'coinLine' || e.t === 'wildLine');
-  if (!scripted && run.pulls >= spinCap(run) && !anyHit) {
-    run.dryNights = (run.dryNights || 0) + 1;
-    run.gold = (run.gold || 0) + 8;
-    for (const u of run.crew.slice(0, capOf(run))) xpGive(run, u, 1);
-    events.push({ t: 'bonus', why: 'miss', amt: 8 });
-    if (run.dryNights >= 2) { run.dryNights = 0; recruitAfterDrySpins(run, events); }
-  }
-  // 12/04 꽝 보험(1회 레버 개편): 선원 줄이 안 맞으면 출전 전원 경험치 +2 · 금화 +10
+  // 12/05 정직한 슬롯 규칙: 줄이 안 맞으면 진짜 꽝! (밀기 1회로 뒤집기 도전 · 꽝 공짜 선원/위로금 제거, '꽝 보험' 유물 보유 시에만 발동)
+  // 12/04 꽝 보험 유물: 선원 줄이 안 맞으면 출전 전원 경험치 +2 · 금화 +10
   const insured = has(run, 'insure') && (run.insureUsed || 0) < 1 && lines === 0
     && !events.some((e) => e.t === 'coinLine' || e.t === 'wildLine');
   if (insured) {
@@ -13742,8 +13734,8 @@ function pickMeleeStyle(B, u, tg) {
   const seq = u.atkSeq;
   let nearN = 0;
   for (const o of B.units) if (o.alive && !o.reserve && o.team !== u.team && Math.hypot(o.x - u.x, o.y - u.y) <= 34) nearN++;
-  // 주변에 적이 2명 이상이면: 한 바퀴 돌려베기 (아군 전 근접·중갑 + 대장/보스)
-  if (nearN >= 2 && (u.team === 0 || u.big) && (seq % 2 === 0 || u.cleave)) return { st: 'spin', spinAoe: 1 };
+  // 12/05 주변에 적이 2명 이상이면 4타째마다 한 바퀴 돌려베기! (나머지 1~3타는 횡·대각·황금 강타를 골고루 보여 줌)
+  if (nearN >= 2 && (u.team === 0 || u.big) && seq % 4 === 0) return { st: 'spin', spinAoe: 1 };
   if (u.type === 'anc' || u.type === 'shld' || u.type === 'coral' || u.type === 'brute') {
     const rot = ['hslash', 'bash', 'smash'];
     const st = rot[(seq - 1) % rot.length];
@@ -13759,8 +13751,8 @@ function pickMeleeStyle(B, u, tg) {
     const st = rot[(seq - 1) % rot.length];
     return { st, mul: st === 'heavy' ? 1.22 : 1 };
   }
-  // 마리(cut)·쌍둥이·데비·해골 등 검객 4단 콤보: 종베기 → 횡베기 → 대각선베기 → 크게베기!
-  const rot = ['vslash', 'hslash', 'dslash', 'heavy'];
+  // 12/05 마리(cut)·쌍둥이·데비·해골 등 검객 4단 콤보: 첫 타부터 확 다른 횡베기 → 대각선 올려베기 → 황금 초승달 강타 → 종베기!
+  const rot = ['hslash', 'dslash', 'heavy', 'vslash'];
   const st = rot[(seq - 1) % rot.length];
   return { st, mul: st === 'heavy' ? 1.22 : 1 };
 }
@@ -15926,7 +15918,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205f';
+const GAME_VER = 'v2.1205g';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -19525,7 +19517,7 @@ function tierFx(e) {
   }
   switch (e.k) {
     case 'blade':
-      vw.atk = { st: ult ? 'spin' : 'slash', t: 0, dur: ATK_DUR[ult ? 'spin' : 'slash'] };
+      vw.atk = { st: ult ? 'spin' : 'heavy', t: 0, dur: ATK_DUR[ult ? 'spin' : 'heavy'] };
       if (ult) { MVFX.play('slash', e.x, e.y, { scale: 1.35, speed: 1.2 }); MVFX.play('bleed', e.x, e.y, { scale: 1.1, speed: 1.3 }); sfxC('slash', 'bigHit', 0); }
       else {   // 검기 호: 앞으로 뻗는 흰 빛줄기 + 반원 고리
         beams.push({ x0: e.x, y0: e.y - 2, x1: tx, y1: ty - 2, t: 0, col: P.white });
@@ -20693,7 +20685,7 @@ function onBattleEvent(e) {
       if (!params.auto && flyLayer.childElementCount < 8) skillLabel(e.name, fieldStage(e.x, e.y, 31), col);
       const ring = (x, y, r, c) => cleaves.push({ x, y, r: r || 14, t: 0, col: c || col });
       if (e.k === 'roll') { vw.rollT = nowT + 0.4; puff(e.x, e.y, 5, '#6b4930'); sfxC('whoosh', 'uiClick', 40); }
-      else if (e.k === 'dash' || e.k === 'guard') { vw.rollT = nowT + 0.3; puff(e.x, e.y, 6, '#6b4930'); sfxC('whoosh', 'uiClick', 40); if (e.k === 'dash') { vw.atk = { st: 'slash', t: 0.1, dur: ATK_DUR.slash }; hitStop = Math.max(hitStop, 0.05); MVFX.play('slash', e.tx ?? e.x, e.ty ?? e.y, { scale: 0.82, speed: 1.45, flip: e.team === 1, gap: 200 }); if (e.bounce) { puff(e.sx, e.sy, 8, '#e8dcc0'); ring(e.sx, e.sy, 9, '#ffe9a0'); } } else { ring(e.x1, e.y1, 12, '#9fd8ff'); MVFX.play('shield', e.x1 ?? e.x, e.y1 ?? e.y, { scale: 0.82, speed: 1.25, gap: 280 }); } }
+      else if (e.k === 'dash' || e.k === 'guard') { vw.rollT = nowT + 0.3; puff(e.x, e.y, 6, '#6b4930'); sfxC('whoosh', 'uiClick', 40); if (e.k === 'dash') { vw.atk = { st: 'hslash', t: 0.08, dur: ATK_DUR.hslash }; hitStop = Math.max(hitStop, 0.05); MVFX.play('slash', e.tx ?? e.x, e.ty ?? e.y, { scale: 0.82, speed: 1.45, flip: e.team === 1, gap: 200 }); if (e.bounce) { puff(e.sx, e.sy, 8, '#e8dcc0'); ring(e.sx, e.sy, 9, '#ffe9a0'); } } else { ring(e.x1, e.y1, 12, '#9fd8ff'); MVFX.play('shield', e.x1 ?? e.x, e.y1 ?? e.y, { scale: 0.82, speed: 1.25, gap: 280 }); } }
       else if (e.k === 'blink') { vw.rollT = nowT + 0.25; puff(e.x, e.y, 14, '#5fd6c4'); puff(e.x1, e.y1, 10, '#5fd6c4'); MVFX.play('blink', e.x1 ?? e.x, e.y1 ?? e.y, { scale: 0.78, speed: 1.45, gap: 250 }); sfxC('whoosh', 'uiClick', 40); }
       else if (e.k === 'mark') { ring(e.tx, e.ty, 10, '#ffd27a'); ring(e.tx, e.ty, 16, '#ffd27a'); MVFX.play('mark', e.tx, e.ty, { scale: 0.78, speed: 1.35, gap: 280 }); sfxC('coinHead', 'uiClick', 40); }
       else if (e.k === 'buff') { ring(e.x, e.y, 30, '#ffd27a'); MVFX.play('melody', e.x, e.y, { scale: 0.85, speed: 1.2, gap: 400 }); sfxC('drum', 'bigHit', 0); }
@@ -20778,10 +20770,13 @@ function onBattleEvent(e) {
       }
       break;
     }
-    case 'slash2': {   // 12/01 쌍둥이·쌍검: 두 번째 칼질 (그림을 한 번 더 휘두르고, 반대 방향 궤적)
+    case 'slash2': {   // 12/05 쌍둥이·쌍검: 전용 다중 베기(횡/대각/강타/회전) 재생 중인 캐릭터는 구버전 @atk_1로 덮어쓰지 않고 현재 모션 유지!
       const v2 = view(e.id), d2 = e.tx >= e.x ? 1 : -1;
-      v2.atk = { st: 'slash', t: 0, dur: ATK_DUR.slash };
-      swings.push({ x: e.x, y: e.y, dir: d2, t: 0, dur: 0.2, st: 'slash', flipArc: 1, r: 10, type: e.type, big: 0, wpn: null });
+      const hasMulti = !!(v2.atk && v2.atk.st && (IMG[`u_${e.type}@${v2.atk.st}_1`] || IMG[`u_${e.type}@hslash_1`]));
+      if (!hasMulti) {
+        v2.atk = { st: 'slash', t: 0, dur: ATK_DUR.slash };
+        swings.push({ x: e.x, y: e.y, dir: d2, t: 0, dur: 0.2, st: 'slash', flipArc: 1, r: 10, type: e.type, big: 0, wpn: null });
+      }
       sfx('metal', null, 60);
       break;
     }
