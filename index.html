@@ -11030,6 +11030,18 @@ function unequipGear(run, crewId) {
   run.bag.push(g);
   return { ok: true, gear: g };
 }
+function salvageGear(run, gearId) {
+  run.bag = run.bag || [];
+  const bi = run.bag.findIndex((g) => g.id === gearId);
+  if (bi < 0) return { ok: false, reason: '분해할 장비가 없습니다' };
+  const g = run.bag.splice(bi, 1)[0];
+  const lv = gearLv(g);
+  const gold = lv >= 3 ? 75 : lv === 2 ? 45 : 25;
+  run.gold = (run.gold || 0) + gold;
+  const cap = capOf(run);
+  for (const u of (run.crew || []).slice(0, cap)) xpGive(run, u, 1);
+  return { ok: true, gold, gear: g };
+}
 function autoEquipGear(run) {
   run.bag = run.bag || [];
   const equipped = [];
@@ -15839,7 +15851,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, gearLv, gearMul, gearLabel, gearStatText, gearFusions, fuseGear, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, gearLv, gearMul, gearLabel, gearStatText, gearFusions, fuseGear, salvageGear, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -16176,7 +16188,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205w';
+const GAME_VER = 'v2.1205x';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -22106,16 +22118,28 @@ function forgeScreen() {
           gb.addEventListener('click', () => { selGearId = g.id; sfx('uiClick'); draw(); });
           bagBar.appendChild(gb);
         }
+        const curSel = selGearId && bag.find((x) => x.id === selGearId);
+        if (curSel) {
+          const sv = el('button', 'fsym', `🔨 선택 장비 분해 (+${SL.gearLv(curSel) >= 3 ? 75 : SL.gearLv(curSel) === 2 ? 45 : 25}G · 전원 XP+1)`);
+          sv.type = 'button';
+          sv.style.cssText = 'padding:3px 8px;font-size:11px;border-color:#e07a5f;color:#ffd0c2;background:rgba(90,32,24,.55);margin-left:auto;';
+          sv.addEventListener('click', () => {
+            const nm = SL.gearLabel(curSel);
+            const r = SL.salvageGear(run, curSel.id);
+            if (r.ok) { sfx('coinHead'); msg = `🔨 ${nm} 분해! 금화 +${r.gold}G · 출전 전원 XP +1`; bad = false; saveRun(); draw(); }
+          });
+          bagBar.appendChild(sv);
+        }
       }
       modal.appendChild(bagBar);
 
       const wrap = el('div', 'forge train-grid');
-      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;width:100%;max-width:1180px;box-sizing:border-box;max-height:390px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;';
+      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:1040px;box-sizing:border-box;max-height:390px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;';
       allCrew.forEach((u, idx) => {
         const isDep = idx < cap, isSwapSel = swapId === u.id;
         const st = SL.crewStats(run, u), ev = SL.evoOf(u);
         const card = el('div', 'forge-col');
-        card.style.cssText = `padding:10px;display:flex;flex-direction:column;gap:6px;background:${isDep ? 'rgba(24,18,12,.94)' : 'rgba(14,18,24,.94)'};border:1px solid ${isSwapSel ? '#58e6ff' : isDep ? '#c4963e' : '#4a607a'};border-radius:8px;`;
+        card.style.cssText = `width:100%;min-width:0;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:6px;background:${isDep ? 'rgba(24,18,12,.94)' : 'rgba(14,18,24,.94)'};border:1px solid ${isSwapSel ? '#58e6ff' : isDep ? '#c4963e' : '#4a607a'};border-radius:8px;`;
         const head = el('div', '');
         head.style.cssText = 'display:flex;align-items:center;gap:8px;';
         head.appendChild(portrait(crewSpr(u), 36, 38));
