@@ -16207,7 +16207,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205aa';
+const GAME_VER = 'v2.1205ab';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -18009,138 +18009,48 @@ function comboGlow(g, x, y) {
   for (let i = 0; i < 3; i++) { const k = (t * 0.8 + i / 3) % 1; g.globalAlpha = 1 - k; g.fillStyle = '#ffb04a'; g.fillRect(cx - 6 + i * 6, cy - 4 - Math.round(k * 18), 1, 1); }
   g.globalAlpha = 1;
 }
-function heroGlow(g, x, y, top) {   // 11/28 4줄 메가 잭팟 황금 영웅 오라 + 작은 픽셀 왕관
+function heroGlow(g, x, y) {   // 12/05 머리 위 네모 왕관 제거 — 발밑 은은한 황금 고리만 유지
   const t = nowT, cx = Math.round(x), cy = Math.round(FLOOR + y);
-  g.fillStyle = 'rgba(255,216,74,.34)'; g.fillRect(cx - 10, cy - 1, 20, 3);
-  for (let i = 0; i < 6; i++) { const a = t * 3.1 + i * 1.047; g.fillStyle = i % 2 ? '#ffd84a' : '#ffffff'; g.fillRect(cx + Math.round(Math.cos(a) * 10), cy + Math.round(Math.sin(a) * 2.5), 1, 1); }
-  if (top != null) { const ky = Math.round(top - 4 + Math.sin(t * 5) * 1); g.fillStyle = '#17121f'; g.fillRect(cx - 4, ky - 2, 9, 5); g.fillStyle = '#ffd84a'; g.fillRect(cx - 3, ky, 7, 2); g.fillRect(cx - 3, ky - 1, 1, 1); g.fillRect(cx, ky - 2, 1, 2); g.fillRect(cx + 3, ky - 1, 1, 1); }
+  g.fillStyle = 'rgba(255,216,74,.28)'; g.fillRect(cx - 10, cy - 1, 20, 3);
+  for (let i = 0; i < 4; i++) { const a = t * 2.6 + i * 1.57; g.fillStyle = i % 2 ? '#ffd84a' : '#fff4b8'; g.fillRect(cx + Math.round(Math.cos(a) * 10), cy + Math.round(Math.sin(a) * 2.5), 1, 1); }
 }
-/* 11/29 3·6·9·12 단계별 외형 진화 (갑판·전투 공용). 팔레트: 황동금 · 적열 · 심해청록 · 골드화이트
-   layer 'back' = 캐릭터 뒤 (룬 고리·망토·마법진·후광) · 'front' = 캐릭터 앞 (불꽃 점·깃털·완장·보석·왕관·금빛 불꽃)
-   top·h = 그린 캐릭터의 머리 위 y·키 (뒤쪽은 지난 프레임 값), face = 바라보는 쪽 (1 오른쪽 · -1 왼쪽) */
+/* 12/05 각성 외형: 머리 위 네모·보석·깃털·가짜 망토·완장 등 캐릭터 도트를 가리는 잡장식 전면 제거 → 발밑 은은한 마법진만 유지 */
 const EVO_PAL = { gold: '#f5c542', red: '#e0524a', teal: '#52c4b0', white: '#fff3c4' };
-const EVO_SCALE = [1, 1.03, 1.08, 1.13, 1.18];
+const EVO_SCALE = [1, 1.03, 1.08, 1.12, 1.16];
 const rankOfU = (u) => (u.rank != null ? u.rank : SL.rankOf(u));
 const evoScale = (u) => EVO_SCALE[rankOfU(u)] || 1;
 function drawEvoGear(g, u, x, py, top, h, face, now, layer) {
   const rank = rankOfU(u);
-  if (rank < 1 || top == null) return;
-  const P = EVO_PAL, cx = Math.round(x), fy = Math.round(FLOOR + py), f = face < 0 ? -1 : 1;
-  const px = (c, xx, yy, w, hh) => { g.fillStyle = c; g.fillRect(Math.round(xx), Math.round(yy), w || 1, hh || 1); };
+  if (rank < 3 || layer !== 'back') return;
+  const P = EVO_PAL, cx = Math.round(x), fy = Math.round(FLOOR + py);
+  const px = (c, xx, yy) => { g.fillStyle = c; g.fillRect(Math.round(xx), Math.round(yy), 1, 1); };
   g.save();
-  if (layer === 'back') {
-    if (rank >= 3) {   // Lv9 이중 마법진 (발밑, 서로 반대로 돈다)
-      for (let ring = 0; ring < 2; ring++) {
-        const rx = ring ? 16 : 12, ry = ring ? 5 : 3.6, n = ring ? 12 : 9, sp = ring ? -1.4 : 1.9;
-        for (let i = 0; i < n; i++) { const a = now * sp + (i / n) * Math.PI * 2; g.globalAlpha = 0.5 + 0.3 * Math.sin(now * 3 + i); px(i % 3 ? P.gold : P.teal, cx + Math.cos(a) * rx, fy + Math.sin(a) * ry); }
-      }
-    }
-    if (rank >= 2) {   // Lv6 회전 황동 룬 고리 (몸 뒤)
-      const ry0 = top + h * 0.5, rx = 9 + rank;
-      for (let i = 0; i < 8; i++) { const a = now * 1.6 + (i / 8) * Math.PI * 2; g.globalAlpha = 0.45 + 0.35 * Math.sin(a); px(i % 2 ? P.gold : P.teal, cx + Math.cos(a) * rx, ry0 + Math.sin(a) * 3, i % 4 ? 1 : 2, 1); }
-    }
-    if (rank >= 3) {   // Lv9 선장 망토 (등 뒤에서 펄럭)
-      const sy = top + h * 0.3, len = Math.round(h * 0.55), bx = cx - f * 3;
-      g.globalAlpha = 0.92;
-      for (let r = 0; r < len; r++) {
-        const t = r / len, off = Math.round(Math.sin(now * 5 - t * 4) * t * 2), w = 3 + Math.round(t * 5);
-        const x0 = f > 0 ? bx - w - off : bx + off;   // 바라보는 반대쪽(등)으로 펼쳐진다
-        px(P.red, x0, sy + r, w, 1);
-        px(P.gold, f > 0 ? x0 - 1 : x0 + w, sy + r, 1, 1);   // 황동 테두리
-      }
-    }
-    if (rank >= 4) {   // Lv12 찬란한 황금 후광
-      g.globalAlpha = 0.35 + 0.15 * Math.sin(now * 4);
-      g.strokeStyle = P.white; g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, top + h * 0.4, 11, h * 0.55, 0, 0, Math.PI * 2); g.stroke();
-      g.globalAlpha = 0.25; g.fillStyle = P.gold; g.beginPath(); g.ellipse(cx, top + h * 0.4, 9, h * 0.48, 0, 0, Math.PI * 2); g.fill();
-    }
-    g.restore();
-    return;
-  }
-  // 앞쪽
-  if (rank >= 1) {   // Lv3 특화 불꽃 점 (캐릭터 얼굴·몸통을 가리지 않도록 발밑/바깥쪽으로만)
-    const col = u.branch === 'b' ? P.red : P.teal;
-    for (let i = 0; i < 2; i++) { const k = (now * 0.8 + i * 0.5) % 1; g.globalAlpha = 0.8 * (1 - k); px(col, cx + (i ? 7 : -7) + Math.sin(now * 3 + i) * 1.5, fy - 3 - k * 10); }
-  }
-  if (rank >= 2) {   // Lv6 각성 깃털 (머리 옆) + 완장 (어깨)
-    g.globalAlpha = 1;
-    const hx = cx - f * 4, hy = top + 1 + Math.round(Math.sin(now * 4) * 0.5);
-    px(P.gold, hx, hy, 1, 3); px(P.teal, hx - f, hy - 1, 1, 2); px(P.white, hx, hy - 1);
-    px(P.gold, cx + f * 2, top + h * 0.42, 3, 1); px(P.teal, cx + f * 3, top + h * 0.42 + 1, 1, 1);
-  }
-  if (rank >= 3 && ((u.inherit && u.inherit.length) || u.ascend || u.combo)) {   // Lv9 융합 보석 문장 (가슴)
-    const gy = top + h * 0.5, blink = Math.floor(now * 3) % 2;
-    g.globalAlpha = 1; px(P.gold, cx - 1, gy - 1, 3, 3); px(blink ? P.teal : P.white, cx, gy, 1, 1);
-  }
-  if (rank >= 4) {   // Lv12 해적왕 왕관 + 떠오르는 금빛 불꽃
-    const ky = Math.round(top - 1 + Math.sin(now * 4) * 0.6);
-    g.globalAlpha = 1;
-    px(P.gold, cx - 3, ky, 7, 2);
-    px(P.gold, cx - 3, ky - 2, 1, 2); px(P.gold, cx, ky - 3, 1, 3); px(P.gold, cx + 3, ky - 2, 1, 2);
-    px(P.white, cx - 3, ky - 3); px(P.white, cx, ky - 4); px(P.white, cx + 3, ky - 3);
-    px(P.red, cx, ky, 1, 1); px(P.white, cx - 2, ky, 1, 1);
-    for (let i = 0; i < 4; i++) { const k = (now * 0.7 + i / 4) % 1; g.globalAlpha = 1 - k; px(i % 2 ? P.gold : P.white, cx - 7 + i * 4.5 + Math.sin(now * 2.5 + i) * 1.5, top + h * 0.8 - k * (h * 0.9 + 6)); }
+  // Lv9+ 발밑 은은한 회전 룬 고리 (캐릭터 몸통·머리 일절 가리지 않음)
+  const rx = rank >= 4 ? 14 : 11, ry = rank >= 4 ? 4.2 : 3.4, n = rank >= 4 ? 10 : 8;
+  for (let i = 0; i < n; i++) {
+    const a = now * 1.6 + (i / n) * Math.PI * 2;
+    g.globalAlpha = 0.45 + 0.25 * Math.sin(now * 3 + i);
+    px(i % 2 ? P.gold : P.teal, cx + Math.cos(a) * rx, fy + Math.sin(a) * ry);
   }
   g.restore();
 }
-/* 12/05 선원 등급(빛나는·황금·전설·무지개) 시각 오라 (준비·전투 공통) */
+/* 12/05 등급 오라: 머리 위 무지개/주황 네모칸 제거 → 발밑 깔끔한 등급 링만 유지 */
 function drawGradeAura(g, u, x, y, top, now, layer) {
-  if (!u || (!u.grade && !u.shiny && !u.hero)) return;
+  if (!u || layer !== 'back' || (!u.grade && !u.hero)) return;
   const gr = u.grade, cx = Math.round(x), cy = Math.round(FLOOR + y);
   g.save();
-  if (layer === 'back') {
-    if (gr === 'rainbow') {
-      const h0 = (now * 90) % 360;
-      g.strokeStyle = `hsl(${h0},90%,72%)`; g.lineWidth = 1.4; g.globalAlpha = 0.78;
-      g.beginPath(); g.ellipse(cx, cy, 11.5, 3.6, 0, 0, Math.PI * 2); g.stroke();
-      for (let i = 0; i < 6; i++) {
-        const a = now * 3.4 + i * 1.047;
-        g.fillStyle = `hsl(${(h0 + i * 60) % 360},95%,75%)`;
-        g.fillRect(cx + Math.round(Math.cos(a) * 11), cy + Math.round(Math.sin(a) * 3), 1, 1);
-      }
-    } else if (gr === 'legend') {
-      g.fillStyle = 'rgba(255,96,52,.28)'; g.fillRect(cx - 10, cy - 1, 20, 3);
-      g.strokeStyle = '#ff7b3a'; g.lineWidth = 1.2; g.globalAlpha = 0.72 + 0.2 * Math.sin(now * 5);
-      g.beginPath(); g.ellipse(cx, cy, 10.5, 3.2, 0, 0, Math.PI * 2); g.stroke();
-    } else if (gr === 'gold') {
-      g.fillStyle = 'rgba(255,214,74,.26)'; g.fillRect(cx - 9, cy - 1, 18, 3);
-      g.strokeStyle = '#ffd84a'; g.lineWidth = 1.0; g.globalAlpha = 0.7;
-      g.beginPath(); g.ellipse(cx, cy, 9.5, 2.8, 0, 0, Math.PI * 2); g.stroke();
-    } else if (u.hero) {
-      heroGlow(g, x, y);
-    }
-    g.restore();
-    return;
-  }
-  // front
-  if (gr === 'rainbow' || gr === 'legend' || gr === 'gold') {
-    const cnt = gr === 'rainbow' ? 4 : gr === 'legend' ? 3 : 2;
-    for (let i = 0; i < cnt; i++) {
-      const k = (now * 0.9 + i / cnt + (u.id || u.uid || 0) * 0.17) % 1;
-      g.globalAlpha = (1 - k) * 0.95;
-      g.fillStyle = gr === 'rainbow' ? `hsl(${(now * 140 + i * 90) % 360},95%,75%)` : gr === 'legend' ? (i % 2 ? '#ffd24a' : '#ff5a3a') : (i % 2 ? '#fff4b8' : '#ffd84a');
-      g.fillRect(cx - 6 + i * (12 / Math.max(1, cnt - 1)) + Math.round(Math.sin(now * 4 + i) * 1.5), Math.round(cy - 4 - k * 20), 1, 2);
-    }
-    if (top != null && rankOfU(u) < 4) {
-      const ky = Math.round(top - 3 + Math.sin(now * 5) * 0.8);
-      g.globalAlpha = 1;
-      if (gr === 'rainbow') {
-        const c1 = `hsl(${(now * 120) % 360},95%,72%)`, c2 = `hsl(${(now * 120 + 140) % 360},95%,75%)`;
-        g.fillStyle = '#17121f'; g.fillRect(cx - 4, ky - 2, 9, 4);
-        g.fillStyle = c1; g.fillRect(cx - 3, ky, 7, 1); g.fillRect(cx, ky - 2, 1, 3);
-        g.fillStyle = c2; g.fillRect(cx - 3, ky - 1, 1, 1); g.fillRect(cx + 3, ky - 1, 1, 1);
-      } else if (gr === 'legend') {
-        g.fillStyle = '#17121f'; g.fillRect(cx - 3, ky - 2, 7, 4);
-        g.fillStyle = '#ff6a3a'; g.fillRect(cx - 2, ky, 5, 1); g.fillRect(cx, ky - 2, 1, 2);
-        g.fillStyle = '#ffd84a'; g.fillRect(cx - 1, ky - 1, 3, 1);
-      }
-    }
-  } else if (u.shiny && top != null) {
-    const ph = Math.floor(now * 5 + (u.id || u.uid || 0)) % 6;
-    if (ph < 2) {
-      g.fillStyle = ph === 0 ? '#ffffff' : '#fff0a8';
-      g.fillRect(cx + (ph ? -6 : 6), Math.round(top + (ph ? 8 : 3)), 1, 1);
-    }
+  if (gr === 'rainbow') {
+    const h0 = (now * 75) % 360;
+    g.strokeStyle = `hsl(${h0},85%,70%)`; g.lineWidth = 1.2; g.globalAlpha = 0.62;
+    g.beginPath(); g.ellipse(cx, cy, 10.5, 3.2, 0, 0, Math.PI * 2); g.stroke();
+  } else if (gr === 'legend') {
+    g.strokeStyle = '#ff8c42'; g.lineWidth = 1.1; g.globalAlpha = 0.58;
+    g.beginPath(); g.ellipse(cx, cy, 10, 3.0, 0, 0, Math.PI * 2); g.stroke();
+  } else if (gr === 'gold') {
+    g.strokeStyle = '#ffd84a'; g.lineWidth = 1.0; g.globalAlpha = 0.55;
+    g.beginPath(); g.ellipse(cx, cy, 9.5, 2.8, 0, 0, Math.PI * 2); g.stroke();
+  } else if (u.hero) {
+    heroGlow(g, x, y);
   }
   g.restore();
 }
