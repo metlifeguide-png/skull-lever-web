@@ -14596,17 +14596,21 @@ function stepBattle(B, dt) {
       if (sp) { gx = sp.x; gy = sp.y; stop = 1; }
       else { const a = Math.atan2(u.y - tg.y, u.x - tg.x); gx = tg.x + Math.cos(a) * (reach - 1); gy = tg.y + Math.sin(a) * (reach - 1) * 0.95; stop = 1; u.retT = Math.min(u.retT, 0.3); }   // 10.3.1: 자리가 없어도 서서 기다리지 않고 다가가 싸운다 (벽 쪽 자리가 빠져 보스 옆에 서 있기만 하던 것)
     }
-    const inRange = d <= reach + 1.8;
+    // 12/05 슈미트 트리거 히스테리시스: 사거리(reach+1.5)에 한 번 들어가면 reach+6.5 밖으로 크게 밀리기 전까지 교전 자세 유지 (앞뒤 60Hz 떨림 원천 차단!)
+    const wasEng = u.engaged === tg.uid;
+    const inRange = wasEng ? d <= reach + 6.5 : d <= reach + 1.5;
+    if (inRange) u.engaged = tg.uid;
+    else if (wasEng) u.engaged = 0;
     if (u.skT != null || true) { if (u.skT != null) u.skT -= dt; if (!u.summoned && trySkill(B, u, us)) continue; }   // 10.1 상황 기술
     if (inRange && u.cdT <= 0) { attack(B, u, tg); u.cdT = Math.max(u.cdMin || 0, u.cd * (0.9 + 0.2 * B.rng()) / (1 + B.haste[u.team] + (u.hasteT > B.t ? u.hasteK || 0 : 0) + (u.lastStand ? COMEBACK.lsHaste : 0))); }   // 11/29 함대 결속·대항해의 함성 공속 + 12/01 최후의 발악 공속
     let dvx = 0, dvy = 0;
     const ex = gx - u.x, ey = gy - u.y, ed = Math.hypot(ex, ey) || 0.001;
-    let want = u.kind === 'melee' ? (ed > stop || !inRange) : d > reach - 0.5;
+    let want = u.kind === 'melee' ? (!inRange && (ed > stop || d > reach + 1.5)) : d > reach - 0.5;
     // 12/05 슬롯에 도착했는데도 사거리 밖이면 적 본체 쪽으로 한 발 더 들어가 공격 (소환 해골선장 멍때림 원천 차단)
     if (u.kind === 'melee' && !inRange && ed <= stop) { gx = tg.x; gy = tg.y; stop = Math.max(8, reach - 3); }
-    // 9.7 거리 두기: 원거리는 근접 적이 바싹 붙으면 한 발 물러난다 (뒤가 막혔으면 그 자리에서)
+    // 9.7 거리 두기: 원거리는 근접 적이 바싹 붙으면 한 발 물러난다 (히스테리시스: 20px 이내 시작, 28px 벗어나면 종료)
     if (u.kind !== 'melee') {
-      let nm = null, nd = 24;
+      let nm = null, nd = u.kiting ? 28 : 20;
       for (const o of us) { if (!o.alive || o.team === u.team || o.kind !== 'melee') continue; const od = Math.hypot(o.x - u.x, o.y - u.y); if (od < nd) { nd = od; nm = o; } }
       if (nm) { const bx = u.x - (nm.x - u.x), by = u.y - (nm.y - u.y); if (bx > (u.team === 0 ? 34 : 8) && bx < B.W - (u.team === 1 ? 34 : 8)) { gx = bx;   /* 9.9: 선원은 벽까지 밀려나지 않게 */ gy = Math.max(6, Math.min(B.H - 6, by)); stop = 0; want = true; u.kiting = true; } }
       else u.kiting = false;
@@ -14620,8 +14624,8 @@ function stepBattle(B, dt) {
       const od = Math.hypot(ox, oy) || 0.01, R = ((u.team === 1 ? CFG.foeGap : 15) + u.rad + o.rad) * CFG.unitSc; if (od >= R) continue;   // 12/01 해골끼리는 더 넓게 (뭉쳐서 폭탄 한 방에 우수수 죽던 것)
       const k = (R - od) / R; sx += (ox / od) * k; sy += (oy / od) * k;
     }
-    const sepW = want && !inRange ? u.speed * (d <= reach + 18 ? 0.25 : 0.48) : 0;   // 12/05 멀리서 아군에 막혀 멈추지 않도록 밀어내기 완화
-    dvx += sx * sepW; dvy += sy * sepW;
+    const sepW = want && !inRange ? u.speed * (d <= reach + 18 ? 0.18 : 0.42) : 0;   // 12/05 교전 직전 아군 반발로 뒤돌지 않도록 완화
+    dvx += sx * sepW * 0.35; dvy += sy * sepW;
     if (inRange && !u.kiting) { dvx = 0; dvy = 0; u.vx = 0; u.vy = 0; }   // 9.9: 공격 거리 안이면 멈춰 선다
     const v0x = u.vx || 0, v0y = u.vy || 0, turning = v0x * dvx + v0y * dvy < 0, slowing = Math.hypot(dvx, dvy) < Math.hypot(v0x, v0y);
     const blend = Math.min(1, dt * (slowing ? 45 : 30) * (turning ? 2.5 : 1));   // 10.0.3: 출발 0.1초·멈춤 0.07초에 따라붙는다
@@ -14629,7 +14633,9 @@ function stepBattle(B, dt) {
     const vs = Math.hypot(u.vx, u.vy), cap = u.speed * 1.1 * Math.max(1, B.pace || 1) * (B.mopUp ? 1.45 : 1); if (vs > cap) { u.vx *= cap / vs; u.vy *= cap / vs; }
     u.x += u.vx * dt; u.y += u.vy * dt;
     u.moving = vs > 6 && !inRange;
-    if (inRange) u.face = dx >= 0 ? 1 : -1; else if (Math.abs(u.vx) > 4) u.face = u.vx > 0 ? 1 : -1;
+    // 12/05 교전 중이거나 목표 20px 이내면 항상 적 방향 고정 (끼여서 좌우로 미친듯이 돌아보는 떨림 원천 차단)
+    if (inRange || d <= reach + 20) u.face = dx >= 0 ? 1 : -1;
+    else if (Math.abs(u.vx) > 8) u.face = u.vx > 0 ? 1 : -1;
   }
   // 서로 겹치지 않게 (같은 편도, 상대편도). 그림이 가로 16·세로 18이라 세로 거리를 1.5배로 친다
   B.sepT -= dt;
@@ -14662,10 +14668,11 @@ function stepBattle(B, dt) {
           b.x += (dx / d) * bPush * wb2; b.y += (dy / d) * bPush * wb2 * 0.35;
           continue;
         }
-        // 12/05 같은 편 겹침은 주로 위/아래(Y축)로 벌려 X축 사거리 밖으로 밀려나며 흔들리지 않게!
+        // 12/05 같은 편 겹침은 위/아래(Y축)로만 부드럽게 벌리고, 이미 교전 중인 유닛은 X축으로 사거리 밖으로 밀어내지 않는다!
         const syDir = Math.abs(dy) < 1.5 ? (a.uid < b.uid ? 1 : -1) : Math.sign(dy);
-        const px = (dx / d) * push * 0.25;
-        const py = (Math.abs(dy) < 1.5 ? syDir * push * 0.85 : (dy / d) * push * 0.95);
+        const bothEng = !!(a.engaged && b.engaged);
+        const px = bothEng ? 0 : (dx / d) * push * 0.12;
+        const py = (Math.abs(dy) < 1.5 ? syDir * push * 0.72 : (dy / d) * push * 0.85) * (bothEng ? 0.5 : 1);
         a.x -= px * wa; a.y -= py * wa;
         b.x += px * wb; b.y += py * wb;
       }
@@ -16095,7 +16102,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205t';
+const GAME_VER = 'v2.1205u';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
