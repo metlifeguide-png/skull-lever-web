@@ -10293,9 +10293,9 @@ const streamRand = (run, k) => run.rngs[k]();
    해적 이야기의 오래된 전통(실존 해적, 『보물섬』, 유령선 전설)에서 느낌만 가져온 우리 캐릭터다.
    range는 중심 사이 거리(전장 픽셀), speed는 초당 픽셀, cd는 공격 간격(초), w는 릴에 나오는 비율. */
 const CREW = {
-  cut: { name: '외눈 마리', hp: 78, atk: 11, cd: 0.7, range: 15, speed: 64, kind: 'melee', w: 26, front: 1,
+  cut: { name: '외눈 마리', hp: 78, atk: 11, cd: 0.7, range: 15, speed: 56, kind: 'melee', w: 26, front: 1,
     role: '현상금 사냥꾼', skill: '쓰러뜨릴 때마다 이번 전투 공격력 +12%', ab: { stack: 0.12 } },
-  anc: { name: '닻 든 보스코', hp: 128, atk: 9, cd: 1.1, range: 15, speed: 48, kind: 'melee', w: 24, front: 1,
+  anc: { name: '닻 든 보스코', hp: 128, atk: 9, cd: 1.1, range: 15, speed: 62, kind: 'melee', w: 24, front: 1,
     role: '맨 앞에서 버티는 거구', skill: '받는 피해 -20%', ab: { guard: 0.2 } },
   gun: { name: '세 자루 샘', hp: 46, atk: 12, cd: 1.0, range: 135, speed: 46, kind: 'shot', w: 24, back: 1,
     role: '권총 세 자루', skill: '세 번째 공격마다 한 발 더', ab: { triple: 1 } },
@@ -10316,7 +10316,7 @@ const CREW = {
     role: '갑판의 북잡이', skill: '출전해 있으면 모든 선원의 공격 속도 +12%', ab: { auraSpd: 0.12 } },
   harp: { name: '작살잡이 로사', hp: 50, atk: 17, cd: 1.7, range: 175, speed: 44, kind: 'shot', w: 18, back: 1, mark: 'gun', unlock: 1,
     role: '고래도 잡던 작살잡이', skill: '맨 뒤에 선 적부터 노린다. 대장·보스에게 +40%', ab: { aimBack: 1, slayer: 0.4 } },
-  shld: { name: '방패잡이 올가', hp: 112, atk: 7, cd: 1.2, range: 15, speed: 46, kind: 'melee', w: 22, front: 1, mark: 'anc', unlock: 1,
+  shld: { name: '방패잡이 올가', hp: 112, atk: 7, cd: 1.2, range: 15, speed: 60, kind: 'melee', w: 22, front: 1, mark: 'anc', unlock: 1,
     role: '부서진 뱃머리를 방패로 든 선원', skill: '전투마다 처음 4번의 타격을 막는다', ab: { shield: 4 } },
   pois: { name: '독약사 미라', hp: 48, atk: 6, cd: 1.1, range: 125, speed: 44, kind: 'shot', w: 18, back: 1, mark: 'cook', unlock: 1,
     role: '약병을 던지는 선의', skill: '맞은 적은 4초 동안 독으로 공격력의 150% 피해를 더 입는다', ab: { poison: 1.5 } },
@@ -10593,7 +10593,7 @@ const CFG = {
   pullCost: [0],
   reelSkullP: 0,
   anchorsPerNight: 1,
-  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 9), standPush: 0.45, foeGap: +(typeof process !== 'undefined' && process.env && process.env.FGAP || 18), gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 15),   // 12/05 근접 밀착 교전(meleeGap 14→9) · 적 헛걸음 방지(foeGap 18 · gapMelee 15)
+  ring: +(typeof process !== 'undefined' && process.env && process.env.RING || 4), ringBig: 7, meleeGap: +(typeof process !== 'undefined' && process.env && process.env.MGAP || 9), standPush: 0.58, foeGap: +(typeof process !== 'undefined' && process.env && process.env.FGAP || 18), gapMelee: +(typeof process !== 'undefined' && process.env && process.env.GAP || 22),   // 12/05 근접 아군 겹침 해소(gapMelee 15→22, standPush 0.45→0.58)
   dryFrom: 2,             // 그 밤에 선원이 아직 오지 않았다면 이 횟수부터 한 명을 구한다
   maxLevel: +(typeof process !== 'undefined' && process.env && process.env.MAXLV || 30),   // 12/04 100밤 원정: 최종 레벨 상한 Lv30
   lvGain: 0.4,            // 레벨 6까지 체력·공격이 오르는 폭
@@ -13249,13 +13249,18 @@ function mkUnit(B, team, type, s, x, y, extra) {
 }
 /* 9.7: 목표 둘레 자리. 작은 상대 7자리, 큰 상대 10자리. 자리는 한 명씩만 맡는다 */
 function slotPos(B, u, tg, reach) {
-  const N = tg.big ? CFG.ringBig : CFG.ring, r = Math.max(reach - 0.5, (Math.max(4, u.rad || 0) + Math.max(4, tg.rad || 0) + (tg.big ? 10 : 4)) * CFG.unitSc);
+  const N = tg.big ? CFG.ringBig : CFG.ring;
+  const minR = (Math.max(4, u.rad || 0) + Math.max(4, tg.rad || 0) + (tg.big ? 10 : 4)) * CFG.unitSc;
+  const r = Math.min(reach - 0.4, Math.max(reach - 1.2, minR));
   if (!B.slots) B.slots = {};
   let m = B.slots[tg.uid]; if (!m) m = B.slots[tg.uid] = {};
   // 자리를 맡은 유닛이 죽었거나 다른 상대로 바꾸었으면 비운다
   for (const k in m) { const o = m[k]; if (!o.alive || o.tgt !== tg) delete m[k]; }
   const inBounds = (p) => p.y >= 4 && p.y <= B.H - 4 && p.x >= 14 && p.x <= B.W - 6;
-  const pos = (k) => { const a = (k / N) * Math.PI * 2 + (tg.team === 0 ? 0 : Math.PI); return { x: tg.x + Math.cos(a) * r, y: tg.y + Math.sin(a) * r * 0.92 }; };
+  // 12/05 앞줄 근접 선원(보스코·마리 등)이 같은 Y선에 겹치지 않도록 위/아래 사선(±27°·±62°·±102°)으로 분산 배치!
+  const baseA = tg.team === 0 ? 0 : Math.PI;
+  const ANG = [0.47, -0.47, 1.08, -1.08, 1.78, -1.78, 2.48, -2.48, Math.PI];
+  const pos = (k) => { const a = baseA + (ANG[k] != null ? ANG[k] : (k / N) * Math.PI * 2); return { x: tg.x + Math.cos(a) * r, y: tg.y + Math.sin(a) * r * 1.12 }; };
   if (u.slotOf === tg.uid && m[u.slotK] === u) {
     const cur = pos(u.slotK);
     if (inBounds(cur)) return cur;
@@ -14445,7 +14450,7 @@ function stepBattle(B, dt) {
       if (sp) { gx = sp.x; gy = sp.y; stop = 1; }
       else { const a = Math.atan2(u.y - tg.y, u.x - tg.x); gx = tg.x + Math.cos(a) * (reach - 1); gy = tg.y + Math.sin(a) * (reach - 1) * 0.95; stop = 1; u.retT = Math.min(u.retT, 0.3); }   // 10.3.1: 자리가 없어도 서서 기다리지 않고 다가가 싸운다 (벽 쪽 자리가 빠져 보스 옆에 서 있기만 하던 것)
     }
-    const inRange = d <= reach + 0.5;
+    const inRange = d <= reach + 1.2;
     if (u.skT != null || true) { if (u.skT != null) u.skT -= dt; if (!u.summoned && trySkill(B, u, us)) continue; }   // 10.1 상황 기술
     if (inRange && u.cdT <= 0) { attack(B, u, tg); u.cdT = Math.max(u.cdMin || 0, u.cd * (0.9 + 0.2 * B.rng()) / (1 + B.haste[u.team] + (u.hasteT > B.t ? u.hasteK || 0 : 0) + (u.lastStand ? COMEBACK.lsHaste : 0))); }   // 11/29 함대 결속·대항해의 함성 공속 + 12/01 최후의 발악 공속
     let dvx = 0, dvy = 0;
@@ -14491,12 +14496,12 @@ function stepBattle(B, dt) {
         const min = a.team === b.team
           ? ((a.team === 1 ? CFG.foeGap : a.kind !== 'melee' || b.kind !== 'melee' ? 9 : CFG.gapMelee) + a.rad + b.rad) * CFG.unitSc
           : bodyMin;
-        let dx = b.x - a.x, dy = (b.y - a.y) * 1.6;
+        let dx = b.x - a.x, dy = (b.y - a.y) * (a.team === b.team ? 1.12 : 1.55);
         if (Math.abs(dx) > min || Math.abs(dy) > min) continue;
         let d = Math.hypot(dx, dy);
         if (d >= min) continue;
         if (d < 0.01) { dx = (i % 2 ? 0.3 : -0.3); dy = (j % 2 ? 1 : -1); d = 1; }
-        const push = (min - d) * 0.15;   // 9.9: 겹침 방지만, 밀려 보이지 않게
+        const push = (min - d) * (a.team === b.team && d < min * 0.85 ? 0.24 : 0.15);   // 12/05 같은 편 근접이 겹치면 빠르게 위/아래로 벌림
         // 싸우고 있는(멈춰 선) 유닛은 거의 밀리지 않는다. 걸어오는 쪽이 비켜 선다
         const wt = (u) => (u.big ? 0.15 : 0.5) * (u.moving ? 1 : CFG.standPush);   // 10.0.3: 서서 싸우는 같은 편도 겹치면 조금씩 벌어진다
         let wa = wt(a), wb = wt(b);
@@ -15938,7 +15943,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205m';
+const GAME_VER = 'v2.1205n';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16218,7 +16223,7 @@ const AUD = (() => {
   const BGM_MAP = /*BGM_MAP*/{"tavern":["bgm_tavern.mp3"],"sea_bay":["bgm_sea_bay.mp3"],"sea_fog":["bgm_sea_fog.mp3"],"sea_coral":["bgm_sea_coral.mp3"],"sea_storm":["bgm_sea_storm.mp3"],"sea_wreck":["bgm_sea_wreck.mp3"],"sea_maw":["bgm_sea_maw.mp3"],"sea_blood":["bgm_sea_blood.mp3"],"sea_bones":["bgm_sea_bones.mp3"],"sea_kraken":["bgm_sea_kraken.mp3"],"sea_throne":["bgm_sea_kraken.mp3"],"miniboss":["bgm_miniboss.mp3"],"boss_bay":["bgm_boss_act1.mp3"],"boss_fog":["bgm_boss_act1.mp3"],"boss_coral":["bgm_boss_act2.mp3"],"boss_storm":["bgm_boss_act2.mp3"],"boss_wreck":["bgm_boss_act2.mp3"],"boss_maw":["bgm_boss_final.mp3"],"boss_blood":["bgm_boss_final.mp3"],"boss_bones":["bgm_boss_final.mp3"],"boss_kraken":["bgm_boss_final.mp3"],"boss_throne":["bgm_boss_final.mp3"],"boss1":["bgm_boss_act1.mp3"],"boss2":["bgm_boss_act2.mp3"],"boss3":["bgm_boss_final.mp3"]}/*/BGM_MAP*/;
   const ZONES = BGM_MAP;
   const canOgg = ok && !!new Audio().canPlayType('audio/ogg; codecs="vorbis"');
-  const trackUrl = (t) => `audio/bgm/${/\.ogg$/.test(t) && !canOgg ? t.replace(/\.ogg$/, '.mp3') : t}?v=1205m`;
+  const trackUrl = (t) => `audio/bgm/${/\.ogg$/.test(t) && !canOgg ? t.replace(/\.ogg$/, '.mp3') : t}?v=1205n`;
   const has = (z) => Array.isArray(ZONES[z]) && ZONES[z].length > 0;
   const SEA_ZONE = { bay: 'sea_bay', fog: 'sea_fog', coral: 'sea_coral', storm: 'sea_storm', wreck: 'sea_wreck', maw: 'sea_maw', blood: 'sea_blood', bones: 'sea_bones', kraken: 'sea_kraken', throne: 'sea_throne' };
   // 바다 환경음 루프 (파도·바람 / 폭풍·비). 폭풍 띠는 BGM 자체에 폭우·천둥이 섞여 있어 은은하게만
@@ -16507,6 +16512,17 @@ function fixMarieEvoSkin(cv) {
   return cv;
 }
 for (const id of Object.keys(IMG)) if (id.startsWith('evo_cut_a6')) fixMarieEvoSkin(IMG[id]);
+// 12/05 왼쪽을 보고 저장된 미니보스·심연보스 4종은 IMG/HI 로드 시 1회 좌우 반전해 오른쪽 기준으로 통일 (전투 flip=true 시 아군 쪽 왼쪽을 정확히 바라봄!)
+const FLIP_BASE_LEFT = ['f_mini_gold', 'f_mini_scribe', 'f_mini_wreck', 'f_abyss'];
+const needsBaseFlip = (id) => !!id && FLIP_BASE_LEFT.some((p) => id === p || id.startsWith(p + '@'));
+function flipCanvasH(cv) {
+  if (!cv) return cv;
+  const c = mk(cv.width, cv.height), g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.translate(cv.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0);
+  return c;
+}
+for (const id of Object.keys(IMG)) if (needsBaseFlip(id)) { IMG[id] = flipCanvasH(IMG[id]); if (IMGW[id]) IMGW[id] = flipCanvasH(IMGW[id]); }
 const sprOf = (type) => (SL.CREW[type] ? 'u_' + type : 'f_' + type);
 function tintSpr(id, col, a, alpha) {
   const src = IMG[id], c = mk(src.width, src.height), g = c.getContext('2d');
@@ -16772,7 +16788,7 @@ const EVO_SPR_MAP = {
 function crewSpr(u) {
   const combo = u.combo && 'c_' + u.combo;
   if (combo && IMG[combo]) return combo;
-  if (u.branch && u.level >= SL.EVO_LV[1]) {
+  if (u.branch && u.level >= SL.EVO_LV[0]) {
     const id = (!u.combo && (EVO_SPR_MAP[u.type] || {})[u.branch]) || `evo_${u.type}_${u.branch}6`;
     const onReel = id.startsWith('u_') && run && (run.syms || []).includes(id.slice(2));
     if (IMG[id] && !onReel) return id;
@@ -17599,6 +17615,21 @@ function drawEvoGear(g, u, x, py, top, h, face, now, layer) {
   const px = (c, xx, yy, w, hh) => { g.fillStyle = c; g.fillRect(Math.round(xx), Math.round(yy), w || 1, hh || 1); };
   g.save();
   if (layer === 'back') {
+    if (rank >= 1 && u.branch && !u.combo && !IMG[`evo_${u.type}_${u.branch}6`]) {
+      // 12/05 전용 evo_* 스프라이트가 아직 없는 선원: 얼굴을 가리지 않는 등 뒤 특화 문양/날개(A 청록 · B 적금)로 특화 즉시 구분!
+      const isB = u.branch === 'b', c1 = isB ? P.red : '#4fc8e8', c2 = isB ? P.gold : '#d0f8ff';
+      const bx = cx - f * 5, by = Math.round(top + h * 0.34);
+      g.globalAlpha = 0.92;
+      if (isB) {   // B 특화: 붉은·황금 깃발형 짧은 어깨 망토/문장 (등 뒤)
+        px('#17121f', bx - (f > 0 ? 4 : 0), by, 5, 7);
+        px(c1, bx - (f > 0 ? 3 : 0), by + 1, 3, 5);
+        px(c2, bx - (f > 0 ? 3 : -1), by + 1, 2, 1);
+      } else {     // A 특화: 청록·강철 쌍날개 기운 (등 뒤)
+        px('#17121f', bx - (f > 0 ? 4 : 0), by, 5, 6);
+        px(c1, bx - (f > 0 ? 3 : 0), by + 1, 3, 4);
+        px(c2, bx - (f > 0 ? 2 : -1), by + 2, 2, 2);
+      }
+    }
     if (rank >= 3) {   // Lv9 이중 마법진 (발밑, 서로 반대로 돈다)
       for (let ring = 0; ring < 2; ring++) {
         const rx = ring ? 16 : 12, ry = ring ? 5 : 3.6, n = ring ? 12 : 9, sp = ring ? -1.4 : 1.9;
@@ -17628,13 +17659,9 @@ function drawEvoGear(g, u, x, py, top, h, face, now, layer) {
     return;
   }
   // 앞쪽
-  if (rank >= 1) {   // 12/05 Lv3 특화: 갈래 색 어깨 견장 + 허리띠 금속 광택 + 불꽃 점 (갑옷·무기 성장감)
-    const col = u.branch === 'b' ? P.red : P.teal, trim = u.branch === 'b' ? P.gold : '#c8f4ff';
-    g.globalAlpha = 0.95;
-    px('#17121f', cx - f * 3, top + h * 0.34, 4, 2);
-    px(col, cx - f * 2, top + h * 0.34, 2, 1); px(trim, cx - f * 2, top + h * 0.34 + 1, 1, 1);
-    px(trim, cx + f * 1, top + h * 0.60, 2, 1);
-    for (let i = 0; i < 2; i++) { const k = (now * 0.8 + i * 0.5) % 1; g.globalAlpha = 0.8 * (1 - k); px(col, cx + (i ? 6 : -6) + Math.sin(now * 3 + i) * 1.5, fy - 3 - k * 10); }
+  if (rank >= 1) {   // Lv3 특화 불꽃 점 (캐릭터 얼굴·몸통을 가리지 않도록 발밑/바깥쪽으로만)
+    const col = u.branch === 'b' ? P.red : P.teal;
+    for (let i = 0; i < 2; i++) { const k = (now * 0.8 + i * 0.5) % 1; g.globalAlpha = 0.8 * (1 - k); px(col, cx + (i ? 7 : -7) + Math.sin(now * 3 + i) * 1.5, fy - 3 - k * 10); }
   }
   if (rank >= 2) {   // Lv6 각성 깃털 (머리 옆) + 완장 (어깨)
     g.globalAlpha = 1;
@@ -17830,7 +17857,7 @@ const hi0 = (spr) => !!ARTB[spr];
 function hiOf(spr, white) {
   if (!ARTB[spr]) return null;
   const T = white ? HIW : HI;
-  if (!T[spr]) { T[spr] = drawArt(ARTB[spr], white ? true : undefined); if (!white && spr.startsWith('evo_cut_a6')) fixMarieEvoSkin(T[spr]); }
+  if (!T[spr]) { T[spr] = drawArt(ARTB[spr], white ? true : undefined); if (!white && spr.startsWith('evo_cut_a6')) fixMarieEvoSkin(T[spr]); if (needsBaseFlip(spr)) T[spr] = flipCanvasH(T[spr]); }
   return T[spr];
 }
 /* 9.7 몸 나누기: 그림을 머리(위 30%)·몸통·다리(아래 38%, 가운데에서 좌우로)로 잘라 따로 움직인다. 움직임은 그림 한 점 단위 */
@@ -18477,7 +18504,8 @@ function frameOf0(spr, v, u, walking, wph) {
   }
   if (u.team === 0 && u.kind !== 'melee' && v.shotT != null && nowT - v.shotT < 0.2 && has('atk_1')) return spr + '@' + (nowT - v.shotT < 0.12 ? 'atk_1' : 'atk_2');   // 12/01 아군 원거리: 쏘는 그림 0.12초 + 마무리 0.08초
   if (u.kind !== 'melee' && (v.lunge > 0.3 || v.recoil > 0.3) && has('atk_1')) return spr + '@' + (v.lunge > 0.55 || v.recoil > 0.55 ? 'atk_1' : 'atk_2');   // 12/01 쏘는 그림 0.06초 → 0.09초 (근접과 같게)
-  if (!v.atk && u.kind !== 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.08 && u.cdT > -0.3 && !(v.lunge > 0) && has('atk_0')) return spr + '@atk_0';   // 12/01 원거리도 쏘기 직전 0.08초 겨누기(준비) 그림
+  const hasMultiShot = !!pickAtkSpr('quick_0');
+  if (!hasMultiShot && !v.atk && u.kind !== 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.08 && u.cdT > -0.3 && !(v.lunge > 0) && has('atk_0')) return spr + '@atk_0';   // 12/01+12/05 다중 사격 모션이 있는 선원은 구버전 하늘 겨누기(@atk_0) 생략
   if (v.hitT != null && nowT - v.hitT < 0.1 && has('hit')) return spr + '@hit';   // 12/01 타이밍: 맞기 그림 0.07초 → 0.10초 (흰 번쩍임과 따로, 북 칠 때 눌림과도 따로)
   if (walking && has('walk_0')) return spr + '@walk_' + (Math.floor(((wph / (Math.PI * 2)) % 1 + 1) % 1 * 4) % 4);
   return spr + '@idle_' + (Math.sin(nowT * 2.6 + u.uid * 0.9) > 0.3 && has('idle_1') ? 1 : 0);
@@ -19116,6 +19144,10 @@ function renderBattle(g, dt) {
         default: x += u.face * 2 * k; rot = 0.03 * k; break;
       }
       if (u.team === 0 && v.atk.st !== 'spin' && v.atk.st !== 'heavy') x += u.face * 3.5 * Math.min(1, p / 0.12) * (p < 0.6 ? 1 : (1 - p) / 0.4);
+      if (u.team === 1 && u.big) {   // 12/05 보스·중간보스 공격 시 묵직한 전진 타격 모션
+        if (p < 0.28) { const w = p / 0.28; x -= u.face * 3.5 * w; rot = -0.18 * w; lift = Math.max(lift, 2.5 * w); }
+        else { const s = 1 - (p - 0.28) / 0.72; x += u.face * (u.big === 2 ? 9 : 7) * s; rot = 0.24 * s; }
+      }
     }
     // 원거리 홉 사격 / 반동
     if (v.hopShot > 0) { v.hopShot = Math.max(0, v.hopShot - dt); const hp = v.hopShot / 0.26; lift += Math.sin(hp * Math.PI) * 5; x -= u.face * hp * 4; }
@@ -19175,6 +19207,14 @@ function renderBattle(g, dt) {
     if (gearOn) { v.gTop = d.top; v.gH = d.h; drawEvoGear(g, u, x, v.py, d.top, d.h, v.face < 0 ? -1 : 1, nowT, 'front'); }   // 11/29 단계별 외형 (앞)
     if (u.team === 0 && (u.grade || u.shiny || u.hero)) drawGradeAura(g, u, x, v.py, d.top, nowT, 'front');
     if (u.team === 1) { v.gTop = d.top; v.gH = d.h; drawFoeTierGear(g, u, x, v.py, d.top, d.h, v.face < 0 ? -1 : 1, nowT, 'front'); }
+    // 12/05 그물 해골에 묶인 상태(bindT > 0)를 흰 그물망으로 명확히 표시 (가만히 멈춘 버그로 오해 방지)
+    if (u.bindT > 0) {
+      g.save(); g.strokeStyle = 'rgba(232,244,255,.88)'; g.lineWidth = 0.9;
+      const nx = Math.round(x), ny = Math.round(d.top + d.h * 0.56);
+      g.beginPath();
+      for (let i = -5; i <= 5; i += 3.3) { g.moveTo(nx - 6, ny + i); g.lineTo(nx + 6, ny + i); g.moveTo(nx + i, ny - 6); g.lineTo(nx + i, ny + 6); }
+      g.stroke(); g.restore();
+    }
     // 11/28 승리 세리머니 전용 소품·반짝임 (선원별 매력 포인트)
     if (winT > 0) {
       const tp = u.type, tx = Math.round(x), ty = Math.round(d.top - 5 - lift);
@@ -19726,7 +19766,11 @@ function anticipation(grid) {
 const flyLayer = $('#flyLayer');
 function fly(id, from, to, dur, o) {
   o = o || {};
-  const node = icon(id, o.sc || 4), w = IMG[id].width * (o.sc || 4), h = IMG[id].height * (o.sc || 4);
+  const isUnit = /^(u_|c_|evo_|f_)/.test(id);
+  const sc = o.sc || (isUnit ? PX : 4);
+  const sImg = IMG[id];
+  const node = isUnit && sImg ? (() => { const c = mk(sImg.width, sImg.height); c.getContext('2d').drawImage(sImg, 0, 0); c.style.width = sImg.width * sc + 'px'; c.style.height = sImg.height * sc + 'px'; return c; })() : icon(id, sc);
+  const w = sImg.width * sc, h = sImg.height * sc;
   if (o.flip) node.style.transformOrigin = '50% 50%';
   flyLayer.appendChild(node);
   const arc = o.arc == null ? 70 : o.arc;
@@ -19738,12 +19782,14 @@ function fly(id, from, to, dur, o) {
     node.style.transform = `translate(${x - w / 2}px,${y - h / 2}px) scale(${o.flip ? -s : s},${s})`;
   }, o.ease || easeIn).then(() => node.remove());
 }
-/* 10.1 상황 기술 이름: 작은 글씨로 머리 위에 잠깐 */
+/* 10.1 상황 기술 이름: 12/05 캐릭터 얼굴을 가리지 않도록 머리 위 높게 + 3단 분산 배치 */
+let _skSlot = 0;
 function skillLabel(text, at, col) {
   const n = el('div', 'num sk', text);
   if (col) n.style.color = col;
+  const lane = (_skSlot++) % 3, liftY = 34 + lane * 16;
   flyLayer.appendChild(n);
-  return tween(0.9, (k) => { n.style.transform = `translate(${at.x}px,${at.y - 18 - k * 22}px) translate(-50%,-50%)`; n.style.opacity = k < 0.7 ? 1 : (1 - k) / 0.3; }).then(() => n.remove());
+  return tween(0.82, (k) => { n.style.transform = `translate(${at.x}px,${at.y - liftY - k * 18}px) translate(-50%,-50%)`; n.style.opacity = k < 0.68 ? 1 : (1 - k) / 0.32; }).then(() => n.remove());
 }
 /* 11/29 궁극기 이름표: 금빛 띠 (Lv12 해적왕은 더 크게) */
 function ultLabel(text, at, king) {
@@ -20232,10 +20278,32 @@ function playDrip(e) {
 }
 function lineCenter(line) { const m = SL.LINES[line][1]; return cellStage(m[0], m[1]); }
 function landUnit(u, from) {
+  // 12/05 이미 같은 종(또는 부모 조합) 선원이 있으면 대기석으로 내보내지 않고 곧바로 본체로 날아가 자동 흡수!
+  const cap = SL.capOf(run);
+  const host = !u.combo && (
+    run.crew.find((x, idx) => x.id !== u.id && !x.combo && x.type === u.type && x.level < SL.CFG.maxLevel && idx < cap)
+    || run.crew.find((x) => x.id !== u.id && !x.combo && x.type === u.type && x.level < SL.CFG.maxLevel)
+    || run.crew.find((x) => x.id !== u.id && x.combo && SL.COMBOS[x.combo] && SL.COMBOS[x.combo].pair.includes(u.type) && x.level < SL.CFG.maxLevel)
+  );
+  if (host) {
+    const hv = pv.get('c' + host.id);
+    const hPos = hv ? { x: hv.x, y: hv.y } : (SL.formation(run)[host.id] || { x: 96, y: 52 });
+    const to = fieldStage(hPos.x, hPos.y, 12);
+    return fly(crewSpr(u), from, to, 0.38, { arc: 72, s0: 1.05, s1: 0.9, ease: easeOut }).then(() => {
+      hidden.delete('c' + u.id);
+      const abs = SL.autoAbsorbOverflow(run);
+      for (const a of abs) pv.delete('c' + a.fromId);
+      addFx('spawn/poof', hPos.x, hPos.y, { palette: ['#5c3208', '#d48c14', '#f5b82a', '#ffe066', '#ffffff'] });
+      MVFX.play('starburst', hPos.x, hPos.y, { scale: 0.72, speed: 1.35, gap: 180 });
+      syncPrep(); renderCrewTools(); sfx('starUp');
+      const a0 = abs.find((a) => a.toId === host.id) || abs[abs.length - 1];
+      if (a0) floatNum(`✨ ${a0.toName} ${a0.note}`, fieldStage(hPos.x, hPos.y, 26), '#ffe066');
+    });
+  }
   const pos = SL.formation({ crew: run.crew.filter((x) => !hidden.has('c' + x.id) || x.id === u.id), allies: [], relics: run.relics, ledger: run.ledger })[u.id];
-  const waiting = run.crew.indexOf(u) >= SL.capOf(run);
+  const waiting = run.crew.indexOf(u) >= cap;
   const to = fieldStage(pos.x, pos.y, 9);
-  return fly(crewSpr(u), from, to, 0.45, { arc: 90, s0: 1.3, s1: 0.75, ease: easeOut }).then(() => {
+  return fly(crewSpr(u), from, to, 0.42, { arc: 82, s0: 1.12, s1: 1.0, ease: easeOut }).then(() => {
     hidden.delete('c' + u.id);
     pv.set('c' + u.id, { x: pos.x, y: pos.y, born: nowT, bench: waiting });
     addFx('spawn/poof', pos.x, pos.y, { palette: waiting ? ['#1a3c5c', '#3c78a8', '#78bce6', '#b6e2ff', '#ffffff'] : ['#5c3208', '#9a5a0c', '#d48c14', '#f5b82a', '#ffe066', '#ffffff'] });
@@ -20728,8 +20796,8 @@ function onBattleEvent(e) {
         const baseSpr = e.team === 0 ? 'u_' + e.type : spr;
         const hasPixSt = !!(IMG[`${spr}@${st}_1`] || IMG[`${baseSpr}@${st}_1`]);
         const drawnWpn = !!(IMG[`${spr}@atk_1`] || ARTS[spr]);
-        // 12/05 전용 픽셀 동작이 이미 그려진 8캐릭터는 덧칠 검기를 빼서 실제 픽셀 자세(횡베기·황금 강타·360도 회전)가 가리지 않게!
-        if (!hasPixSt) swings.push({ x: e.x + (st === 'hop' ? dir * 6 : e.team === 0 && st !== 'spin' ? dir * 4 : 0), y: e.y, dir, t: 0, dur: dur + 0.05, st: st === 'hop' ? 'dslash' : st, seq: e.seq || 0, r, type: e.type, big: e.big || st === 'heavy' || e.type === 'anc', wpn: st === 'spin' && !drawnWpn ? WEAPON[e.type] : null });
+        // 12/05 전용 픽셀 동작이 이미 그려진 캐릭터는 덧칠 검기를 빼서 실제 픽셀 자세가 가리지 않게 (보스/중간보스는 타격 존재감을 위해 강타 궤적 항상 표시!)
+        if (!hasPixSt || e.big) swings.push({ x: e.x + (st === 'hop' ? dir * 6 : e.team === 0 && st !== 'spin' ? dir * 4 : 0), y: e.y, dir, t: 0, dur: dur + 0.05, st: e.big ? (e.big === 2 ? 'heavy' : 'smash') : (st === 'hop' ? 'dslash' : st), seq: e.seq || 0, r: e.big ? Math.max(r, 18) : r, type: e.type, big: e.big || st === 'heavy' || e.type === 'anc', wpn: st === 'spin' && !drawnWpn ? WEAPON[e.type] : null });
         if (st === 'spin') { sfx('whoosh', null, 110); puff(e.x - dir * 7, e.y, 4, '#c9d4e0'); puff(e.x + dir * 7, e.y, 4, '#c9d4e0'); }
         if (st === 'heavy') { hitStop = Math.max(hitStop, 0.035); puff(e.tx, e.ty, 5, '#ffe08a'); sfx('whoosh', null, 100); }
         if (e.type === 'anc' || e.big) { puff(e.tx, e.ty, e.big ? 8 : 5); if (e.type === 'anc') MVFX.play('wave', e.tx, e.ty, { scale: 0.72, speed: 1.4, flip: dir < 0, gap: 450 }); }
@@ -21852,10 +21920,13 @@ function nightDraftScreen() {
         b.addEventListener('click', () => {
           if (pickedKeys.has(c.key)) return;
           const out = SL.applyNightDraft(run, c);
+          const abs = SL.autoAbsorbOverflow(run);
+          if (abs.length) { for (const a of abs) pv.delete('c' + a.fromId); syncPrep(); }
           pickedKeys.add(c.key);
           picksLeft--;
           sfx(c.rarity === 'legend' ? 'jackpot' : 'starUp');
-          if (out.msg) floatNum(out.msg, { x: 640, y: 150 }, c.rarity === 'legend' ? '#ffe066' : '#8be8d8');
+          const msg = abs.length ? `${out.msg ? out.msg + ' · ' : ''}✨ ${abs[abs.length - 1].toName} ${abs[abs.length - 1].note}` : out.msg;
+          if (msg) floatNum(msg, { x: 640, y: 150 }, c.rarity === 'legend' ? '#ffe066' : '#8be8d8');
           if (picksLeft <= 0) finish();
           else { revalidateCards(); syncState(); draw(); }
         });
