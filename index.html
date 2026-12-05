@@ -1438,8 +1438,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* 판 번호 (12/03): 오른쪽 아래 작고 옅게, 눌림 없음 */
 #ver { position: absolute; right: 6px; bottom: 2px; font-size: 10px; line-height: 1; color: #a99fc0; opacity: .45; pointer-events: none; z-index: 2; letter-spacing: .02em; }
 
-/* 12/05 아이들 다이어트 + 밀기(한 칸 내리기) 복원: 닻·장치·분노 게이지만 숨기고 릴 아래 밀기 3버튼 깔끔하게 표시 */
-#devices, #capWarn, #rowAnger, #rowNext, #nudges .anchor { display: none !important; }
+/* 12/05 아이들 다이어트 + 밀기(한 칸 내리기) 복원 + 시너지 아이콘 트레이 하단(#card) 이관: 닻·장치·분노·기존 넘치는 시너지 줄 숨김 */
+#devices, #capWarn, #rowAnger, #rowNext, #rowSyn, #nudges .anchor { display: none !important; }
 #nudges .nudge { width: 100% !important; height: 26px; font-size: 14px; font-weight: 700; }
 html.phone #nudges .nudge { width: 100% !important; height: 42px; font-size: 20px; }
 #rowSyn { display: flex; align-items: flex-start; gap: 6px; padding: 4px 6px; background: rgba(18, 28, 32, .88); border: 1px solid #3c5c64; font-size: 12.5px; line-height: 1.28; }
@@ -1535,6 +1535,47 @@ html.phone #modal .port-btns button { min-height: 48px; font-size: 20px; padding
 .syn-item.on .syn-st { background: #1e6b4f; color: #c8ffe4; border: 1px solid #6fe0c0; }
 .syn-item.off .syn-st { background: #2c2624; color: #8c847c; border: 1px solid #4e4642; }
 .syn-empty { margin: 2px 0 4px; font-size: 13px; color: #9c9282; }
+/* 12/05 좌측 패널 다이어트 & 하단(#card) 시너지·유물 아이콘 전용 트레이 (확률표 숨김 · 호버 시 % 툴팁) */
+#decide { top: 306px; height: 186px; gap: 6px; }
+#decide #rowThreat { height: auto; min-height: 36px; padding: 4px 8px; overflow: visible; }
+#threatTags { flex-wrap: wrap; row-gap: 3px; overflow: visible; }
+#card:not(.full) { top: 498px; height: 160px; padding: 8px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+html.phone #decide { top: 292px; height: 194px; }
+html.phone #card:not(.full) { top: 494px; height: 164px; }
+.syn-tray-hd { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1; padding-bottom: 4px; border-bottom: 1px solid rgba(184, 138, 52, .28); flex: none; }
+.syn-tray-hd b { color: #ffe28a; font-weight: 700; font-size: 14px; }
+.syn-tray-hd .syn-tray-cnt { color: #8ce6d0; font-size: 12px; font-family: var(--f-ui); }
+.syn-tray-hd .syn-more {
+  margin-left: auto; padding: 2px 7px; font-size: 11px; line-height: 1.2;
+  background: rgba(30, 22, 14, .9); color: #e8d6b0; border: 1px solid #6b512e; border-radius: 4px; cursor: pointer;
+}
+.syn-tray-hd .syn-more:hover { border-color: #f5c542; color: #fff4d2; }
+.syn-icons { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.syn-tile {
+  position: relative; width: 34px; height: 34px; padding: 0; margin: 0; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(28, 21, 16, .96), rgba(14, 10, 8, .98));
+  border: 2px solid #8a6a38; border-radius: 5px; cursor: pointer;
+  transition: transform .1s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.syn-tile canvas { image-rendering: pixelated; width: 24px !important; height: 24px !important; pointer-events: none; }
+.syn-tile.team { border-color: #f0b840; box-shadow: inset 0 0 0 1px rgba(255, 224, 120, .3); }
+.syn-tile.aura { border-color: #52c4b0; box-shadow: inset 0 0 0 1px rgba(110, 230, 200, .28); }
+.syn-tile.relic { border-color: #9e72e8; box-shadow: inset 0 0 0 1px rgba(185, 145, 255, .25); }
+.syn-tile.legend { border-color: #ffd84a; background: linear-gradient(180deg, rgba(64, 42, 14, .96), rgba(26, 15, 6, .98)); box-shadow: inset 0 0 0 1px rgba(255, 230, 120, .45); }
+.syn-tile.dim { opacity: .42; filter: grayscale(.65); border-style: dashed; border-color: #5e544a; }
+.syn-tile:hover { transform: translateY(-2px); border-color: #fff0a8; box-shadow: 0 3px 8px rgba(245, 197, 66, .4); opacity: 1; filter: none; }
+.syn-tile .syn-cnt {
+  position: absolute; right: -2px; bottom: -2px; padding: 0 3px;
+  font-style: normal; font-size: 10px; line-height: 1.15; font-family: var(--f-ui); font-weight: 800;
+  background: #1a120a; color: #ffe26b; border: 1px solid #d49e32; border-radius: 3px; pointer-events: none;
+}
+#hover {
+  z-index: 9; max-width: 280px; background: rgba(16, 12, 9, .97);
+  border: 2px solid #c99a3e; border-radius: 6px; padding: 7px 10px;
+  font-size: 14px; line-height: 1.4; color: #efe4ce; box-shadow: 0 6px 16px rgba(0, 0, 0, .78);
+}
+#hover b { color: #ffe278; font-weight: 700; font-size: 15px; margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -13073,48 +13114,52 @@ const starOf = (u) => {
    - 시너지(곱하기): 진화·특수 조합의 배율 × 희귀 보물 */
 /* 12/04 조합·역할 시너지: 무작정 고레벨 1~2명보다 3역할 균형 편대·특수 조합·특성 흡수가 확실히 유리하게 */
 function squadSynergy(run) {
-  const out = { atk: 0, hp: 0, spd: 0, tacAtk: 0, tacHp: 0, tags: [], details: [] };   // atk·hp = 곱연산 시너지 / tacAtk·tacHp = 합연산 전술 버킷
+  const out = { atk: 0, hp: 0, spd: 0, tacAtk: 0, tacHp: 0, tags: [], details: [], items: [] };   // atk·hp = 곱연산 시너지 / tacAtk·tacHp = 합연산 전술 버킷 / items = 아이콘 트레이용 구조화 항목
   if (!run || !run.crew) return out;
   const dep = run.crew.slice(0, capOf(run));
   if (!dep.length) return out;
   const roles = new Set();
   let fronts = 0, combos = 0, auraAtk = 0, auraSpd = 0, auraGuard = 0, potPct = 0, songPct = 0;
-  const auraSrc = [];
+  const auraSrc = [], srcAtk = [], srcSpd = [], srcGuard = [], srcPot = [], srcSong = [];
   for (const u of dep) {
     const rg = roleOf(u.type);
     if (rg) roles.add(rg);
     if (CREW[u.type] && CREW[u.type].front) fronts++;
     if (u.combo) combos++;
     const ab = crewAb(u), nm = (evoOf(u) || CREW[u.type]).name;
-    if (ab.aura) { auraAtk += ab.aura; auraSrc.push(`✨ ${nm}: 모든 선원 공격 +${Math.round(ab.aura * 100)}%`); }
-    if (ab.auraSpd) { auraSpd += ab.auraSpd; auraSrc.push(`🥁 ${nm}: 모든 선원 공속 +${Math.round(ab.auraSpd * 100)}%`); }
-    if (ab.auraGuard) { auraGuard += ab.auraGuard; auraSrc.push(`🛡️ ${nm}: 모든 선원 받는 피해 -${Math.round(ab.auraGuard * 100)}%`); }
+    if (ab.aura) { auraAtk += ab.aura; const p = Math.round(ab.aura * 100); auraSrc.push(`✨ ${nm}: 모든 선원 공격 +${p}%`); srcAtk.push(`${nm} +${p}%`); }
+    if (ab.auraSpd) { auraSpd += ab.auraSpd; const p = Math.round(ab.auraSpd * 100); auraSrc.push(`🥁 ${nm}: 모든 선원 공속 +${p}%`); srcSpd.push(`${nm} +${p}%`); }
+    if (ab.auraGuard) { auraGuard += ab.auraGuard; const p = Math.round(ab.auraGuard * 100); auraSrc.push(`🛡️ ${nm}: 모든 선원 받는 피해 -${p}%`); srcGuard.push(`${nm} -${p}%`); }
     if (ab.potBonus || ab.potExtra) {
       const pp = (ab.potBonus ? 0.15 + 0.05 * Math.max(0, (u.level || 1) - 1) : 0) + (ab.potExtra || 0);
-      potPct += pp; auraSrc.push(`🪙 ${nm}: 승리 시 판돈 +${Math.round(pp * 100)}%`);
+      const p = Math.round(pp * 100);
+      potPct += pp; auraSrc.push(`🪙 ${nm}: 승리 시 판돈 +${p}%`); srcPot.push(`${nm} +${p}%`);
     }
-    if (ab.song) { songPct += ab.song; auraSrc.push(`🎵 ${nm}: 3초마다 전원 공 +${Math.round(ab.song * 100)}%`); }
+    if (ab.song) { songPct += ab.song; const p = Math.round(ab.song * 100); auraSrc.push(`🎵 ${nm}: 3초마다 전원 공 +${p}%`); srcSong.push(`${nm} +${p}%`); }
   }
   if (roles.size >= 3) {
     out.atk += 0.18; out.hp += 0.16; out.spd += 0.08;
     out.tags.push('⚓ 3역할 공+18%·체+16%·속+8%');
     out.details.push('⚓ 3역할 편대 (전열·원거리·지원): 전원 공 +18%, 체 +16%, 공속 +8%');
+    out.items.push({ id: 'syn_tri', kind: 'team', name: '3역할 황금 편대', desc: '전원 공 +18% · 체 +16% · 공속 +8%', val: '18' });
   } else if (roles.size === 2 && fronts >= 1) {
     out.atk += 0.08; out.hp += 0.08;
     out.tags.push('⚔ 전·후열 공/체+8%');
     out.details.push('⚔ 전·후열 협공: 전원 공 +8%, 체 +8%');
+    out.items.push({ id: 'syn_pair', kind: 'team', name: '전·후열 협공', desc: '전원 공 +8% · 체 +8%', val: '8' });
   }
   if (combos > 0) {
     const n = Math.min(3, combos);
     out.tacAtk += 0.06 * n; out.tacHp += 0.05 * n;   // 12/05 QA: 곱연산 시너지 → 합연산 전술 버킷, 조합당 공 +6% · 체 +5%
     out.tags.push(`⚡ 조합×${n} 공+${n * 6}%·체+${n * 5}%`);
     out.details.push(`⚡ 특수 조합 결속 (${n}명): 전원 공 +${n * 6}%, 체 +${n * 5}%`);
+    out.items.push({ id: 'syn_combo', kind: 'team', name: `특수 조합 결속 ×${n}`, desc: `전원 공 +${n * 6}% · 체 +${n * 5}%`, badge: `×${n}`, val: String(n) });
   }
-  if (auraAtk > 0) out.tags.push(`✨ 오라 공+${Math.round(auraAtk * 100)}%`);
-  if (auraSpd > 0) out.tags.push(`🥁 오라 공속+${Math.round(auraSpd * 100)}%`);
-  if (auraGuard > 0) out.tags.push(`🛡️ 오라 방어+${Math.round(auraGuard * 100)}%`);
-  if (potPct > 0) out.tags.push(`🪙 판돈+${Math.round(potPct * 100)}%`);
-  if (songPct > 0) out.tags.push(`🎵 연주 공+${Math.round(songPct * 100)}%/3초`);
+  if (auraAtk > 0) { const p = Math.round(auraAtk * 100); out.tags.push(`✨ 오라 공+${p}%`); out.items.push({ id: 'syn_aura_atk', kind: 'aura', name: `오라 공격력 +${p}%`, desc: srcAtk.join(' · '), val: String(p) }); }
+  if (auraSpd > 0) { const p = Math.round(auraSpd * 100); out.tags.push(`🥁 오라 공속+${p}%`); out.items.push({ id: 'syn_aura_spd', kind: 'aura', name: `오라 공격속도 +${p}%`, desc: srcSpd.join(' · '), val: String(p) }); }
+  if (auraGuard > 0) { const p = Math.round(auraGuard * 100); out.tags.push(`🛡️ 오라 방어+${p}%`); out.items.push({ id: 'syn_aura_guard', kind: 'aura', name: `오라 피해 감소 -${p}%`, desc: srcGuard.join(' · '), val: String(p) }); }
+  if (potPct > 0) { const p = Math.round(potPct * 100); out.tags.push(`🪙 판돈+${p}%`); out.items.push({ id: 'syn_aura_pot', kind: 'aura', name: `판돈 보너스 +${p}%`, desc: srcPot.join(' · '), val: String(p) }); }
+  if (songPct > 0) { const p = Math.round(songPct * 100); out.tags.push(`🎵 연주 공+${p}%/3초`); out.items.push({ id: 'syn_aura_song', kind: 'aura', name: `선상 연주 +${p}%/3초`, desc: srcSong.join(' · '), val: String(p) }); }
   out.details.push(...auraSrc);
   return out;
 }
@@ -16207,7 +16252,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205ac';
+const GAME_VER = 'v2.1205ad';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16894,6 +16939,42 @@ IMG.relic_compass = IMG.gear_compass; IMGW.relic_compass = IMGW.gear_compass;
 IMG.relic_spyglass = IMG.gear_scope; IMGW.relic_spyglass = IMGW.gear_scope;
 IMG.relic_powder = IMG.gear_keg; IMGW.relic_powder = IMGW.gear_keg;
 const relicIconId = (id) => (IMG['relic_' + id] ? 'relic_' + id : ((SL.RELICS[id] && SL.RELICS[id].icon && SL.RELICS[id].icon[0]) || 'coin'));
+// 12/05 좌하단 시너지 아이콘 트레이 전용 14x14 픽셀 아이콘 8종 (깨지는 유니코드 이모지·긴 글줄 제거)
+const SYN_PIXEL_ICONS = {
+  syn_tri: { pal: ['#17121f','#ffe66b','#f5b832','#5eead4','#1c7a6e'], rows: [
+    '......00......','.....0110.....','....013310....','.....0110.....','..0000120000..',
+    '.011112211110.','..0000120000..','......020.....','.00...020...00','0310..020..0130',
+    '0430..020..0340','.0330012100330','..00112221100.','....000000....' ] },
+  syn_pair: { pal: ['#17121f','#eef6ff','#9cb4cc','#f5c542','#8a5220'], rows: [
+    '.00........00.','0110......0110','02110....01120','.02110..01120.','..0211001120..',
+    '...02111120...','....011110....','...01122110...','..0302002030..','.0330....0330.',
+    '0440......0440','.00........00.','..............','..............' ] },
+  syn_combo: { pal: ['#17121f','#fff9d6','#ffe054','#f59e0b'], rows: [
+    '.......0000...','......01220...','.....01120....','....01120.....','...011220000..',
+    '..0111112220..','..000011220...','.....01120....','....01120.....','...01130......',
+    '..01330.......','..0330........','..00..........','..............' ] },
+  syn_aura_atk: { pal: ['#17121f','#ff6b57','#c92a2a','#ffe066','#fff4d2'], rows: [
+    '......00......','.....0440.....','....041140....','...01111110...','..0114444110..',
+    '.021433334120.','.020033330020.','..0..0330..0..','.....0330.....','....043340....',
+    '...04133140...','...02233220...','....000000....','..............' ] },
+  syn_aura_spd: { pal: ['#17121f','#f5c542','#a86e18','#f3e5c4','#d6453a'], rows: [
+    '.00........00.','0110......0110','.020......020.','..0000000000..','.033333333330.',
+    '01111111111110','04414414414410','04414414414410','04414414414410','02222222222220',
+    '.022222222220.','..0000000000..','..............','..............' ] },
+  syn_aura_guard: { pal: ['#17121f','#d8f3ff','#6ec6e6','#2b6e94','#f5c542'], rows: [
+    '..0000000000..','.044444444440.','.041111222240.','.041112223340.','.041122233340.',
+    '.041222333340.','..0422333340..','..0423333340..','...04333340...','....043340....',
+    '.....0440.....','......00......','..............','..............' ] },
+  syn_aura_pot: { pal: ['#17121f','#fff4b8','#f5c542','#b87a14'], rows: [
+    '....000000....','...01122220...','..0122222230..','..0223333330..','...00000000...',
+    '..0011222200..','.011222222330.','.022333333330.','.001122222200.','01122222222330',
+    '02233333333330','.000000000000.','..............','..............' ] },
+  syn_aura_song: { pal: ['#17121f','#7ef0d4','#38b2ac','#ffe66b'], rows: [
+    '.....00000000.','.....03333330.','.....01111130.','.....01000010.','.....010..010.',
+    '.....010..010.','..000010..010.','.011111000010.','01311120111110','01111220131120',
+    '.022220.011220','..0000...0220.','..........00..','..............' ] },
+};
+for (const [sid, art] of Object.entries(SYN_PIXEL_ICONS)) { IMG[sid] = drawArt(art); IMGW[sid] = drawArt(art, true); }
 // 12/05 Lv6 폭풍 쌍검 마리(evo_cut_a6): 갑옷·망토·쌍검은 유지하고 얼굴의 초록 좀비 피부만 마리 본연의 따뜻한 피부색으로 교정
 function fixMarieEvoSkin(cv) {
   if (!cv) return cv;
@@ -20555,7 +20636,8 @@ function renderCard() {
   const key = drag && drag.moved ? (drag.target || drag.key) : (pinKey !== closedCrewCard ? pinKey : null);
   const u0 = key && key[0] === 'c' ? findCrewKey(key) : null;
   const v = u0 ? { kind: 'crew', ref: u0 } : key ? pv.get(key) : null;
-  let sig = key + '|' + run.crew.length + '|' + run.syms.join('') + (run.reel ? JSON.stringify(run.reel.w) : '') + '|' + run.pot + '|B' + ((run.bag && run.bag.length) || 0) + '|A' + (run.absorbTargetId || 0) + (B ? '|BT' + B.wave : '');
+  const sqForSig = SL.squadSynergy(run);
+  let sig = key + '|' + run.crew.length + '|' + run.syms.join('') + '|' + run.pot + '|B' + ((run.bag && run.bag.length) || 0) + '|A' + (run.absorbTargetId || 0) + '|R' + ((run.relics || []).join(',')) + '|S' + sqForSig.items.map((x) => x.id + x.val).join(',') + (B ? '|BT' + B.wave : '');
   if (v && v.kind === 'crew') sig += '|' + v.ref.level + '.' + v.ref.xp + '.' + v.ref.traits.map((t) => t.id + t.tier).join('') + (v.ref.marks || []).map((m) => m.id + m.lv).join('') + '.' + (v.ref.fedN || 0) + '.' + (v.ref.skillRank || 0) + '.' + (v.ref.gear ? v.ref.gear.id : '') + '.' + (v.ref.ascend || 0) + '.' + (v.ref.inherit || []).length + '.' + (v.ref.boost || 0);
   if (card.dataset.sig === sig) return;
   card.dataset.sig = sig;
@@ -20604,9 +20686,36 @@ function renderCard() {
       ${v.kind === 'foe' ? `<div class="traits"><div><b>현상금</b><span>${f.bounty} (이기면 판돈으로)</span></div></div>` : ''}`;
     card.querySelector('.pic').appendChild(portrait(foeSpr(f.type), 84, 74));
   } else {
-    card.innerHTML = `<div class="hint" title="같은 그림 3개가 한 줄이면 선원 합류 · 끌어서 같은 선원 위 = ★승급 · 짝 선원 위 = 조합"><b>같은 그림 3개</b> 한 줄=합류 · 끌어 겹치면 <b>★승급·조합</b></div>
-      <div class="roster">${SL.reelShare(run).map((o) => `<span data-k="${o.sym}" title="${SL.SYM_NAME[o.sym] || o.sym}"><i></i>${SL.CREW[o.sym] ? SL.CREW[o.sym].name.split(' ').pop() : SL.SYM_NAME[o.sym]} ${Math.round(o.p * 100)}%</span>`).join('')}</div>`;
-    card.querySelectorAll('.roster span').forEach((sp) => sp.querySelector('i').appendChild(icon(sp.dataset.k, 2)));
+    // 12/05 확률표 숨김 → 하단 카드 틀에 시너지·유물 픽셀 아이콘만 깔끔히 배치 (마우스 올리면 정확한 %·효과 즉시 표시)
+    const sq = sqForSig;
+    const rels = (run.relics || []).filter((id) => SL.RELICS[id]);
+    const totalOn = sq.items.length + rels.length;
+    const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const mkTile = (cls, imgId, tipHtml, badge) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'syn-tile ' + cls;
+      b.dataset.tip = tipHtml;
+      b.appendChild(icon(imgId, 2));
+      if (badge) { const sp = document.createElement('em'); sp.className = 'syn-cnt'; sp.textContent = badge; b.appendChild(sp); }
+      b.addEventListener('click', (ev) => { ev.stopPropagation(); hoverEl.hidden = true; openSynergyModal(); });
+      return b;
+    };
+    card.innerHTML = `<div class="syn-tray-hd"><b>시너지 · 유물</b><span class="syn-tray-cnt">${totalOn ? `ON ${totalOn}` : '배치 시 자동 ON'}</span><button type="button" class="syn-more">전체 보기</button></div><div class="syn-icons"></div>`;
+    card.querySelector('.syn-more').addEventListener('click', (ev) => { ev.stopPropagation(); hoverEl.hidden = true; openSynergyModal(); });
+    const box = card.querySelector('.syn-icons');
+    for (const it of sq.items) {
+      box.appendChild(mkTile(it.kind, it.id, `<b>${escAttr(it.name)}</b>${escAttr(it.desc)}`, it.badge));
+    }
+    for (const rid of rels) {
+      const R = SL.RELICS[rid];
+      box.appendChild(mkTile(R.rare ? 'legend' : 'relic', relicIconId(rid), `<b>${escAttr(R.name)}</b>${escAttr(R.text)}`, null));
+    }
+    if (!totalOn) {
+      box.appendChild(mkTile('dim', 'syn_pair', '<b>전·후열 협공 (미발동)</b>앞줄+뒷줄 2역할 배치 시 전원 공/체 +8%', null));
+      box.appendChild(mkTile('dim', 'syn_tri', '<b>3역할 황금 편대 (미발동)</b>근접·원거리·지원 3역할 배치 시 공 +18% · 체 +16% · 공속 +8%', null));
+      box.appendChild(mkTile('dim', 'syn_combo', '<b>특수 조합 결속 (미발동)</b>특수 조합 선원 출전 시 조합당 공 +6% · 체 +5%', null));
+    }
   }
 }
 
@@ -20637,9 +20746,12 @@ document.addEventListener('pointerover', (e) => {
   const t = e.target.closest && e.target.closest('[data-tip]');
   if (!t) { hoverEl.hidden = true; return; }
   hoverEl.innerHTML = t.dataset.tip; hoverEl.hidden = false;
-  const p = stagePos(t);
-  hoverEl.style.left = clamp(p.x - 120, 8, 970) + 'px'; hoverEl.style.top = p.y + p.h / 2 + 8 + 'px';
+  const p = stagePos(t), hw = hoverEl.offsetWidth || 240, hh = hoverEl.offsetHeight || 64;
+  hoverEl.style.left = clamp(p.x - hw / 2, 8, 1272 - hw) + 'px';
+  const below = p.y + p.h / 2 + 8;
+  hoverEl.style.top = (below + hh > 712 ? Math.max(8, p.y - p.h / 2 - hh - 8) : below) + 'px';
 });
+$('#card').addEventListener('pointerleave', () => { hoverEl.hidden = true; });
 
 /* ---------- 당기기 ---------- */
 function markHidden(events) {
@@ -23925,7 +24037,7 @@ async function coachRun() {
   await C.say('여기가 <b>전장</b>입니다. 왼쪽이 내 선원단(3명 출발), 오른쪽이 오늘 밤 쳐들어올 해골 수금원입니다.', field());
   await C.ask('먼저 <b>레버</b>를 1번 당겨 보세요. 밤마다 <b>공짜 1회</b>(보스 밤 2회) 당깁니다. (스페이스 키)', lever(), 'pull');
   await C.say('같은 선원 <b>3개가 한 줄</b>로 맞아 내 편에 합류했습니다! 이미 가진 선원이 나오면 자동으로 경험치가 <b>100% 합체</b>됩니다.', C.rectOf($('#slot'), 8));
-  await C.say('이곳에 <b>판돈</b>과 <b>선원 시너지</b>가 표시됩니다. 근접·원거리·지원 3역할이나 특수 조합을 맞추면 선원단이 크게 강해집니다.', C.union(C.rectOf($('#rowPot'), 4), C.rectOf($('#rowSyn'), 4)));
+  await C.say('이곳에 <b>판돈</b>과 아래 <b>시너지·유물 아이콘</b>이 표시됩니다. 아이콘에 마우스를 올리면 정확한 수치(%)를 바로 볼 수 있어요.', C.union(C.rectOf($('#rowPot'), 4), C.rectOf($('#card'), 4)));
   const pHit = C.wait('hit');
   await C.ask('준비가 됐으면 <b>출항!</b>을 눌러 싸우러 갑니다. (엔터 키)', C.rectOf($('#btnSail'), 6), 'sail');
   await pHit;
