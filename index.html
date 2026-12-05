@@ -638,8 +638,9 @@ button:disabled, button.dim { opacity: .4; cursor: not-allowed; filter: none; }
 #bossHud.enraged .bh-fill { background: linear-gradient(180deg, #ff9966 0%, #ef2323 52%, #7d0c18 100%); }
 #bossHud .bh-tick { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 232, 166, .75); }
 @keyframes bossPulse { from { filter: brightness(1); } to { filter: brightness(1.3); } }
-#comboGuide .cg-chip { pointer-events: auto; cursor: help; flex: 0 1 auto; min-width: 0; height: 28px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 3px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  background: rgba(30, 20, 13, .9); border: 2px solid #000; box-shadow: inset 0 0 0 2px var(--line); color: var(--bone); font-family: var(--f-ui); font-size: 14px; line-height: 1; }
+#comboGuide .cg-chip { pointer-events: auto; cursor: help; flex: 0 1 auto; min-width: 0; height: 28px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(30, 20, 13, .9); border: 2px solid #000; box-shadow: inset 0 0 0 2px var(--line); color: var(--bone); font-family: var(--f-ui); font-size: 13.5px; line-height: 1; }
+#comboGuide .cg-chip .cg-eff { font-size: 11.5px; color: #ffd98a; opacity: .92; }
 #comboGuide .cg-chip small { font-size: 12px; color: #d9cfa8; }
 #comboGuide .cg-chip i.ok { font-style: normal; color: var(--green); }
 #comboGuide .cg-chip.done { flex: none; padding: 0 6px; font-size: 12px; color: var(--green); box-shadow: inset 0 0 0 1px #3d7a4a; opacity: .85; }
@@ -1441,9 +1442,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 #devices, #capWarn, #rowAnger, #rowNext, #nudges .anchor { display: none !important; }
 #nudges .nudge { width: 100% !important; height: 26px; font-size: 14px; font-weight: 700; }
 html.phone #nudges .nudge { width: 100% !important; height: 42px; font-size: 20px; }
-#rowSyn { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: rgba(18, 28, 32, .85); border: 1px solid #3c5c64; font-size: 13px; }
-#rowSyn .lab { color: #8be8d8; font-weight: 700; flex: none; }
-#rowSyn #synText { color: #d8e6e2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rowSyn { display: flex; align-items: flex-start; gap: 6px; padding: 4px 6px; background: rgba(18, 28, 32, .88); border: 1px solid #3c5c64; font-size: 12.5px; line-height: 1.28; }
+#rowSyn .lab { color: #8be8d8; font-weight: 700; flex: none; padding-top: 1px; }
+#rowSyn #synText { color: #d8e6e2; white-space: normal; word-break: keep-all; overflow: visible; }
 #rowSyn.on { border-color: #6fe0c0; background: rgba(16, 46, 44, .92); }
 #rowSyn.on #synText { color: #fff0b8; font-weight: 700; }
 /* 12/04 매 밤 승리 「✨ 전리품 3택 성장 카드」 */
@@ -10884,10 +10885,89 @@ const GEAR = {
   compass_g: { name: '황금 나침반',   ico: 'gear_compass', text: '처치 판돈 +3 · 공격 속도 +12%', loot: 3, spd: 0.12 },
 };
 const GEAR_KEYS = Object.keys(GEAR);
+const GEAR_MAX_LV = 3;
+const gearLv = (g) => Math.max(1, Math.min(GEAR_MAX_LV, (g && g.lv) || 1));
+const gearMul = (g) => (gearLv(g) === 3 ? 2.0 : gearLv(g) === 2 ? 1.5 : 1.0);
+function gearLabel(g) {
+  const G = g && GEAR[g.kind];
+  if (!G) return '';
+  const lv = gearLv(g);
+  return lv > 1 ? `${G.name} +${lv - 1}` : G.name;
+}
+function gearStatText(g) {
+  const G = g && GEAR[g.kind];
+  if (!G) return '';
+  const m = gearMul(g);
+  if (m === 1) return G.text;
+  const p = [];
+  if (G.atk) p.push(`공 +${Math.round(G.atk * m * 100)}%`);
+  if (G.hp) p.push(`체 +${Math.round(G.hp * m * 100)}%`);
+  if (G.spd) p.push(`공속 +${Math.round(G.spd * m * 100)}%`);
+  if (G.guard) p.push(`피해 -${Math.round(G.guard * m * 100)}%`);
+  if (G.crit) p.push(`치명 +${Math.round(G.crit * m * 100)}%`);
+  if (G.leech) p.push(`흡혈 ${Math.round(G.leech * m * 100)}%`);
+  if (G.regen) p.push(`재생 ${(G.regen * m * 100).toFixed(1)}%`);
+  if (G.slayer) p.push(`보스 +${Math.round(G.slayer * m * 100)}%`);
+  if (G.aoe) p.push(`범위 +${Math.round(G.aoe * m)}`);
+  if (G.loot) p.push(`판돈 +${Math.round(G.loot * m)}`);
+  return p.join(' · ') || G.text;
+}
+function scaledGear(g) {
+  const G = g && GEAR[g.kind];
+  if (!G) return null;
+  const m = gearMul(g);
+  if (m === 1) return G;
+  const out = Object.assign({}, G);
+  for (const k of ['atk', 'hp', 'spd', 'guard', 'crit', 'leech', 'regen', 'slayer', 'aoe', 'cleave', 'loot']) {
+    if (typeof out[k] === 'number') out[k] = out[k] * m;
+  }
+  return out;
+}
+function gearFusions(run) {
+  const counts = new Map();
+  const add = (g, src) => {
+    if (!g || !GEAR[g.kind]) return;
+    const lv = gearLv(g);
+    if (lv >= GEAR_MAX_LV) return;
+    const key = g.kind + ':' + lv;
+    if (!counts.has(key)) counts.set(key, { kind: g.kind, lv, items: [] });
+    counts.get(key).items.push({ g, src });
+  };
+  for (const u of (run.crew || [])) if (u.gear) add(u.gear, { crew: u });
+  for (const g of (run.bag || [])) add(g, { bag: true });
+  return [...counts.values()].filter((e) => e.items.length >= 2);
+}
+function fuseGear(run, kind, lv) {
+  lv = lv || 1;
+  if (!GEAR[kind] || lv >= GEAR_MAX_LV) return { ok: false, reason: '이미 최대 강화(+2) 장비입니다' };
+  const bag = run.bag || (run.bag = []);
+  const crew = run.crew || [];
+  const bagIdx = [];
+  for (let i = 0; i < bag.length; i++) if (bag[i].kind === kind && gearLv(bag[i]) === lv) bagIdx.push(i);
+  const eqCrew = crew.filter((u) => u.gear && u.gear.kind === kind && gearLv(u.gear) === lv);
+  if (bagIdx.length + eqCrew.length < 2) return { ok: false, reason: '같은 단계 장비가 2개 필요합니다' };
+  let upgraded;
+  if (eqCrew.length >= 1 && bagIdx.length >= 1) {
+    // 장착 중인 장비를 본체로, 가방의 같은 장비를 재료로 강화!
+    bag.splice(bagIdx[0], 1);
+    eqCrew[0].gear.lv = lv + 1;
+    upgraded = eqCrew[0].gear;
+  } else if (bagIdx.length >= 2) {
+    bag.splice(bagIdx[1], 1);
+    bag[bagIdx[0]].lv = lv + 1;
+    upgraded = bag[bagIdx[0]];
+  } else {
+    // 둘 다 장착 중: 앞 선원 장비를 강화, 뒤 선원 장비 소모
+    eqCrew[0].gear.lv = lv + 1;
+    eqCrew[1].gear = null;
+    upgraded = eqCrew[0].gear;
+  }
+  return { ok: true, gear: upgraded };
+}
 function grantGear(run, kind) {
   run.bag = run.bag || [];
   const k = kind && GEAR[kind] ? kind : GEAR_KEYS[Math.floor(run.rngs.reward() * GEAR_KEYS.length)];
-  const g = { id: 'g' + (run.gearUid = (run.gearUid || 0) + 1), kind: k };
+  const g = { id: 'g' + (run.gearUid = (run.gearUid || 0) + 1), kind: k, lv: 1 };
   run.bag.push(g);
   return g;
 }
@@ -12910,15 +12990,15 @@ function squadSynergy(run) {
   }
   if (roles.size >= 3) {
     out.atk += 0.18; out.hp += 0.16; out.spd += 0.08;
-    out.tags.push('⚓ 3역할 황금 편대 (공 +18% · 체 +16% · 공속 +8%)');
+    out.tags.push('⚓ 3역할 공+18%·체+16%·속+8%');
   } else if (roles.size === 2 && fronts >= 1) {
     out.atk += 0.08; out.hp += 0.08;
-    out.tags.push('⚔️ 전·후열 협공 (공/체 +8%)');
+    out.tags.push('⚔ 전·후열 공/체+8%');
   }
   if (combos > 0) {
     const n = Math.min(3, combos);
     out.tacAtk += 0.06 * n; out.tacHp += 0.05 * n;   // 12/05 QA: 곱연산 시너지 → 합연산 전술 버킷, 조합당 공 +6% · 체 +5%
-    out.tags.push(`⚡ 특수 조합 결속 ×${n} (전원 공 +${n * 6}% · 체 +${n * 5}%)`);
+    out.tags.push(`⚡ 조합×${n} 공+${n * 6}%·체+${n * 5}%`);
   }
   return out;
 }
@@ -12980,8 +13060,8 @@ function crewStats(run, u) {
       const ex = Math.min(3, mkCnt - 1);
       tac.atk += 0.08 * ex; s.cd /= 1 + 0.05 * ex;
     }
-    // 12/04 개인 장비 1칸 보너스
-    const gd = u.gear && GEAR[u.gear.kind];
+    // 12/04+12/05 개인 장비 1칸 보너스 (장비 합성 강화 +1=×1.5 / +2=×2.0 반영)
+    const gd = scaledGear(u.gear);
     if (gd) {
       if (gd.atk) tac.atk += gd.atk;
       if (gd.hp) tac.hp += gd.hp;
@@ -15618,7 +15698,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, gearLv, gearMul, gearLabel, gearStatText, gearFusions, fuseGear, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -15955,7 +16035,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205p';
+const GAME_VER = 'v2.1205q';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -18545,7 +18625,8 @@ function frameOf0(spr, v, u, walking, wph) {
   if (u.kind !== 'melee' && (v.lunge > 0.3 || v.recoil > 0.3) && has('atk_1')) return spr + '@' + (v.lunge > 0.55 || v.recoil > 0.55 ? 'atk_1' : 'atk_2');   // 12/01 쏘는 그림 0.06초 → 0.09초 (근접과 같게)
   const hasMultiShot = !!pickAtkSpr('quick_0');
   if (!hasMultiShot && !spr.startsWith('evo_') && !v.atk && u.kind !== 'melee' && !u.moving && u.tgt && u.tgt.alive && u.cdT < 0.08 && u.cdT > -0.3 && !(v.lunge > 0) && has('atk_0')) return spr + '@atk_0';   // 12/01+12/05 다중 사격·진화 외형은 하늘 겨누기(@atk_0) 생략
-  if (v.hitT != null && nowT - v.hitT < 0.1 && has('hit')) return spr + '@hit';   // 12/01 타이밍: 맞기 그림 0.07초 → 0.10초 (흰 번쩍임과 따로, 북 칠 때 눌림과도 따로)
+  // 12/05 피격 모션(@hit)은 넉백·치명타 경직 시에만 재생 (보스·공격 중인 적은 피격으로 끊기지 않음)
+  if (v.hitT != null && nowT - v.hitT < 0.12 && !u.big && !v.atk && has('hit')) return spr + '@hit';
   if (walking && has('walk_0')) return spr + '@walk_' + (Math.floor(((wph / (Math.PI * 2)) % 1 + 1) % 1 * 4) % 4);
   return spr + '@idle_' + (Math.sin(nowT * 2.6 + u.uid * 0.9) > 0.3 && has('idle_1') ? 1 : 0);
 }
@@ -20895,9 +20976,18 @@ function onBattleEvent(e) {
       const hitFoe = e.team === 1 && !e.thorn && B ? B.units[e.id - 1] : null;
       { const su = B && e.src ? B.units[e.src - 1] : null; if (su && su.type === 'pois') { for (let k = 0; k < 4; k++) dust.push({ x: e.x + (SL.vfxRand() - 0.5) * 6, y: FLOOR + e.y - 12, vx: (SL.vfxRand() - 0.5) * 30, vy: -20 - SL.vfxRand() * 20, t: 0, life: 0.5, col: k % 2 ? '#5fd06a' : '#b6f5a0' }); MVFX.play('poison', e.x, e.y, { scale: 0.62, speed: 1.4, gap: 420 }); } }   // 독 방울 튐 + 맹독 포자
       const hv = view(e.id);
-      hv.flash = 0.07; hv.squash = 1; hv.hitT = nowT;
+      hv.flash = 0.06;
+      // 12/05 적 피격 모션(@hit) 남발 제거: 보스는 공격 모션 유지(슈퍼아머), 일반 적은 넉백/치명타일 때만 움찔
+      if (!e.big) {
+        if (e.crit) {
+          hv.hitT = nowT; hv.squash = 0.85;
+          const tu = B && B.units[e.id - 1], gw = tu ? gaitOf(tu.type, tu.big) : {};
+          hv.kb = (e.team === 0 ? -1 : 1) * 2.2 * (gw.stomp ? 0.5 : 1);
+        } else {
+          hv.squash = Math.max(hv.squash || 0, 0.25);
+        }
+      }
       if (e.thorn) MVFX.play('void_surge', e.x, e.y, { scale: 0.65, speed: 1.4, gap: 260 });   // 11/29 가시 성게 가시 반사
-      { const tu = B && B.units[e.id - 1], gw = tu ? gaitOf(tu.type, tu.big) : {}; hv.kb = (e.team === 0 ? -1 : 1) * (e.crit ? 2 : 1.5) * (e.big ? 0.5 : 1) * (gw.stomp ? 0.5 : 1); }   // 9.9: 맞으면 움찔만 · 12/01 흰 번쩍임 대신 1.5px(치명 2px) 뒤로 밀림
       if (e.melee) {
         // 근접 타격: 짧게 멈추고(때리는 손맛), 때린 쪽은 끝까지 뻗고, 맞은 자리에 먼지
         // 10.4 (GPT·제미나이 의견): 보통 타격은 멈추지 않는다 (해골 수십 마리면 뚝뚝 끊겼다). 치명타·큰 놈만 2~3프레임
@@ -21080,7 +21170,7 @@ function onBattleEvent(e) {
       }
       break;
     }
-    case 'shove': { const vw = view(e.id); vw.kb = (vw.kb || 0) + 1; playPose(vw, ['knock', 'land'], 0.13); break; }
+    case 'shove': { const vw = view(e.id); vw.kb = (vw.kb || 0) + 2.2; vw.hitT = nowT; playPose(vw, ['knock', 'land'], 0.13); break; }
     case 'splash': { cleaves.push({ x: e.x, y: e.y, r: e.r, t: 0, col: e.type === 'pois' ? '#7fe08e' : '#c9c5d4' }); break; }
     case 'beat': {   // 9.7: 북을 친다 — 북 선원이 꿍 하고 눌리고, 소리 고리가 퍼지고, 같은 편 머리 위에 빨라짐 표시
       const bv0 = view(e.id); bv0.squash = IMG['b_drum_L'] ? 0.3 : 0.9; bv0.beat = nowT; bv0.beatSt = e.style || null; bv0.beatSide = bv0.beatSide === 'L' ? 'R' : 'L';   // 왼손·오른손 번갈아 + 12/04 3종 타격 동작
@@ -21672,20 +21762,44 @@ function forgeScreen() {
       modal.className = '';
       modal.innerHTML = `<h2>⚔️ 파티 편성 · 개인 장비</h2><p class="forge-top">출전 <b>${deployedN}/${cap}</b>명 · 선실 대기 <b>${benchN}/${SL.CFG.reserveCap}</b>명 · 가방 장비 <b>${bag.length}</b>개 <small style="color:#a8b8c0">(레벨·조합·장비는 매 밤 승리 3택 카드로 획득)</small></p><p class="forge-msg" style="color:#8be8d8;margin-top:-2px">${synTxt}</p><p class="forge-msg${bad ? ' bad' : ''}">${msg || (swapId ? '교대할 상대 선원을 누르세요 (취소는 한 번 더 클릭)' : '같은 종은 자동 합체됩니다 · 여기선 출전 교대와 장비 탈부착만 깔끔하게!')}</p>`;
 
-      // 🎒 선단 장비 가방 바
+      // 🎒 선단 장비 가방 + 같은 장비 합성(+1/+2 강화!) + 빈 칸 자동 장착 바
+      const fusions = SL.gearFusions(run);
       const bagBar = el('div', '');
-      bagBar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:1180px;box-sizing:border-box;padding:6px 10px;margin-bottom:6px;background:rgba(28,20,14,.9);border:1px solid #6b4c2e;border-radius:6px;font-size:12px;';
+      bagBar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:1180px;box-sizing:border-box;padding:7px 10px;margin-bottom:6px;background:rgba(28,20,14,.92);border:1px solid #6b4c2e;border-radius:6px;font-size:12px;';
       bagBar.appendChild(el('b', '', '🎒 장비 가방:'));
+      if (fusions.length) {
+        for (const f of fusions) {
+          const G = SL.GEAR[f.kind];
+          const fb = el('button', 'fsym', '');
+          fb.type = 'button';
+          fb.style.cssText = 'padding:3px 8px;font-size:11px;display:inline-flex;align-items:center;gap:4px;border-color:#ffe066;color:#241600;background:linear-gradient(#ffe37a,#e2a422);font-weight:800;';
+          fb.appendChild(icon(G.ico, 1.2));
+          fb.appendChild(document.createTextNode(`⚡ ${G.name} → +${f.lv}강 합성!`));
+          fb.title = `같은 ${G.name} 2개를 합쳐 효과 ${f.lv === 1 ? '1.5배' : '2.0배'}로 강화!`;
+          fb.addEventListener('click', () => act(SL.fuseGear(run, f.kind, f.lv), `⚡ ${G.name} +${f.lv}강 합성 완료!`));
+          bagBar.appendChild(fb);
+        }
+      }
+      if (bag.length && allCrew.slice(0, cap).some((u) => !u.gear)) {
+        const ab = el('button', 'fsym', '✨ 빈 칸 자동 장착');
+        ab.type = 'button';
+        ab.style.cssText = 'padding:3px 7px;font-size:11px;border-color:#6fe0c0;color:#c8fff0;';
+        ab.addEventListener('click', () => {
+          const r = SL.autoEquipGear(run);
+          if (r.length) { sfx('starUp'); msg = `빈 칸 ${r.length}명에게 장비 자동 장착 완료!`; bad = false; saveRun(); draw(); }
+        });
+        bagBar.appendChild(ab);
+      }
       if (!bag.length) {
-        bagBar.appendChild(el('span', '', '비어 있음 (항구 상점·중간/막 보스 격파 시 획득)'));
+        bagBar.appendChild(el('span', '', '비어 있음 (항구 상점·전리품 카드에서 획득)'));
       } else {
         for (const g of bag) {
           const G = SL.GEAR[g.kind], active = selGearId === g.id;
           const gb = el('button', 'fsym', '');
           gb.type = 'button';
-          gb.style.cssText = `padding:3px 7px;font-size:11px;display:inline-flex;align-items:center;gap:4px;${active ? 'border-color:#ffe066;color:#ffe699;background:rgba(120,85,20,.45);' : ''}`;
+          gb.style.cssText = `padding:3px 7px;font-size:11px;display:inline-flex;align-items:center;gap:4px;${active ? 'border-color:#ffe066;color:#ffe699;background:rgba(120,85,20,.55);box-shadow:0 0 0 1px #ffe066;' : ''}`;
           gb.appendChild(icon(G.ico, 1.3));
-          gb.appendChild(document.createTextNode(`${G.name} (${G.text})`));
+          gb.appendChild(document.createTextNode(`${SL.gearLabel(g)} (${SL.gearStatText(g)})`));
           gb.addEventListener('click', () => { selGearId = g.id; sfx('uiClick'); draw(); });
           bagBar.appendChild(gb);
         }
@@ -21693,42 +21807,59 @@ function forgeScreen() {
       modal.appendChild(bagBar);
 
       const wrap = el('div', 'forge train-grid');
-      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;width:100%;max-width:1180px;box-sizing:border-box;max-height:390px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;';
+      wrap.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;width:100%;max-width:1180px;box-sizing:border-box;max-height:390px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;';
       allCrew.forEach((u, idx) => {
         const isDep = idx < cap, isSwapSel = swapId === u.id;
-        const st = SL.crewStats(run, u), ev = SL.evoOf(u), evoDef = SL.EVO[u.type];
+        const st = SL.crewStats(run, u), ev = SL.evoOf(u);
         const card = el('div', 'forge-col');
-        card.style.cssText = `padding:10px;display:flex;flex-direction:column;gap:5px;background:${isDep ? 'rgba(24,18,12,.94)' : 'rgba(14,18,24,.94)'};border:1px solid ${isSwapSel ? '#58e6ff' : isDep ? '#c4963e' : '#4a607a'};border-radius:8px;`;
+        card.style.cssText = `padding:10px;display:flex;flex-direction:column;gap:6px;background:${isDep ? 'rgba(24,18,12,.94)' : 'rgba(14,18,24,.94)'};border:1px solid ${isSwapSel ? '#58e6ff' : isDep ? '#c4963e' : '#4a607a'};border-radius:8px;`;
         const head = el('div', '');
         head.style.cssText = 'display:flex;align-items:center;gap:8px;';
         head.appendChild(portrait(crewSpr(u), 36, 38));
         const info = el('div', '');
-        const sr = u.skillRank || 0;
-        const badge = isDep ? `<span style="background:#7a5614;color:#ffe699;padding:1px 5px;border-radius:4px;font-size:10px;">출전 ${idx + 1}${run.absorbTargetId === u.id ? ' ⭐' : ''}</span>` : '<span style="background:#263b52;color:#9ed4ff;padding:1px 5px;border-radius:4px;font-size:10px;">선실 대기</span>';
+        const badge = isDep ? `<span style="background:#7a5614;color:#ffe699;padding:1px 5px;border-radius:4px;font-size:10px;">출전 ${idx + 1}</span>` : '<span style="background:#263b52;color:#9ed4ff;padding:1px 5px;border-radius:4px;font-size:10px;">선실 대기</span>';
         info.innerHTML = `<div style="font-weight:800;color:#ffe4a3">${badge} ${ev ? ev.name : SL.CREW[u.type].name} <small style="color:#8be0ff">Lv${u.level} ${'★'.repeat(SL.starOf(u))}</small></div><div style="font-size:11px;color:#c9b496">${SL.ROLE_NAME[SL.roleOf(u.type)] || '선원'} · ♥${Math.round(st.hp)} · ⚔${Math.round(st.atk)}${u.combo ? ' · ⚡조합' : ''}</div>`;
         head.appendChild(info);
-        if (isDep) {
-          const isStar = run.absorbTargetId === u.id;
-          const bAbs = el('button', 'fsym', isStar ? '⭐ 흡수중' : '☆ 흡수 지정');
-          bAbs.type = 'button'; bAbs.title = '대기 3명 초과 시 남는 선원의 경험치·특성을 이 선원에게 자동 흡수';
-          bAbs.style.cssText = `margin-left:auto;padding:3px 6px;font-size:10px;${isStar ? 'border-color:#ffe066;color:#ffe699;background:rgba(120,85,18,.45);' : ''}`;
-          bAbs.addEventListener('click', () => {
-            const id = SL.setAbsorbTarget(run, u.id);
-            sfx('uiClick');
-            msg = id ? `⭐ ${SL.CREW[u.type].name}을(를) 자동 흡수 대상으로 지정했습니다!` : '자동 흡수 대상을 해제했습니다 (기본: 1번 선원)';
-            bad = false; saveRun(); draw();
-          });
-          head.appendChild(bAbs);
-        }
         card.appendChild(head);
 
-        // 태그 교대 + 개인 장비 1칸 줄
-        const rowTop = el('div', '');
-        rowTop.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;';
+        // 현재 장착 장비 표시 + 1클릭 탈부착/교체 줄
+        const gd = u.gear && SL.GEAR[u.gear.kind];
+        const selG = selGearId && bag.find((x) => x.id === selGearId);
+        const sg = selG && SL.GEAR[selG.kind];
+        const gearBox = el('div', '');
+        gearBox.style.cssText = 'display:flex;align-items:center;gap:5px;padding:4px 6px;background:rgba(12,10,8,.65);border:1px solid ' + (gd ? '#a37b2c' : '#3a3028') + ';border-radius:5px;font-size:11px;';
+        if (gd) {
+          gearBox.appendChild(icon(gd.ico, 1.3));
+          const gTxt = el('div', '');
+          gTxt.style.cssText = 'flex:1;min-width:0;line-height:1.2;';
+          gTxt.innerHTML = `<b style="color:#ffe699">${SL.gearLabel(u.gear)}</b><div style="font-size:10px;color:#c8b896">${SL.gearStatText(u.gear)}</div>`;
+          gearBox.appendChild(gTxt);
+          if (sg) {
+            const bRep = el('button', 'fsym', '⇄ 교체');
+            bRep.type = 'button'; bRep.title = `가방의 ${SL.gearLabel(selG)}로 바로 교체 (기존 장비는 가방으로)`;
+            bRep.style.cssText = 'padding:3px 6px;font-size:10px;border-color:#ffe066;color:#ffe699;';
+            bRep.addEventListener('click', () => act(SL.equipGear(run, u.id, selG.id), `${SL.CREW[u.type].name}: ${SL.gearLabel(selG)} 교체 장착!`));
+            gearBox.appendChild(bRep);
+          }
+          const bOff = el('button', 'fsym', '해제');
+          bOff.type = 'button'; bOff.style.cssText = 'padding:3px 6px;font-size:10px;';
+          bOff.addEventListener('click', () => act(SL.unequipGear(run, u.id), `${SL.CREW[u.type].name} 장비 해제`));
+          gearBox.appendChild(bOff);
+        } else if (sg) {
+          gearBox.appendChild(icon(sg.ico, 1.2));
+          const bOn = el('button', 'fsym', `${SL.gearLabel(selG)} 장착`);
+          bOn.type = 'button'; bOn.style.cssText = 'flex:1;padding:3px 6px;font-size:11px;border-color:#6fe0c0;color:#c8fff0;justify-content:center;';
+          bOn.addEventListener('click', () => act(SL.equipGear(run, u.id, selG.id), `${SL.CREW[u.type].name}: ${SL.gearLabel(selG)} 장착!`));
+          gearBox.appendChild(bOn);
+        } else {
+          gearBox.innerHTML = '<span style="color:#7c7468">장비 슬롯 비어 있음</span>';
+        }
+        card.appendChild(gearBox);
+
         if (allCrew.length >= 2) {
-          const bSw = el('button', 'fsym', isSwapSel ? '교대 취소' : swapId ? '⇄ 여기와 교대!' : (isDep ? '⇄ 대기랑 교대' : '⇄ 출전 교대'));
+          const bSw = el('button', 'fsym', isSwapSel ? '교대 취소' : swapId ? '⇄ 여기와 교대!' : (isDep ? '⇄ 자리 교대' : '⇄ 출전 교대'));
           bSw.type = 'button';
-          bSw.style.cssText = `padding:5px 4px;font-size:11px;justify-content:center;${swapId && !isSwapSel ? 'border-color:#58e6ff;color:#9ef0ff;' : ''}`;
+          bSw.style.cssText = `padding:4px 6px;font-size:11px;justify-content:center;${swapId && !isSwapSel ? 'border-color:#58e6ff;color:#9ef0ff;' : ''}`;
           bSw.addEventListener('click', () => {
             if (!swapId) { swapId = u.id; sfx('uiClick'); draw(); return; }
             if (swapId === u.id) { swapId = null; sfx('uiClick'); draw(); return; }
@@ -21737,23 +21868,8 @@ function forgeScreen() {
             if (ok) { sfx('place'); msg = '파티 출전 편성을 교대했습니다!'; bad = false; saveRun(); syncPrep(); }
             draw();
           });
-          rowTop.appendChild(bSw);
+          card.appendChild(bSw);
         }
-        const gd = u.gear && SL.GEAR[u.gear.kind];
-        const sg = !gd && selGearId && SL.GEAR[bag.find((x) => x.id === selGearId).kind];
-        const bGe = el('button', 'fsym', '');
-        bGe.type = 'button'; bGe.title = gd ? `${gd.text} (누르면 해제)` : (sg ? sg.text : '가방에 장비 없음');
-        bGe.style.cssText = `padding:5px 4px;font-size:11px;display:inline-flex;align-items:center;justify-content:center;gap:4px;${gd ? 'border-color:#f5c542;color:#ffe699;' : ''}`;
-        if (gd) { bGe.appendChild(icon(gd.ico, 1.2)); bGe.appendChild(document.createTextNode(`${gd.name} ✕`)); }
-        else if (sg) { bGe.appendChild(icon(sg.ico, 1.2)); bGe.appendChild(document.createTextNode(`${sg.name} 장착`)); }
-        else bGe.textContent = '장비 없음';
-        bGe.disabled = !gd && !selGearId;
-        bGe.addEventListener('click', () => {
-          if (gd) act(SL.unequipGear(run, u.id), `${SL.CREW[u.type].name} 장비 해제`);
-          else if (selGearId) act(SL.equipGear(run, u.id, selGearId), `${SL.CREW[u.type].name} 장비 장착`);
-        });
-        rowTop.appendChild(bGe);
-        card.appendChild(rowTop);
         wrap.appendChild(card);
       });
       modal.appendChild(wrap);
@@ -22159,6 +22275,20 @@ function renderOrder() {
 const CREW_EMO = { cut: '⚔️', gun: '🔫', anc: '⚓', can: '💣', net: '🕸️', cook: '🍲', curse: '👻', monk: '🐒', nav: '🧭' };
 const crewShort = (t) => (CREW_EMO[t] || '') + ((SL.CREW[t] || {}).name || t).split(' ').pop();
 const comboReady = (u) => u.level >= SL.COMBO_LV[0] && !!u.branch;
+const COMBO_SYM_LABEL = {
+  cut: '⚔칼', gun: '🔫총', anc: '⚓닻', can: '💣폭탄', net: '🕸그물', cook: '🍖요리', curse: '💀저주', nav: '🧭나침반',
+  monk: '🐒원숭이', drum: '🥁북', harp: '🔱작살', shld: '🛡방패', pois: '🧪독', twin: '⚔쌍검', jack: '🎲주사위',
+  fencer: '🤺결투', buckshot: '💥산탄', coral: '🪸산호', rope: '🪢밧줄', surg: '✚외과', bard: '🎵류트', alch: '🔥연금', lookout: '🔭망대',
+};
+const COMBO_HOOK = {
+  bayonet: '빈사 적 2연사', powder: '2타마다 광역폭발', cannoneer: '3타마다 관통2발', harpoon: '적중 그물속박',
+  wall: '피격 그물반격', thief: '처치 판돈강탈', wraith: '처치 흡혈부활', witch: '치유+공격버프',
+};
+function comboHookOf(id, C) {
+  if (COMBO_HOOK[id]) return COMBO_HOOK[id];
+  const first = String((C && C.d) || '').split('\n')[0].replace(/^[·•\s]+/, '').trim();
+  return first.length > 14 ? first.slice(0, 14) + '…' : first;
+}
 function renderComboGuide() {
   const box = $('#comboGuide');
   if (!run || run.result || phase !== 'prep') { box.hidden = true; box.dataset.k = ''; return; }
@@ -22167,20 +22297,21 @@ function renderComboGuide() {
   const chips = [];
   for (const id in SL.COMBOS) {
     const C = SL.COMBOS[id], [t1, t2] = C.pair;
-    if (run.crew.some((u) => u.combo === id)) { chips.push({ id, done: 1, C }); continue; }
+    if (run.crew.some((u) => u.combo === id)) continue;   // 12/05 이미 완성된 조합은 생략해 앞으로 만들 조합만 깔끔하게
     if (!have.has(t1) || !have.has(t2)) continue;
     const best = (t) => plain.filter((u) => u.type === t).sort((x, y) => comboReady(y) - comboReady(x) || y.level - x.level)[0] || null;
     const a = best(t1), b = best(t2), ready = !!(a && b && SL.comboFor(a, b, run));
     chips.push({ id, C, t1, t2, a, b, ready });
   }
-  const key = chips.map((c) => c.id + (c.done ? 'd' : `${c.a ? c.a.id + ':' + c.a.level + (c.a.branch || '') : '-'},${c.b ? c.b.id + ':' + c.b.level + (c.b.branch || '') : '-'}${c.ready ? 'r' : ''}`)).join('|') + busy;
+  const key = chips.map((c) => c.id + (c.ready ? 'r' : `${c.a ? c.a.level : 0},${c.b ? c.b.level : 0}`)).join('|') + busy;
   if (box.dataset.k === key) return;
   box.dataset.k = key; box.innerHTML = ''; box.hidden = !chips.length;
-  const mat = (t, u) => `${crewShort(t)}<small>${u ? `(Lv${u.level})` : '(릴)'}</small>${u && comboReady(u) ? '<i class="ok">✓</i>' : ''}`;
+  const sym = (t, u) => `${COMBO_SYM_LABEL[t] || t}${u && comboReady(u) ? '<i class="ok">✓</i>' : ''}`;
   for (const c of chips) {
-    const chip = el(c.ready ? 'button' : 'span', 'cg-chip' + (c.done ? ' done' : '') + (c.ready ? ' ready' : ''),
-      c.done ? `✓ ${c.C.name}` : `${mat(c.t1, c.a)} + ${mat(c.t2, c.b)} → ⚡${c.C.name}${c.ready ? ' <b>[⚡ 조합!]</b>' : ''}`);
-    chip.title = `${c.C.name}\n${c.C.d}` + (c.done || c.ready ? '' : `\n(둘 다 Lv${SL.COMBO_LV[0]}+ 특화 완료 시 조합)`);
+    const hk = comboHookOf(c.id, c.C);
+    const chip = el(c.ready ? 'button' : 'span', 'cg-chip' + (c.ready ? ' ready' : ''),
+      `${sym(c.t1, c.a)}+${sym(c.t2, c.b)}=⚡${c.C.name}${hk ? ` <span class="cg-eff">(${hk})</span>` : ''}${c.ready ? ' <b>[조합!]</b>' : ''}`);
+    chip.title = `${c.C.name}\n${c.C.d}` + (c.ready ? '\n지금 클릭해 즉시 조합!' : `\n(둘 다 Lv${SL.COMBO_LV[0]}+ 특화 완료 시 조합)`);
     if (c.ready) {
       chip.type = 'button'; chip.disabled = busy;
       chip.addEventListener('click', () => { if (phase !== 'prep' || busy) return; sfx('uiClick'); const [x, y] = SL.mergeOrder(run, c.a.id, c.b.id); askMerge(x, y); });
