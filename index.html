@@ -11019,11 +11019,14 @@ const GEAR = {
   compass_g: { slot: 'acc',    name: '황금 나침반',   ico: 'gear_compass', text: '처치 판돈 +4 · 공격 속도 +14%', loot: 4, spd: 0.14 },
 };
 const GEAR_KEYS = Object.keys(GEAR);
-const GEAR_MAX_LV = 3;
+const GEAR_MAX_LV = 6;   // 12/05 Claude: +2강 → +5강 (구우 님 '금화·장비를 안 써도 진행됨' — 쌓이는 금화를 장비에 쓸 곳)
 const gearLv = (g) => Math.max(1, Math.min(GEAR_MAX_LV, (g && g.lv) || 1));
-const gearMul = (g) => (gearLv(g) === 3 ? 2.0 : gearLv(g) === 2 ? 1.5 : 1.0);
+const GEAR_MULS = [1, 1, 1.5, 2.0, 2.6, 3.3, 4.0];   // lv1..6 = 기본, +1..+5강
+const gearMul = (g) => GEAR_MULS[gearLv(g)] || 1;
 const gearSlotOf = (g) => (g && GEAR[g.kind] && GEAR[g.kind].slot) || 'weapon';
-const gearUpgradeCost = (g) => (gearLv(g) === 1 ? 90 : gearLv(g) === 2 ? 180 : 0);
+const GEAR_COSTS = [0, 90, 180, 360, 700, 1300, 0];   // lv에서 다음 단계로 (합계 2,630G/장비)
+const gearUpgradeCost = (g) => GEAR_COSTS[gearLv(g)] || 0;
+const gearSalvageGold = (g) => [0, 25, 45, 75, 140, 260, 480][gearLv(g)] || 25;
 function ensureGears(u) {
   if (!u) return { weapon: null, armor: null, acc: null };
   if (!u.gears) {
@@ -11089,7 +11092,7 @@ function gearFusions(run) {
 }
 function fuseGear(run, kind, lv) {
   lv = lv || 1;
-  if (!GEAR[kind] || lv >= GEAR_MAX_LV) return { ok: false, reason: '이미 최대 강화(+2) 장비입니다' };
+  if (!GEAR[kind] || lv >= GEAR_MAX_LV) return { ok: false, reason: `이미 최대 강화(+${GEAR_MAX_LV - 1}) 장비입니다` };
   const bag = run.bag || (run.bag = []);
   const crew = run.crew || [];
   const bagIdx = [];
@@ -11125,19 +11128,45 @@ function upgradeGearGold(run, gearId) {
   }
   if (!target || !GEAR[target.kind]) return { ok: false, reason: '강화할 장비를 찾지 못했습니다' };
   const lv = gearLv(target);
-  if (lv >= GEAR_MAX_LV) return { ok: false, reason: '이미 최대(+2강) 장비입니다' };
+  if (lv >= GEAR_MAX_LV) return { ok: false, reason: `이미 최대(+${GEAR_MAX_LV - 1}강) 장비입니다` };
   const cost = gearUpgradeCost(target);
   if ((run.gold || 0) < cost) return { ok: false, reason: `금화 부족 (필요 ${cost}G)` };
   run.gold -= cost;
   target.lv = lv + 1;
   return { ok: true, gear: target, cost };
 }
-function grantGear(run, kind) {
+function grantGear(run, kind, noFuse) {
   run.bag = run.bag || [];
   const k = kind && GEAR[kind] ? kind : GEAR_KEYS[Math.floor(run.rngs.reward() * GEAR_KEYS.length)];
   const g = { id: 'g' + (run.gearUid = (run.gearUid || 0) + 1), kind: k, lv: 1 };
   run.bag.push(g);
+  if (!noFuse) autoFuseNew(run, g);
   return g;
+}
+/* 12/05 Claude (구우 님 "착용 장비가 있으면 같은 장비끼리 강화"): 새로 얻은 장비와 같은 종류·같은 단계가 이미 있으면
+   바로 합쳐 한 단계 올린다. 끼고 있는 장비가 있으면 그쪽이 올라가고, 올라간 장비가 또 짝이 있으면 이어서 합친다. */
+function autoFuseNew(run, g) {
+  run.lastAutoFuse = null;
+  for (let guard = 0; guard < GEAR_MAX_LV; guard++) {
+    const lv = gearLv(g);
+    if (lv >= GEAR_MAX_LV) break;
+    const slot = gearSlotOf(g);
+    const inBag = run.bag.indexOf(g) >= 0;
+    const bi = run.bag.findIndex((x) => x !== g && x.kind === g.kind && gearLv(x) === lv);
+    // 가방에 있는 새 장비는 끼고 있는 같은 장비에 먼저 합친다. 이미 누가 끼고 있는 장비는 다른 선원 것을 빼앗지 않고 가방 짝만 먹는다
+    const eqU = inBag ? (run.crew || []).find((u) => { const e = ensureGears(u)[slot]; return e && e.kind === g.kind && gearLv(e) === lv; }) : null;
+    let host, food;
+    if (eqU) { host = eqU.gears[slot]; food = g; }
+    else if (bi >= 0) { host = inBag ? run.bag[bi] : g; food = inBag ? g : run.bag[bi]; }
+    else break;
+    run.bag.splice(run.bag.indexOf(food), 1);
+    host.lv = lv + 1;
+    if (eqU) ensureGears(eqU);
+    const owner = eqU || (run.crew || []).find((u) => crewGears(u).includes(host));
+    run.lastAutoFuse = { kind: host.kind, lv: host.lv, crewId: owner ? owner.id : null };
+    g = host;
+  }
+  return run.lastAutoFuse;
 }
 function equipGear(run, crewId, gearId) {
   run.bag = run.bag || [];
@@ -11171,7 +11200,7 @@ function salvageGear(run, gearId) {
   if (bi < 0) return { ok: false, reason: '분해할 장비가 없습니다' };
   const g = run.bag.splice(bi, 1)[0];
   const lv = gearLv(g);
-  const gold = lv >= 3 ? 75 : lv === 2 ? 45 : 25;
+  const gold = gearSalvageGold(g);
   run.gold = (run.gold || 0) + gold;
   const cap = capOf(run);
   for (const u of (run.crew || []).slice(0, cap)) xpGive(run, u, 1);
@@ -11374,7 +11403,7 @@ function nightDraftChoices(run) {
       tag: `${GEAR_SLOT_ICO[slot]} ${GEAR_SLOT_NAME[slot]} 장비${hasSameLv1 ? ' · ⚡합성 가능!' : ''}`,
       ico: G.ico,
       name: G.name,
-      text: `${G.text}${hasSameLv1 ? ' · 같은 장비와 +1강 합성 가능!' : bare ? ` · ${(evoOf(bare) || CREW[bare.type]).name} 자동 장착` : ' · 가방 보관'}`,
+      text: `${G.text}${hasSameLv1 ? ' · 고르면 같은 장비와 바로 +1강 합성!' : bare ? ` · ${(evoOf(bare) || CREW[bare.type]).name} 자동 장착` : ' · 가방 보관'}`,
       gearKind: gk,
     };
   };
@@ -11495,8 +11524,9 @@ function applyNightDraft(run, card) {
     }
   } else if (card.kind === 'gear') {
     grantGear(run, card.gearKind);
+    const fz = run.lastAutoFuse;
     const eq = autoEquipGear(run);
-    msg = eq.length ? `🗡 ${GEAR[card.gearKind].name} 자동 장착!` : `🗡 ${GEAR[card.gearKind].name} 가방 보관`;
+    msg = fz ? `⚡ ${GEAR[fz.kind].name} +${fz.lv - 1}강 합성!` : eq.length ? `🗡 ${GEAR[card.gearKind].name} 자동 장착!` : `🗡 ${GEAR[card.gearKind].name} 가방 보관`;
   } else if (card.kind === 'recruit') {
     addCrew(run, card.sym, { level: card.level || 1, rs: 'reward' });
     autoAbsorbOverflow(run);
@@ -11656,7 +11686,11 @@ function foeName(run, type) {
   return FOES[type].name;
 }
 /* 적 세기 배율: 난이도 × 바다 보정 */
-const mulOf = (run) => (run.diffMul || 1) * (regionOf(run).mul || 1);
+/* 12/05 Claude: 쉬움·보통은 11밤부터 30밤까지 적이 서서히 최대 +25% 세짐 (구우 님 쉬움 30밤 기록: 금화 7,233을 하나도 안 쓰고 목숨 4개로 전승).
+   늘어난 금화는 장비 +5강 강화(GEAR_COSTS)로 쓰라는 뜻. 어려움·하드코어는 이미 매워서 그대로 */
+const MID_RAMP = { calm: 0.25, rough: 0.15 };
+const midRamp = (run) => 1 + (MID_RAMP[run.diff] || 0) * Math.max(0, Math.min(1, ((run.wave || 1) - 10) / 20));
+const mulOf = (run) => (run.diffMul || 1) * (regionOf(run).mul || 1) * midRamp(run);
 /* 레버 (시안 9.1): 출항할 때 하나를 고른다. 슬롯의 규칙이 달라진다 */
 const LEVERS = {
   old: { name: '낡은 레버', text: '빚쟁이가 던져 준 그 레버. 규칙 그대로' },
@@ -12232,7 +12266,7 @@ function newRun(seed, opts) {
   addCrew(run, run.syms[0], { plain: true });   // 12/04 소수 정예(3→6명): 첫 밤부터 3명 편성으로 출발 (전열+원거리+지원 동작 다양성 확보)
   if (run.syms[1]) addCrew(run, run.syms[1], { plain: true });
   if (run.syms[2]) addCrew(run, run.syms[2], { plain: true });
-  grantGear(run, 'saber');   // 12/04 첫 출항 기본 개인 장비 1점 지급 후 빈 출전 칸 자동 장착
+  grantGear(run, 'saber', true);   // 12/04 첫 출항 기본 개인 장비 1점 지급 후 빈 출전 칸 자동 장착
   autoEquipGear(run);
   if (lv(L, 'vet')) for (const u of run.crew) u.level = Math.max(u.level, 1 + lv(L, 'vet'));
   if (lead) {
@@ -16020,7 +16054,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, GEAR_SLOTS, GEAR_SLOT_NAME, GEAR_SLOT_ICO, ensureGears, crewGears, gearSlotOf, gearUpgradeCost, upgradeGearGold, gearLv, gearMul, gearLabel, gearStatText, gearFusions, fuseGear, salvageGear, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, GEAR_SLOTS, GEAR_SLOT_NAME, GEAR_SLOT_ICO, ensureGears, crewGears, gearSlotOf, gearUpgradeCost, gearSalvageGold, GEAR_MAX_LV, upgradeGearGold, gearLv, gearMul, gearLabel, gearStatText, gearFusions, fuseGear, salvageGear, grantGear, autoFuseNew, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -16357,7 +16391,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205ae';
+const GAME_VER = 'v2.1205af';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -18226,7 +18260,8 @@ function heroGlow(g, x, y) {   // 12/05 머리 위 네모 왕관 제거 — 발�
 }
 /* 12/05 각성 외형: 머리 위 네모·보석·깃털·가짜 망토·완장 등 캐릭터 도트를 가리는 잡장식 전면 제거 → 발밑 은은한 마법진만 유지 */
 const EVO_PAL = { gold: '#f5c542', red: '#e0524a', teal: '#52c4b0', white: '#fff3c4' };
-const EVO_SCALE = [1, 1.03, 1.08, 1.12, 1.16];
+const EVO_SCALE = [1, 1.02, 1.04, 1.06, 1.08];   // 12/05 Claude: 최대 1.16 → 1.08 (높은 레벨끼리 겹쳐 안 보이던 것)
+const DRAW_SC = 0.88;
 const rankOfU = (u) => (u.rank != null ? u.rank : SL.rankOf(u));
 const evoScale = (u) => EVO_SCALE[rankOfU(u)] || 1;
 function drawEvoGear(g, u, x, py, top, h, face, now, layer) {
@@ -18270,7 +18305,7 @@ const isMiniBossUnit = (u) => !!(u && (u.type === 'mini' || u.type === 'mate' ||
 const foeScale = (u) => {
   if (!u) return 1;
   const big = u.big != null ? u.big : (SL.FOES[u.type] && SL.FOES[u.type].big) || 0;
-  return big === 2 ? 1.12 : (big === 1 && isMiniBossUnit(u)) ? 1.07 : 1;
+  return big === 2 ? 1.06 : (big === 1 && isMiniBossUnit(u)) ? 1.03 : 1;   // 12/05 Claude: 1.12/1.07 → 1.06/1.03 (보스 그림 자체가 이미 큼)
 };
 function drawFoeTierGear(g, u, x, py, top, h, face, now, layer) {
   // 12/05 적·보스 머리 위/몸 위 코드 장식(깃발·반짝이·불티) 전면 제거 → 발밑 바닥 링만 깔끔하게 유지
@@ -18452,7 +18487,7 @@ function drawActor(g, spr, x, y, o) {
   o = o || {};
   const img = IMG[spr];
   const hi = g === fg && FQ > 1 ? hiOf(spr) : null, src = hi || img;
-  const usc = g === fg ? SL.CFG.unitSc : 1;   // 9.9: 전장 캐릭터 60%대 크기
+  const usc = g === fg ? SL.CFG.unitSc * DRAW_SC : 1;   // 9.9: 전장 캐릭터 60%대 크기 · 12/05 Claude: 그림만 0.88배 (서 있는 간격·사거리는 그대로라 때릴 때 덜 겹침)
   const esc = o.sc || 1;   // 11/29 단계별 외형 성장 (Lv3 1.03 · Lv6 1.08 · Lv9 1.13 · Lv12 1.18)
   const w = (hi ? hi.width / HK : img.width) * usc * esc, h = (hi ? hi.height / HK : img.height) * usc * esc;   // 큰 그림은 제 비율 그대로 (가로 반올림 차이로 눌리지 않게)
   const rnd = hi ? (HK === 1 ? Math.round : HK === 1.5 ? snapD : snapQ) : Math.round;
@@ -21756,7 +21791,7 @@ function onBattleEvent(e) {
     }
     case 'heal': if (e.big) for (let k = 0; k < 3; k++) dust.push({ x: e.x - 3 + k * 3, y: FLOOR + e.y - 18, vx: 0, vy: -14 - k * 3, t: 0, life: 0.6, col: '#f4f1e8' });   // 콩의 김 나는 그릇
       nums.push({ x: e.x, y: e.y - 6, str: '+' + e.amt, col: '#6fd08c', t: 0 }); if (e.big) { addFx('holy/heal', e.x, e.y, { life: 1.2 }); MVFX.play('heal', e.x, e.y, { scale: 0.8, speed: 1.25, gap: 350 }); sfx('heal', null, 200); } break;
-    case 'revive': nums.push({ x: e.x, y: e.y - 12, str: '✨ 부활!', col: '#8fffe0', t: 0, big: 1 }); ring(e.x, e.y, 18, '#6fe0c0', 2.0, 0.55); addFx('holy/heal', e.x, e.y, { palette: ['#0f3a3a', '#1f6f6a', '#3aa89a', '#6fe0c0', '#b6f5e4', '#e6fff8', '#ffffff', '#ffffff'] }); MVFX.play('revive', e.x, e.y, { scale: 1.05, speed: 1.15 }); sfx('heal'); view(e.id).flash = 0.35; break;
+    case 'revive': nums.push({ x: e.x, y: e.y - 12, str: '✨ 부활!', col: '#8fffe0', t: 0, big: 1 }); tierRings.push({ x: e.x, y: e.y, r: 18, t: 0, T: 0.28, col: '#6fe0c0', w: 2.0 }); addFx('holy/heal', e.x, e.y, { palette: ['#0f3a3a', '#1f6f6a', '#3aa89a', '#6fe0c0', '#b6f5e4', '#e6fff8', '#ffffff', '#ffffff'] }); MVFX.play('revive', e.x, e.y, { scale: 1.05, speed: 1.15 }); sfx('heal'); view(e.id).flash = 0.35; break;
     case 'stack': nums.push({ x: e.x, y: e.y - 10, str: '+%', col: '#ff8a80', t: 0 }); break;
     case 'pierce': beams.push({ x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, t: 0 }); puff(e.x1, e.y1, 3, '#fff0a8'); break;
     case 'markBoom': puff(e.x, e.y, 7, '#ffb04a'); puff(e.x, e.y, 3, '#55516a'); if (FXS.length < 30) addFx('impacts/hit-spark', e.x, e.y, { height: 20 }); MVFX.play('flame', e.x, e.y, { scale: 0.88, speed: 1.3, gap: 180 }); sfxC('boom', 'hit', 90); break;
@@ -21790,7 +21825,7 @@ function onBattleEvent(e) {
       else if (e.combo === 'powder') {
         // 12/05 포탄 닻지기: 2타마다 화약통 폭발 + 화염 충격파 링 + 주황 불티로 확실한 '폭탄 닻' 체감!
         hitStop = Math.max(hitStop, 0.05);
-        ring(tx, ty, (e.r || 24), '#ff7a28', 2.0, 0.42);
+        tierRings.push({ x: tx, y: ty, r: e.r || 24, t: 0, T: 0.28, col: '#ff7a28', w: 2.0 });   // 12/05 Claude: ring()이 이 자리에 없어 게임이 멈췄음
         puff(tx, ty, 10, '#ff8a2a');
         MVFX.play('keg', tx, ty, { scale: 0.95, speed: 1.25, gap: 160 });
         nums.push({ x: tx, y: ty - 14, str: '💥 포탄 닻!', col: '#ffb84d', t: 0 });
@@ -22284,7 +22319,7 @@ function forgeScreen() {
           fb.style.cssText = 'padding:3px 8px;font-size:11px;display:inline-flex;align-items:center;gap:4px;border-color:#ffe066;color:#241600;background:linear-gradient(#ffe37a,#e2a422);font-weight:800;';
           fb.appendChild(icon(G.ico, 1.2));
           fb.appendChild(document.createTextNode(`⚡ ${G.name} → +${f.lv}강 합성!`));
-          fb.title = `같은 ${G.name} 2개를 합쳐 효과 ${f.lv === 1 ? '1.5배' : '2.0배'}로 강화!`;
+          fb.title = `같은 ${G.name} 2개를 합쳐 효과 ${SL.gearMul({ kind: f.kind, lv: f.lv + 1 }).toFixed(1)}배로 강화!`;
           fb.addEventListener('click', () => act(SL.fuseGear(run, f.kind, f.lv), `⚡ ${G.name} +${f.lv}강 합성 완료!`));
           bagBar.appendChild(fb);
         }
@@ -22324,7 +22359,7 @@ function forgeScreen() {
             ug.addEventListener('click', () => act(SL.upgradeGearGold(run, curSel.id), `⬆ ${SL.gearLabel(curSel)} 강화 완료!`));
             bagBar.appendChild(ug);
           }
-          const sv = el('button', 'fsym', `🔨 분해 (+${SL.gearLv(curSel) >= 3 ? 75 : SL.gearLv(curSel) === 2 ? 45 : 25}G · XP+1)`);
+          const sv = el('button', 'fsym', `🔨 분해 (+${SL.gearSalvageGold(curSel)}G · XP+1)`);
           sv.type = 'button';
           sv.style.cssText = `padding:3px 8px;font-size:11px;border-color:#e07a5f;color:#ffd0c2;background:rgba(90,32,24,.55);${uCost > 0 ? '' : 'margin-left:auto;'}`;
           sv.addEventListener('click', () => {
@@ -24222,8 +24257,8 @@ function pickAt(p, only, except) {
       const d = ((p.x - x) / 10) ** 2 + ((p.y - v.y - 2) / 6) ** 2;
       if (d <= 1 && d < md) { md = d; marker = k; }
     }
-    const w = (v.bounds?.w ?? img.width * SL.CFG.unitSc) / 2 + 3;
-    const top = v.bounds ? v.bounds.top - FLOOR : v.y - img.height * SL.CFG.unitSc;
+    const w = (v.bounds?.w ?? img.width * SL.CFG.unitSc * DRAW_SC) / 2 + 3;
+    const top = v.bounds ? v.bounds.top - FLOOR : v.y - img.height * SL.CFG.unitSc * DRAW_SC;
     if (Math.abs(p.x - x) > w || p.y > v.y + 3 || p.y < top - 3) continue;
     const d = Math.abs(p.x - x) + Math.abs(p.y - (top + v.y) / 2) * 0.5;
     if (d < bd) { bd = d; best = k; }
