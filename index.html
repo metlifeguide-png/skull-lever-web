@@ -1479,6 +1479,16 @@ html.phone:not(.phone-rail) #top #btnReward, html.phone:not(.phone-rail) #top #b
 html.phone .train-grid { max-height: 430px !important; gap: 12px !important; }
 html.phone .train-grid button.fsym { min-height: 44px; font-size: 16px !important; padding: 6px 8px !important; }
 html.phone #modal .port-btns button { min-height: 48px; font-size: 20px; padding: 6px 16px; }
+/* 12/05 보물 상자 · 항구 상점: 패시브 유물 / 장착 장비 / 1회용 아이템 구분 배지 */
+#modal .pick .pick-tag, #modal .offer .tag {
+  display: inline-block; font-size: 13px; line-height: 1.25; padding: 2px 8px; border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, .2); margin-bottom: 2px; font-family: var(--f-ui);
+}
+#modal .pick .pick-tag.passive, #modal .offer .tag.passive { background: #30204c; color: #e2c8ff; border-color: #9e6eff; }
+#modal .pick .pick-tag.legend, #modal .offer .tag.legend { background: #4a3010; color: #ffe26b; border-color: #f5c542; }
+#modal .offer .tag.item { background: #143a40; color: #7ef0d4; border-color: #46c8b0; }
+#modal .offer .tag.use { background: #462614; color: #ffba74; border-color: #e0823a; }
+#modal .offer .tag.crew { background: #1e324a; color: #9fd8ff; border-color: #5ca4d8; }
 </style>
 </head>
 <body>
@@ -11173,7 +11183,7 @@ function nightDraftChoices(run) {
     const bare = dep.find((u) => !u.gear);
     return {
       key: 'gear:' + gk,
-      kind: 'gear', rarity: 'rare', tag: '🗡 개인 장비',
+      kind: 'gear', rarity: 'rare', tag: '🗡 장착 장비 (아이템)',
       ico: G.ico,
       name: G.name,
       text: `${G.text}${bare ? ` · ${(evoOf(bare) || CREW[bare.type]).name} 자동 장착` : ' · 가방 보관'}`,
@@ -11210,8 +11220,8 @@ function nightDraftChoices(run) {
     const R = RELICS[id];
     return {
       key: 'relic:' + id,
-      kind: 'relic', rarity: R.rare ? 'legend' : 'rare', tag: R.rare ? '💎 전설 보물' : '💎 선단 보물',
-      ico: R.icon[0],
+      kind: 'relic', rarity: R.rare ? 'legend' : 'rare', tag: R.rare ? '💎 전설 패시브 (상시)' : '✨ 패시브 유물 (상시)',
+      ico: 'relic_' + id,
       name: R.name,
       text: R.text,
       relicId: id,
@@ -11219,7 +11229,7 @@ function nightDraftChoices(run) {
   };
   const makeSquadCard = (big) => ({
     key: 'squad:' + (big ? 'hi' : 'lo'),
-    kind: 'squad', rarity: big ? 'rare' : 'common', tag: '🔥 선단 훈련',
+    kind: 'squad', rarity: big ? 'rare' : 'common', tag: '🔥 즉시 강화 (전원)',
     ico: 'flag',
     name: big ? '함대 총력 훈련' : '갑판 합동 훈련',
     text: big ? '출전 전원 경험치 +2 · 영구 공 +1.5% / 체 +2%' : '출전 전원 경험치 +1 · 영구 공 +1.5% / 체 +2%',
@@ -11228,12 +11238,12 @@ function nightDraftChoices(run) {
   const makeLifeCard = () => {
     if (run.hardcore || run.lives >= 3 || run.lifeDraftAct === actOf(run.wave)) return null;   // 12/05 QA: 한 막에 한 번만
     return {
-      key: 'life', kind: 'life', rarity: 'rare', tag: '❤️ 선박 수리',
+      key: 'life', kind: 'life', rarity: 'rare', tag: '❤️ 즉시 회복',
       ico: 'rum', name: '선체 긴급 수리', text: `목숨 +1 회복 · 보너스 금화 +${LIFE_CARD_GOLD}`,
     };
   };
   const makeGoldCard = () => ({
-    key: 'gold', kind: 'gold', rarity: 'common', tag: '🪙 전리품 상자',
+    key: 'gold', kind: 'gold', rarity: 'common', tag: '🪙 즉시 보급',
     ico: 'coin', name: '해적 금화 자루', text: `금화 +${35 + run.wave * 2} · 출전 전원 경험치 +1`,
     gold: 35 + run.wave * 2,
   });
@@ -13358,16 +13368,16 @@ function mkUnit(B, team, type, s, x, y, extra) {
 /* 9.7: 목표 둘레 자리. 작은 상대 7자리, 큰 상대 10자리. 자리는 한 명씩만 맡는다 */
 function slotPos(B, u, tg, reach) {
   const N = tg.big ? CFG.ringBig : CFG.ring;
-  const r = Math.max(10, reach - 2.5);   // 12/05 사거리 안쪽 2.5px에 안정 정착 → 사거리 경계 진동 원천 차단
+  const r = Math.max(10, reach - 3.0);   // 12/05 사거리 안쪽 3px에 안정 정착 → 사거리 경계 진동 및 슬롯 고착 원천 차단
   if (!B.slots) B.slots = {};
   let m = B.slots[tg.uid]; if (!m) m = B.slots[tg.uid] = {};
   // 자리를 맡은 유닛이 죽었거나 다른 상대로 바꾸었으면 비운다
   for (const k in m) { const o = m[k]; if (!o.alive || o.tgt !== tg) delete m[k]; }
   const inBounds = (p) => p.y >= 4 && p.y <= B.H - 4 && p.x >= 14 && p.x <= B.W - 6;
-  // 12/05 앞줄 근접 선원(보스코·마리 등)이 같은 Y선에 겹치지 않도록 위/아래 사선(±27°·±62°·±102°)으로 분산 배치!
+  // 12/05 앞줄 근접 선원·소환 해골선장이 겹치지 않으면서도 모든 각도 슬롯이 사거리 안쪽(r*0.88)에 놓이도록 배치!
   const baseA = tg.team === 0 ? 0 : Math.PI;
-  const ANG = [0.47, -0.47, 1.08, -1.08, 1.78, -1.78, 2.48, -2.48, Math.PI];
-  const pos = (k) => { const a = baseA + (ANG[k] != null ? ANG[k] : (k / N) * Math.PI * 2); return { x: tg.x + Math.cos(a) * r, y: tg.y + Math.sin(a) * r * 1.12 }; };
+  const ANG = [0.45, -0.45, 1.05, -1.05, 1.72, -1.72, 2.45, -2.45, Math.PI];
+  const pos = (k) => { const a = baseA + (ANG[k] != null ? ANG[k] : (k / N) * Math.PI * 2); return { x: tg.x + Math.cos(a) * r, y: tg.y + Math.sin(a) * r * 0.88 }; };
   if (u.slotOf === tg.uid && m[u.slotK] === u) {
     const cur = pos(u.slotK);
     if (inBounds(cur)) return cur;
@@ -14591,7 +14601,9 @@ function stepBattle(B, dt) {
     if (inRange && u.cdT <= 0) { attack(B, u, tg); u.cdT = Math.max(u.cdMin || 0, u.cd * (0.9 + 0.2 * B.rng()) / (1 + B.haste[u.team] + (u.hasteT > B.t ? u.hasteK || 0 : 0) + (u.lastStand ? COMEBACK.lsHaste : 0))); }   // 11/29 함대 결속·대항해의 함성 공속 + 12/01 최후의 발악 공속
     let dvx = 0, dvy = 0;
     const ex = gx - u.x, ey = gy - u.y, ed = Math.hypot(ex, ey) || 0.001;
-    let want = u.kind === 'melee' ? ed > stop : d > reach - 0.5;
+    let want = u.kind === 'melee' ? (ed > stop || !inRange) : d > reach - 0.5;
+    // 12/05 슬롯에 도착했는데도 사거리 밖이면 적 본체 쪽으로 한 발 더 들어가 공격 (소환 해골선장 멍때림 원천 차단)
+    if (u.kind === 'melee' && !inRange && ed <= stop) { gx = tg.x; gy = tg.y; stop = Math.max(8, reach - 3); }
     // 9.7 거리 두기: 원거리는 근접 적이 바싹 붙으면 한 발 물러난다 (뒤가 막혔으면 그 자리에서)
     if (u.kind !== 'melee') {
       let nm = null, nd = 24;
@@ -16083,7 +16095,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205s';
+const GAME_VER = 'v2.1205t';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16668,6 +16680,91 @@ const GEAR_PIXEL_ICONS = {
     '...00122100...','.....0000.....','..............','..............' ] },
 };
 for (const [gid, art] of Object.entries(GEAR_PIXEL_ICONS)) { IMG[gid] = drawArt(art); IMGW[gid] = drawArt(art, true); }
+// 12/05 패시브 유물(보물) 22종 전용 14x14 픽셀 아이콘 ('= 0 +1' 기호 배지·화살표 대용품 전면 교체)
+const RELIC_PIXEL_ICONS = {
+  relic_cross: { pal: ['#17121f','#eef6ff','#9cb4cc','#f5c542'], rows: [
+    '.....0000.....','.....0110.....','.....0120.....','..0000120000..','.011113311110.',
+    '.022223322220.','..0000120000..','.....0120.....','.....0120.....','.....0120.....',
+    '.....0120.....','.....0220.....','......00......','..............' ] },
+  relic_dawn: { pal: ['#17121f','#ffe66b','#f5b832','#a86e18','#fff8cc'], rows: [
+    '......00......','..0..0110..0..','...0.0110.0...','....001100....','...01411220...',
+    '..0141112220..','..0111112220..','..0111112220..','.011111122220.','.022222223330.',
+    '..0000110000..','.....0330.....','......00......','..............' ] },
+  relic_insure: { pal: ['#17121f','#f3e5c4','#cbb488','#d63e34','#f5c542'], rows: [
+    '..0000000000..','.011111111120.','.012222221120.','.011111111120.','.012222221120.',
+    '.011111111120.','.012220001120.','.011103330120.','.011103430120.','.011103330120.',
+    '.022220302220.','..0000000000..','......030.....','..............' ] },
+  relic_feed: { pal: ['#17121f','#d89c54','#8c5824','#f5c542','#e8523e'], rows: [
+    '....000000....','...01144110...','....004400....','...01111220...','..0113311220..',
+    '.011313311220.','.011131311220.','.011313111220.','.011111112220.','.022222222220.',
+    '..0222222220..','...00000000...','..............','..............' ] },
+  relic_draft: { pal: ['#17121f','#f0e2c0','#bda478','#4e90c8','#e04a3e'], rows: [
+    '.000000000000.','02211111111220','.001133331100.','..0111111120..','..0113333120..',
+    '..0111111120..','..0111000120..','..0110444020..','..0110444020..','..0111000120..',
+    '.001111111100.','02222222222220','.000000000000.','..............' ] },
+  relic_twin: { pal: ['#17121f','#e04a3e','#a02220','#f5c542','#c8d4e0'], rows: [
+    '.00........00.','.04000..00040.','.041110011140.','.041311131140.','.041112211140.',
+    '..0422002240..','...040..040...','...040..040...','....040040....','.....0440.....',
+    '....040040....','...040..040...','...00....00...','..............' ] },
+  relic_bounty: { pal: ['#17121f','#e8d5a8','#b89b66','#f5c542','#d63e34'], rows: [
+    '..0000000000..','.011111111120.','.014444444120.','.011000001120.','.010111110120.',
+    '.010101010120.','.010111110120.','.011010101120.','.011100011120.','.011333331120.',
+    '.022222222220.','..0000000000..','..............','..............' ] },
+  relic_pact: { pal: ['#17121f','#e83642','#8a1420','#ffd0d4','#f5c542'], rows: [
+    '.....0000.....','....013110....','...01311120...','..0111111220..','..0110440220..',
+    '.011041140220.','.011041140220.','.011104401220.','..0111111220..','..0211112220..',
+    '...02222220...','....002200....','......00......','..............' ] },
+  relic_turncoat: { pal: ['#17121f','#d63a3a','#7a161c','#f0ece0','#a0a8b8'], rows: [
+    '..0000000000..','..0411111110..','..0413333110..','..0413030110..','..0413333110..',
+    '..0411331120..','..0411111220..','..042211220...','..042022020...','..040.00.0....',
+    '..040.........','..040.........','..00..........','..............' ] },
+  relic_tooth: { pal: ['#17121f','#fff2a6','#f5c542','#b87a1c'], rows: [
+    '....000000....','...01122220...','..0111222220..','..0112222230..','..0122222330..',
+    '..0222222330..','...02222330...','...02222330...','....022330....','....022330....',
+    '.....0230.....','.....0330.....','......00......','..............' ] },
+  relic_ring: { pal: ['#17121f','#f5c542','#a87018','#ff4252','#ffc4cc'], rows: [
+    '.....0000.....','....034330....','...03333330...','....001100....','..0011111100..',
+    '.011200002110.','.0120....0210.','.0120....0210.','.0120....0210.','..0120000210..',
+    '...01122110...','....002200....','..............','..............' ] },
+  relic_rum: { pal: ['#17121f','#9c5c2c','#5c3214','#8a96a8','#d63e34'], rows: [
+    '....000000....','...01111220...','..0333333330..','.011211211220.','.011214411220.',
+    '.011214411220.','.011211211220.','.011211211220.','..0333333330..','...01111220...',
+    '....000000....','..............','..............','..............' ] },
+  relic_whet: { pal: ['#17121f','#c8d6e4','#748498','#465264','#fff2a0'], rows: [
+    '.........040..','........04440.','.........040..','.....0000.....','....011110....',
+    '...01112220...','..0112222330..','.01122223330..','01222223330...','0222233330....',
+    '.03333330.....','..000000......','..............','..............' ] },
+  relic_tear: { pal: ['#17121f','#d4ffff','#52e2e8','#1a8ca8'], rows: [
+    '......00......','.....0120.....','....011220....','...01122220...','..0112222330..',
+    '..0122222330..','.012222223330.','.022222223330.','.022222233330.','..0222233330..',
+    '...03333330...','....003300....','......00......','..............' ] },
+  relic_drill: { pal: ['#17121f','#a84434','#682218','#f0e2c0','#f5c542'], rows: [
+    '..0000000000..','.011111111110.','.012114411110.','.012144441110.','.012114411110.',
+    '.012111111110.','.012114411110.','.012111111110.','.012111111110.','.022222222220.',
+    '.033333333330.','..0000000000..','..............','..............' ] },
+  relic_resonance: { pal: ['#17121f','#d096ff','#8848cc','#ffe66b','#ffffff'], rows: [
+    '......00......','.0...0330...0.','..0.014110.0..','...01411220...','..0141112220..',
+    '..0111112220..','.011111122220.','.011111122220.','02222222222220','.000003300000.',
+    '.....0330.....','......00......','..............','..............' ] },
+  relic_drum: { pal: ['#17121f','#c84032','#7c1e16','#f0e2c0','#f5c542'], rows: [
+    '..00......00..','...040..040...','..0033333300..','.033333333330.','.044444444440.',
+    '.014114114120.','.011411411420.','.011141141120.','.044444444440.','..0222222220..',
+    '...00000000...','..............','..............','..............' ] },
+  relic_nest: { pal: ['#17121f','#a86e38','#68401c','#6ee098','#ff6a6a','#ffe66b'], rows: [
+    '....000000....','...03333440...','..0335334440..','..0333344440..','.001133441100.',
+    '01121111112110','01212112121210','.021221221220.','..0222222220..','...00000000...',
+    '..............','..............','..............','..............' ] },
+  relic_greed: { pal: ['#17121f','#ffe66b','#f5b832','#a86e18'], rows: [
+    '......00......','.....0120.....','..0000120000..','.011112211110.','.020..020..020',
+    '02020.020.0202','01110.020.0111','.0220.020.0220','..00..020..00.','.....01220....',
+    '...002222200..','..03333333330.','...000000000..','..............' ] },
+};
+for (const [rid, art] of Object.entries(RELIC_PIXEL_ICONS)) { IMG[rid] = drawArt(art); IMGW[rid] = drawArt(art, true); }
+// 기존 고품질 픽셀 아이콘 공유 (황금 나침반·망원경·연쇄 화약)
+IMG.relic_compass = IMG.gear_compass; IMGW.relic_compass = IMGW.gear_compass;
+IMG.relic_spyglass = IMG.gear_scope; IMGW.relic_spyglass = IMGW.gear_scope;
+IMG.relic_powder = IMG.gear_keg; IMGW.relic_powder = IMGW.gear_keg;
+const relicIconId = (id) => (IMG['relic_' + id] ? 'relic_' + id : ((SL.RELICS[id] && SL.RELICS[id].icon && SL.RELICS[id].icon[0]) || 'coin'));
 // 12/05 Lv6 폭풍 쌍검 마리(evo_cut_a6): 갑옷·망토·쌍검은 유지하고 얼굴의 초록 좀비 피부만 마리 본연의 따뜻한 피부색으로 교정
 function fixMarieEvoSkin(cv) {
   if (!cv) return cv;
@@ -20080,8 +20177,8 @@ function renderTop() {
   box.innerHTML = '';
   for (const id of run.relics) {
     const R = SL.RELICS[id], d = el('div', 'relic');
-    d.appendChild(icon(R.icon[0], 2)); d.appendChild(el('b', '', R.icon[1]));
-    d.dataset.tip = `<b>${R.name}</b>${R.text}`;
+    d.appendChild(icon(relicIconId(id), 2));
+    d.dataset.tip = `<b>✨ [패시브 유물] ${R.name}</b>${R.text}`;
     box.appendChild(d);
   }
   const reward = $('#btnReward');
@@ -22595,11 +22692,11 @@ function transferBox(mode) {
 /* ---------- 보물 고르기, 항구, 끝 ---------- */
 const modal = $('#modal');
 function offerInfo(o) {
-  if (o.k === 'crew') { const d = SL.CREW[o.sym]; return { ico: 'u_' + o.sym, sc: 2, badge: o.level > 1 ? 'Lv' + o.level : '', tag: '선원 고용', name: d.name, text: d.skill }; }
-  if (o.k === 'life') return { ico: 'heart', sc: 3, badge: '+1', tag: '목숨', name: '유예 계약서', text: '목숨 +1. 한 막에 한 번, 살 때마다 값이 두 배' };
-  if (o.k === 'relic') { const R = SL.RELICS[o.id]; return { ico: R.icon[0], sc: 3, badge: R.icon[1], tag: R.rare ? '귀한 보물' : '보물', name: R.name, text: R.text }; }
-  if (o.k === 'gear') { const G = SL.GEAR[o.id]; return { ico: G.ico, sc: 3, badge: '장비', tag: '개인 장비', name: G.name, text: G.text }; }
-  const P = SL.POTIONS[o.id]; return { ico: P.icon[0], sc: 3, badge: P.icon[1], tag: '하룻밤 물품', name: P.name, text: P.text };
+  if (o.k === 'crew') { const d = SL.CREW[o.sym]; return { ico: 'u_' + o.sym, sc: 2, badge: o.level > 1 ? 'Lv' + o.level : '', tag: '🏴‍☠️ 선원 영입', kindCls: 'crew', name: d.name, text: d.skill }; }
+  if (o.k === 'life') return { ico: 'heart', sc: 3, badge: '', tag: '❤️ 즉시 회복', kindCls: 'use', name: '유예 계약서', text: '목숨 +1. 한 막에 한 번, 살 때마다 값이 두 배' };
+  if (o.k === 'relic') { const R = SL.RELICS[o.id]; return { ico: relicIconId(o.id), sc: 3, badge: '', tag: R.rare ? '💎 전설 패시브 (상시)' : '✨ 패시브 유물 (상시)', kindCls: R.rare ? 'legend' : 'passive', name: R.name, text: R.text }; }
+  if (o.k === 'gear') { const G = SL.GEAR[o.id]; return { ico: G.ico, sc: 3, badge: '', tag: '🗡 장착 장비 (아이템)', kindCls: 'item', name: G.name, text: G.text }; }
+  const P = SL.POTIONS[o.id]; return { ico: P.icon[0], sc: 3, badge: '', tag: '🧪 1회용 아이템', kindCls: 'use', name: P.name, text: P.text };
 }
 /* 항구: 번 금화로 선원·보물·물품을 산다 */
 /* 항구 상인의 한마디 (시안 9.3): 가진 금화, 목숨, 다음 밤에 따라 */
@@ -22640,7 +22737,7 @@ function portShop() {
       run.shop.offers.forEach((o, i) => {
         const f = offerInfo(o), card = el('div', 'offer' + (o.sold ? ' sold' : ''));
         const ico = el('div', 'ico'); ico.appendChild(icon(f.ico, f.sc)); if (f.badge) ico.appendChild(el('b', '', f.badge));
-        card.appendChild(ico); card.appendChild(el('div', 'tag', f.tag)); card.appendChild(el('h4', '', f.name)); card.appendChild(el('span', '', f.text));
+        card.appendChild(ico); card.appendChild(el('div', 'tag ' + (f.kindCls || ''), f.tag)); card.appendChild(el('h4', '', f.name)); card.appendChild(el('span', '', f.text));
         const b = el('button', '', o.sold ? '샀음' : `금화 ${o.price}`); b.type = 'button';
         b.disabled = !!o.sold || run.gold < o.price;
         b.addEventListener('click', () => { if (SL.buy(run, i)) { sfx('buy'); run.justBought = 1; saveRun(); draw(); } else sfx('uiError'); });
@@ -22672,13 +22769,14 @@ function relicPick(canDefer = false) {
     if (canDefer) saveRun();
     sfx('light');
     if (!params.auto) stageFx('pickups/chest-open', { x: 640, y: 150 }, { w: 176, h: 112, anchorY: 0.75, life: 2.2 }, 2.2);
-    modal.innerHTML = '<h2>보물 상자</h2><p>하나를 고르세요. 이번 항해 내내 효과가 이어집니다.</p>' + hintOnce('relic', '보물 효과 항해 중 지속 · 상단 표시');
+    modal.innerHTML = '<h2>보물 상자 · 패시브 유물</h2><p>하나를 고르면 이번 항해 내내 자동 적용됩니다. (장비 착용 불필요 · 상단 아이콘 표시)</p>' + hintOnce('relic', '보물 효과 항해 중 지속 · 상단 표시');
     const picks = el('div', 'picks');
     for (const id of ids) {
       const R = SL.RELICS[id], b = el('button', 'pick' + (R.rare ? ' rare' : ''));
       b.type = 'button';
+      b.appendChild(el('div', 'pick-tag ' + (R.rare ? 'legend' : 'passive'), R.rare ? '💎 전설 패시브 · 상시' : '✨ 패시브 유물 · 상시'));
       const ico = el('div', 'ico');
-      ico.appendChild(icon(R.icon[0], 4)); ico.appendChild(el('b', '', R.icon[1]));
+      ico.appendChild(icon(relicIconId(id), 4));
       b.appendChild(ico); b.appendChild(el('h4', '', R.name)); b.appendChild(el('span', '', R.text));
       b.addEventListener('click', () => { SL.takeRelic(run, id); sfx('buy'); modal.hidden = true; renderTop(); res(true); });
       picks.appendChild(b);
