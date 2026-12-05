@@ -10531,7 +10531,7 @@ const FOES = {
   mate: { name: '바다의 보스', hp: 1150, atk: 16, cd: 1.3, range: 18, speed: 38, kind: 'melee', bounty: 60, big: 1, rad: 6, cleave: 20 },     // 1막 보스 (이름은 바다마다 다르다 · 밤 10도 10초+ 혈전 유지)
   boss: { name: '빚쟁이 선장', hp: 820, atk: 22, cd: 1.5, range: 20, speed: 30, kind: 'melee', bounty: 150, big: 2, rad: 11, cleave: 26, summon: 7 },   // 2·3막 보스
   // 12/01 30밤 개편: 5·15·25밤 미니보스 (이름·패턴은 바다마다) · 7회+ 당기면 난입하는 거대 저주 해골
-  mini: { name: '중간 보스', hp: 420, atk: 15, cd: 1.25, range: 18, speed: 38, kind: 'melee', bounty: 45, big: 1, rad: 7, cleave: 18 },
+  mini: { name: '중간 보스', hp: 420, atk: 15, cd: 1.05, range: 18, speed: 44, kind: 'melee', bounty: 45, big: 1, rad: 7, cleave: 18 },   // 12/05 빠른 접근·활발한 교전(cd 1.25→1.05, speed 38→44)
   abyss: { name: '거대 저주 해골 대장', hp: 1100, atk: 24, cd: 1.5, range: 20, speed: 30, kind: 'melee', bounty: 120, big: 2, rad: 12, cleave: 26, tip: '보스 밤에 빚쟁이가 초파멸까지 분노하면 난입한다. 쓰러뜨리면 판돈 ×1.5 · 전설 보물 · 개조권' },
   // 바다마다 다른 해골 (시안 9). tip은 카드와 첫 만남 안내에 쓴다
   wisp: { name: '안개 유령', hp: 24, atk: 6, cd: 1.0, range: 15, speed: 56, kind: 'melee', bounty: 6, dodgeShot: 0.5, tip: '총과 폭탄을 절반은 피한다. 칼로 잡자' },
@@ -14162,7 +14162,7 @@ function bossPats(B, u) {
   return u.enraged && rage ? base.concat([rage]) : base;
 }
 const bossTell = (B) => BOSS_T.tell + 0.12 * ((B.eq && B.eq.wreck) || 0);   // 유령 관측경: 예고 +0.12초/단계
-const BOSS_T = { first: 2.0, next: 3.8, rage: 2.9, tell: 1.45 };
+const BOSS_T = { first: 2.2, next: 4.2, rage: 3.0, tell: 0.48 };   // 12/05 오토배틀러 즉발 보스기: 1.45초 멍때림 제거 → 0.48초 찰나 기 모으기 후 즉발!
 const bossFoes = (B, u) => B.units.filter((o) => o.alive && !o.reserve && o.team !== u.team);
 function bossAim(B, u, P, foes) {
   if (P.shape === 'beam') return { x: u.x, y: u.y, targets: [{ x: u.x, y: u.y }] };
@@ -14235,6 +14235,8 @@ function bossStep(B, u, dt) {
   if (u.bossT > 0) return false;
   const foes = bossFoes(B, u);
   if (!foes.length) { u.bossT = 0.5; return false; }
+  // 12/05 보스가 멀리서 멍하니 멈춰 패턴만 쓰지 않도록, 최소 1명의 선원과 75px 이내로 접근한 뒤 스킬 발동!
+  if (!foes.some((o) => Math.hypot(o.x - u.x, o.y - u.y) <= 75)) { u.bossT = 0.35; return false; }
   const pats = bossPats(B, u), P = pats[(u.bossN || 0) % pats.length], tell = bossTell(B);
   u.bossN = (u.bossN || 0) + 1;
   const A = bossAim(B, u, P, foes);
@@ -15918,7 +15920,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205g';
+const GAME_VER = 'v2.1205h';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16552,9 +16554,13 @@ function ensureWalkFrames(id) {
     const isFoe = id.startsWith('f_');
     const dir = isFoe ? -1 : 1;
     const atkFrames = [
-      ['@atk_0', -dir * 0.22, -dir * 3, -2, 0.94, 1.07],
-      ['@atk_1', dir * 0.28, dir * 6, 1, 1.12, 0.90],
-      ['@atk_2', dir * 0.12, dir * 2, 1, 1.04, 0.96],
+      ['@atk_0', -dir * 0.26, -dir * 4, -3, 0.92, 1.09],
+      ['@atk_1', dir * 0.32, dir * 8, 1, 1.15, 0.88],
+      ['@atk_2', dir * 0.14, dir * 3, 1, 1.05, 0.95],
+      ['@skill_0', -dir * 0.28, -dir * 5, -4, 0.90, 1.12],
+      ['@skill_1', dir * 0.34, dir * 9, 1, 1.18, 0.86],
+      ['@skill_2', dir * 0.20, dir * 5, 1, 1.10, 0.92],
+      ['@skill_3', dir * 0.08, dir * 2, 0, 1.02, 0.98],
     ];
     for (const [suf, rot, ox, oy, sx, sy] of atkFrames) {
       if (!IMG[id + suf]) IMG[id + suf] = mkAtk(rot, ox, oy, sx, sy, base);
