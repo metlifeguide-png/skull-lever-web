@@ -13056,11 +13056,11 @@ function makeBattle(run, o) {
   let fi = 0;
   run.foes.forEach((f) => {
     const s = foeStats(run.wave, f.type, mulOf(run));
-    const rank = Math.floor(fi++ / 10), fx = f.big ? f.x : B.W + 6 + (fi % 3) * 7, fy = f.y;   // 9.9: 줄지어 오른쪽 밖에서
+    const rank = Math.floor(fi++ / 10), fx = s.big ? f.x : B.W + 6 + (fi % 3) * 7, fy = f.y;   // 12/05 보스·미니보스 s.big 정상 판정(화면 밖 x=299 대신 갑판 앞쪽 즉시 교전!)
     if (f.horde) { s.hp *= CFG.hordeHp; s.atk *= CFG.hordeHp; }   // 9.7: 무리로 따라온 해골은 작고 약하다 (범위 공격에 우수수 쓰러진다)
     if (f.type === 'abyss' && BAL.anger.ruin) { s.hp *= BAL.anger.ruin.abyssHp || 1; s.atk *= BAL.anger.ruin.abyssAtk || 1; }   // 11/29 B2 초파멸 거대 해골 소폭 상향
     const nu = mkUnit(B, 1, f.type, s, fx, fy, { ref: f.id, bounty: f.bounty, horde: f.horde || 0, netter: FOES[f.type].netter || 0 });
-    if (rank > 0 && !f.big) { nu.enterT = 0.7 * rank; nu.alive = false; nu.reserve = true; }
+    if (rank > 0 && !s.big) { nu.enterT = 0.7 * rank; nu.alive = false; nu.reserve = true; }
     B.units.push(nu);
   });
   // 지역 특징 + 저주 단계
@@ -15920,7 +15920,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205h';
+const GAME_VER = 'v2.1205i';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16510,62 +16510,63 @@ function tintAllFrames(dstId, srcId, col, a, alpha) {
     }
   }
 }
-/* 12/05 걷기·공격 프레임이 비어 있는 스프라이트(미니보스 f_mini_gold·보스·조합 등)용 4프레임 쿵쿵 걷기 + 3프레임 묵직한 공격 모션 자동 생성 */
+/* 12/05 걷기·공격·스킬 프레임 누락분(미니보스 f_mini_gold·scribe·wreck·f_abyss 포함!)을 프레임 단위로 빈틈없이 자동 보강 */
 function ensureWalkFrames(id) {
   const base = IMG[id];
   if (!base) return;
   const W = base.width, H = base.height, split = Math.round(H * 0.66), mid = Math.round(W * 0.5);
   const mkWalk = (bodyDy, leanX, lDx, lDy, rDx, rDy, src) => {
-    const c = mk(W + 6, H + 4), g = c.getContext('2d');
+    const sw = src.width, sh = src.height, sp = Math.round(sh * 0.66), md = Math.round(sw * 0.5);
+    const c = mk(sw + 6, sh + 4), g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
-    g.drawImage(src, 0, 0, W, split, 3 + leanX, 2 + bodyDy, W, split);
-    g.drawImage(src, 0, split, mid, H - split, 3 + lDx, 2 + split + lDy, mid, H - split);
-    g.drawImage(src, mid, split, W - mid, H - split, 3 + mid + rDx, 2 + split + rDy, W - mid, H - split);
+    g.drawImage(src, 0, 0, sw, sp, 3 + leanX, 2 + bodyDy, sw, sp);
+    g.drawImage(src, 0, sp, md, sh - sp, 3 + lDx, 2 + sp + lDy, md, sh - sp);
+    g.drawImage(src, md, sp, sw - md, sh - sp, 3 + md + rDx, 2 + sp + rDy, sw - md, sh - sp);
     return c;
   };
-  if (!IMG[id + '@walk_0']) {
-    const stride = W >= 36 ? 3 : 2, bob = W >= 36 ? 2 : 1;
-    const frames = [
-      ['@idle_0', 0, 0, 0, 0, 0, 0],
-      ['@idle_1', 1, 0, 0, 0, 0, 0],
-      ['@walk_0', -bob, 1, -stride, 0, stride, -bob],
-      ['@walk_1', 0, 0, 0, 0, 0, -1],
-      ['@walk_2', -bob, -1, stride, -bob, -stride, 0],
-      ['@walk_3', 0, 0, 0, -1, 0, 0],
-    ];
-    for (const [suf, bdy, lx, ldx, ldy, rdx, rdy] of frames) {
-      if (!IMG[id + suf]) IMG[id + suf] = mkWalk(bdy, lx, ldx, ldy, rdx, rdy, base);
-      if (!IMGW[id + suf]) IMGW[id + suf] = mkWalk(bdy, lx, ldx, ldy, rdx, rdy, IMGW[id] || base);
-    }
+  const stride = W >= 36 ? 3 : 2, bob = W >= 36 ? 2 : 1;
+  const w0Src = IMG[id + '@walk_0'] || base;
+  const w1Src = IMG[id + '@walk_1'] || base;
+  const walkFrames = [
+    ['@idle_0', 0, 0, 0, 0, 0, 0, base],
+    ['@idle_1', 1, 0, 0, 0, 0, 0, base],
+    ['@walk_0', -bob, 1, -stride, 0, stride, -bob, base],
+    ['@walk_1', 0, 0, 0, 0, 0, -1, base],
+    ['@walk_2', -bob, -1, stride, -bob, -stride, 0, w0Src],
+    ['@walk_3', -1, 1, -1, -1, 1, 0, w1Src],
+  ];
+  for (const [suf, bdy, lx, ldx, ldy, rdx, rdy, src] of walkFrames) {
+    if (!IMG[id + suf]) IMG[id + suf] = mkWalk(bdy, lx, ldx, ldy, rdx, rdy, src);
+    if (!IMGW[id + suf]) IMGW[id + suf] = mkWalk(bdy, lx, ldx, ldy, rdx, rdy, IMGW[id] || src);
   }
-  if (!IMG[id + '@atk_1']) {
-    const mkAtk = (rot, ox, oy, sx, sy, src) => {
-      const pad = Math.max(8, Math.round(W * 0.28)), c = mk(W + pad * 2, H + pad), g = c.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      g.save();
-      g.translate(pad + W / 2 + ox, pad + H + oy);
-      g.rotate(rot);
-      g.scale(sx, sy);
-      g.drawImage(src, -W / 2, -H, W, H);
-      g.restore();
-      return c;
-    };
-    // 적 스프라이트는 기본 왼쪽(플레이어)을 향하므로 뒤로 기 모으기(+) → 앞으로 크게 내려치기(-)
-    const isFoe = id.startsWith('f_');
-    const dir = isFoe ? -1 : 1;
-    const atkFrames = [
-      ['@atk_0', -dir * 0.26, -dir * 4, -3, 0.92, 1.09],
-      ['@atk_1', dir * 0.32, dir * 8, 1, 1.15, 0.88],
-      ['@atk_2', dir * 0.14, dir * 3, 1, 1.05, 0.95],
-      ['@skill_0', -dir * 0.28, -dir * 5, -4, 0.90, 1.12],
-      ['@skill_1', dir * 0.34, dir * 9, 1, 1.18, 0.86],
-      ['@skill_2', dir * 0.20, dir * 5, 1, 1.10, 0.92],
-      ['@skill_3', dir * 0.08, dir * 2, 0, 1.02, 0.98],
-    ];
-    for (const [suf, rot, ox, oy, sx, sy] of atkFrames) {
-      if (!IMG[id + suf]) IMG[id + suf] = mkAtk(rot, ox, oy, sx, sy, base);
-      if (!IMGW[id + suf]) IMGW[id + suf] = mkAtk(rot, ox, oy, sx, sy, IMGW[id] || base);
-    }
+  const mkAtk = (rot, ox, oy, sx, sy, src) => {
+    const sw = src.width, sh = src.height;
+    const pad = Math.max(8, Math.round(sw * 0.28)), c = mk(sw + pad * 2, sh + pad), g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.save();
+    g.translate(pad + sw / 2 + ox, pad + sh + oy);
+    g.rotate(rot);
+    g.scale(sx, sy);
+    g.drawImage(src, -sw / 2, -sh, sw, sh);
+    g.restore();
+    return c;
+  };
+  // 적 스프라이트는 기본 왼쪽(플레이어)을 향하므로 뒤로 기 모으기(-dir) → 앞으로 강하게 내려치기(+dir)
+  const isFoe = id.startsWith('f_');
+  const dir = isFoe ? -1 : 1;
+  const windSrc = IMG[id + '@atk_1'] || base;
+  const atkFrames = [
+    ['@atk_0', -dir * 0.24, -dir * 4, -3, 0.93, 1.08, windSrc],
+    ['@atk_1', dir * 0.32, dir * 8, 1, 1.15, 0.88, base],
+    ['@atk_2', dir * 0.34, dir * 8, 2, 1.14, 0.88, base],
+    ['@skill_0', -dir * 0.26, -dir * 5, -4, 0.91, 1.11, windSrc],
+    ['@skill_1', dir * 0.36, dir * 9, 2, 1.18, 0.86, base],
+    ['@skill_2', dir * 0.22, dir * 5, 1, 1.10, 0.92, base],
+    ['@skill_3', dir * 0.08, dir * 2, 0, 1.02, 0.98, base],
+  ];
+  for (const [suf, rot, ox, oy, sx, sy, src] of atkFrames) {
+    if (!IMG[id + suf]) IMG[id + suf] = mkAtk(rot, ox, oy, sx, sy, src);
+    if (!IMGW[id + suf]) IMGW[id + suf] = mkAtk(rot, ox, oy, sx, sy, IMGW[id] || src);
   }
 }
 const FOE_TINT = {
@@ -18233,7 +18234,21 @@ function frameOf0(spr, v, u, walking, wph) {
       return aspr + '@' + st + '_' + fi;
     }
   }
-  if (v.atk && has('atk_1')) { const t = v.atk.t, a1 = u.team === 0 ? 0.12 : (u.big ? 0.20 : 0.09); if (t < 0.28 + (a1 - 0.09)) { if (!v.atk.seen) { v.atk.seen = 1; FEEL.gap.push(Math.round(t * 60)); } return spr + '@' + (u.big && t < 0.08 && has('atk_0') ? 'atk_0' : t < a1 ? 'atk_1' : 'atk_2'); } }
+  if (v.atk && has('atk_1')) {
+    const t = v.atk.t;
+    if (u.big) {
+      if (t < 0.46) {
+        if (!v.atk.seen) { v.atk.seen = 1; FEEL.gap.push(Math.round(t * 60)); }
+        return spr + '@' + (t < 0.14 && has('atk_0') ? 'atk_0' : t < 0.28 ? 'atk_1' : has('atk_2') ? 'atk_2' : 'atk_1');
+      }
+    } else {
+      const a1 = u.team === 0 ? 0.12 : 0.09;
+      if (t < 0.28 + (a1 - 0.09)) {
+        if (!v.atk.seen) { v.atk.seen = 1; FEEL.gap.push(Math.round(t * 60)); }
+        return spr + '@' + (t < a1 ? 'atk_1' : 'atk_2');
+      }
+    }
+  }
   if (u.kind !== 'melee' && v.shotT != null && nowT - v.shotT < 0.48 && v.shotSt) {
     const rspr = pickAtkSpr(v.shotSt + '_1') || pickAtkSpr(v.shotSt + '_0');
     if (rspr) {
