@@ -10301,7 +10301,7 @@ const CREW = {
   gun: { name: '세 자루 샘', hp: 46, atk: 12, cd: 1.0, range: 135, speed: 46, kind: 'shot', w: 24, back: 1,
     role: '권총 세 자루', skill: '세 번째 공격마다 한 발 더', ab: { triple: 1 } },
   can: { name: '불수염 영감', hp: 52, atk: 10, cd: 1.9, range: 165, speed: 40, kind: 'bomb', aoe: 25, w: 11, back: 1,
-    role: '수염에 도화선을 꽂은 포수', skill: '뭉친 적에게 폭탄, 첫 폭탄은 2배', ab: { firstBig: 1 } },
+    role: '수염에 도화선을 꽂은 포수', skill: '폭탄으로 적에게 화약 점화 · 점화된 적이 죽으면 연쇄 폭발(최대 2연쇄), 첫 폭탄 2배', ab: { firstBig: 1 } },
   net: { name: '그물잡이 테오', hp: 58, atk: 10, cd: 1.2, range: 120, speed: 46, kind: 'shot', w: 22, back: 1,
     role: '고래잡이 출신', skill: '맞은 적은 2초 동안 공격이 40% 느려짐', ab: { slow: 2 } },
   cook: { name: '외다리 요리사 콩', hp: 72, atk: 7, cd: 1.4, range: 110, speed: 40, kind: 'shot', w: 18,
@@ -10446,7 +10446,7 @@ const EVO = {
 const COMBOS = {
   bayonet: { pair: ['cut', 'gun'], base: 'cut', name: '총검 해적', d: '· 칼로 베고 옆의 적도 함께 벤다\n· 벨 때 150 안에 체력 35% 이하 적이 있으면 권총 2연사 관통 속사 (1.8초마다)\n· 관통탄 III 타고남',
     ab: { atkMul: 1.28, cleave: 12 }, cmk: { gun: 3 } },
-  powder: { pair: ['anc', 'can'], base: 'anc', name: '포탄 닻지기', d: '· 닻으로 2번 칠 때마다 맞은 자리에 화약 폭발 (공격력 55%)\n· 체력 +40%\n· 화약 IV 타고남',
+  powder: { pair: ['anc', 'can'], base: 'anc', name: '포탄 닻지기', d: '· 닻 2타마다 화약 폭발(공격력 55%) + 적 점화(사망 시 최대 2연쇄 폭발)\n· 체력 +40%\n· 화약 IV 타고남',
     ab: { hpMul: 1.4, atkMul: 1.3, cleave: 16 }, cmk: { can: 4 } },
   harpoon: { pair: ['net', 'gun'], base: 'gun', name: '작살 포수', d: '· 작살이 적을 꿰뚫는다\n· 맞은 자리 주변 적을 그물로 2초 묶는다 (공격 40% 느려짐)\n· 공격 +50% · 관통탄 II, 그물 III',
     ab: { atkMul: 1.5, rangeAdd: 20 }, cmk: { gun: 2, net: 3 } },
@@ -13421,6 +13421,14 @@ function seaKillMod(B, tg, src) {
   }
   if (mod.shardLoot && !tg.summoned) B.loot += mod.shardLoot;
 }
+// 12/05 폭탄 정체성: 화약 점화 & 제어된 연쇄 폭발 (떼거리 청소 특화 · 최대 2연쇄 · 보스 밸런스 유지)
+const IGNITE_CFG = { dur: 3.5, r: 28, mul: [0.40, 0.25], maxDepth: 2 };
+function applyIgnite(B, src, tg) {
+  if (!tg || !tg.alive || !src || src.team !== 0 || tg.team !== 1) return;
+  tg.igniteT = Math.max(tg.igniteT || 0, B.t + IGNITE_CFG.dur);
+  tg.igniteBy = src;
+  tg.igniteAtk = Math.max(tg.igniteAtk || 0, src.atk || 8);
+}
 function zero(B, tg, src) {
   if (src && tg.team === 1) { tg.killDir = Math.sign(tg.x - src.x) || 1; tg.killBy = src.type; }
   if (tg.ab && tg.ab.revive && tg.revives < (tg.ab.reviveN || 1)) {
@@ -13437,6 +13445,26 @@ function zero(B, tg, src) {
   if (tg.team === 1) { B.kills++; if (B.pact && B.pactN < 10) B.pactN++; if (tg.big) B.eliteKills++; if (src && src.loot) B.loot += src.loot; if (src && src.team === 0) feat(src, tg.big ? 'bigKill' : 'kill'); if (src && src.team === 0 && src.combo) comboOnKill(B, src, tg); seaKillMod(B, tg, src); }
   if (tg.poiT > 0 && tg.poiSpread) {   // 퍼지는 독
     for (const o of B.units) if (o.alive && o.team === tg.team && o !== tg && Math.hypot(o.x - tg.x, o.y - tg.y) <= tg.poiSpread + o.rad) { o.poi = Math.max(o.poiT > 0 ? o.poi || 0 : 0, tg.poi); o.poiT = 4; o.poiSpread = tg.poiSpread; o.poiBy = tg.poiBy; }
+  }
+  if (tg.team === 1 && tg.igniteT > B.t && tg.igniteBy) {   // 12/05 화약 점화된 적이 죽으면 주변 연쇄 폭발 (최대 2연쇄)
+    const depth = B._chainDepth || 0;
+    if (depth < IGNITE_CFG.maxDepth) {
+      const mul = IGNITE_CFG.mul[depth] || 0.25;
+      const cAtk = Math.max(4, tg.igniteAtk || tg.igniteBy.atk || 8);
+      const near = B.units.filter((o) => o.alive && !o.reserve && o.team === tg.team && o !== tg && Math.hypot(o.x - tg.x, o.y - tg.y) <= IGNITE_CFG.r + o.rad);
+      if (near.length) {
+        ev(B, { t: 'boom', x: tg.x, y: tg.y, r: IGNITE_CFG.r, team: 0, chain: depth + 1 });
+        B._chainDepth = depth + 1;
+        try {
+          for (const o of near) {
+            if (depth + 1 < IGNITE_CFG.maxDepth) applyIgnite(B, tg.igniteBy, o);
+            damage(B, tg.igniteBy, o, cAtk * mul, false, true, true);
+          }
+        } finally {
+          B._chainDepth = depth;
+        }
+      }
+    }
   }
   if (tg.stolen) { B.loot += tg.stolen * 2; ev(B, { t: 'refund', x: tg.x, y: tg.y, amt: tg.stolen * 2 }); }   // 수금원을 잡으면 훔친 돈을 두 배로 되찾는다
   if (tg.split && !tg.summoned) {   // 빚 망령: 둘로 갈라진다
@@ -13626,7 +13654,7 @@ const MY_SKILL = {
   can(B, u) {   // 영감: 기침하는 늙은 포수 — 뭉친 곳에 큰 폭탄
     const { c, n } = clusterAt(foesOf(B, u), 20);
     if (!c || n < 3 || dist(c, u) > u.range + 30) return null;
-    for (const f of foesOf(B, u)) if (dist(f, c) <= 22) { damage(B, u, f, u.atk * 1.3, false); if (f.alive && !f.big) { const dx = f.x - c.x, dy = f.y - c.y, L = Math.hypot(dx, dy) || 1; f.x = Math.max(6, Math.min(B.W - 6, f.x + (dx / L) * 10)); f.y = Math.max(3, Math.min(B.H - 3, f.y + (dy / L) * 6)); } }
+    for (const f of foesOf(B, u)) if (dist(f, c) <= 22) { applyIgnite(B, u, f); damage(B, u, f, u.atk * 1.3, false); if (f.alive && !f.big) { const dx = f.x - c.x, dy = f.y - c.y, L = Math.hypot(dx, dy) || 1; f.x = Math.max(6, Math.min(B.W - 6, f.x + (dx / L) * 10)); f.y = Math.max(3, Math.min(B.H - 3, f.y + (dy / L) * 6)); } }
     ev(B, { t: 'boom', x: c.x, y: c.y, r: 22, team: u.team });
     return { k: 'bomb', name: '큰 폭탄', x: u.x, y: u.y, tx: c.x, ty: c.y, r: 22, cd: 8 };
   },
@@ -14009,7 +14037,7 @@ function comboOnAttack(B, u, tg) {
     if (u.comboN % F.every) return;
     const x = tg.x, y = tg.y;
     ev(B, { t: 'boom', x, y, r: F.r, team: u.team, combo: c });
-    for (const o of foesOf(B, u)) if (Math.hypot(o.x - x, o.y - y) <= F.r + o.rad) damage(B, u, o, u.atk * F.mul, false);
+    for (const o of foesOf(B, u)) if (Math.hypot(o.x - x, o.y - y) <= F.r + o.rad) { applyIgnite(B, u, o); damage(B, u, o, u.atk * F.mul, false); }
     ev(B, { t: 'combo', combo: c, name: '화약 폭발', id: u.uid, team: u.team, x: u.x, y: u.y, tx: x, ty: y, r: F.r });
   }
 }
@@ -14432,7 +14460,7 @@ function stepBattle(B, dt) {
     else {
       const R = p.r || p.src.aoe;   // 11/29 각성 포격(p.tier)은 저마다 반경
       ev(B, { t: 'boom', x: p.tx, y: p.ty, r: R, team: p.src.team, type: p.src.type, tier: p.tier || 0 });
-      for (const o of B.units) if (o.alive && o.team !== p.src.team && Math.hypot(o.x - p.tx, o.y - p.ty) <= R + o.rad) damage(B, p.src, o, p.src.atk * (p.mul || 1), false);
+      for (const o of B.units) if (o.alive && o.team !== p.src.team && Math.hypot(o.x - p.tx, o.y - p.ty) <= R + o.rad) { if (p.src.team === 0) applyIgnite(B, p.src, o); damage(B, p.src, o, p.src.atk * (p.mul || 1), false); }
     }
   }
   const us = B.units;
@@ -16055,7 +16083,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205r';
+const GAME_VER = 'v2.1205s';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16660,8 +16688,12 @@ function fixMarieEvoSkin(cv) {
   return cv;
 }
 for (const id of Object.keys(IMG)) if (id.startsWith('evo_cut_a6')) fixMarieEvoSkin(IMG[id]);
-// 12/05 왼쪽을 보고 저장된 미니보스·심연보스 4종은 IMG/HI 로드 시 1회 좌우 반전해 오른쪽 기준으로 통일 (전투 flip=true 시 아군 쪽 왼쪽을 정확히 바라봄!)
-const FLIP_BASE_LEFT = ['f_mini_gold', 'f_mini_scribe', 'f_mini_wreck', 'f_abyss'];
+// 12/05 왼쪽을 보고 저장된 미니보스·보스들은 IMG/HI 로드 시 1회 좌우 반전해 오른쪽 기준으로 통일 (전투 flip=true 시 아군 쪽 왼쪽을 정확히 바라봄!)
+const FLIP_BASE_LEFT = [
+  'f_mini_gold', 'f_mini_scribe', 'f_mini_wreck', 'f_abyss',
+  'f_mini_blood', 'f_mini_fog', 'f_mini_coral', 'f_mini_storm', 'f_mini_bones', 'f_mini_kraken',
+  'f_boss_bones', 'f_boss_wreck',
+];
 const needsBaseFlip = (id) => !!id && FLIP_BASE_LEFT.some((p) => id === p || id.startsWith(p + '@'));
 function flipCanvasH(cv) {
   if (!cv) return cv;
@@ -16791,8 +16823,8 @@ const FOE_TINT = {
   rival_blade: ['u_fencer', '#7a1f5a', 0.42],   // 11/29 타락한 라이벌: 검객 전 동작에 붉은·보라 저주 색
   rival_gun: ['u_buckshot', '#7a1f5a', 0.42],   // 11/29 타락한 라이벌: 산탄수 전 동작에 붉은·보라 저주 색
 };
-// 12/05 미니보스·보스 원본(f_mini_gold·scribe·wreck·f_abyss 등)에 걷기+공격 프레임을 색조 복제 전에 먼저 생성해 모든 바다 변형도 상속!
-for (const id of ['f_mini_gold', 'f_mini_scribe', 'f_mini_wreck', 'f_abyss', 'f_boss', 'f_mate']) ensureWalkFrames(id);
+// 12/05 선명한 도트 미니보스·보스 원본에 걷기+공격 프레임을 색조 복제 전에 먼저 보강
+for (const id of ['f_mini_blood', 'f_mini_fog', 'f_mini_coral', 'f_mini_storm', 'f_mini_bones', 'f_mini_kraken', 'f_boss_bones', 'f_boss_wreck', 'f_boss', 'f_mate']) ensureWalkFrames(id);
 for (const k in FOE_TINT) { if (ARTS['f_' + k]) continue; const [b, col, a, al] = FOE_TINT[k]; if (IMG[b]) tintAllFrames('f_' + k, b, col, a, al); }
 // 12/01 9개 바다 배경별 보스·미니보스 1:1 외형 매칭 (전용 그림이 있으면 원색 유지, 나머지는 바다 색조 변형 생성)
 const BOSS_TINT = {
@@ -16903,29 +16935,30 @@ for (const id of Object.keys(IMG)) {
   for (const id in EMBLEMS) { IMG[id] = drawRows(EMBLEMS[id]); IMGW[id] = drawRows(EMBLEMS[id], null, true); }
 })();
 const MINI_SPR = {
-  bay: 'f_mini_gold', fog: 'f_mini_scribe', coral: 'f_mini_gold', storm: 'f_mini_wreck',
-  wreck: 'f_mini_wreck', maw: 'f_mini_scribe', blood: 'f_mini_gold', bones: 'f_mini_wreck', kraken: 'f_mini_scribe', throne: 'f_mini_scribe',
+  // 12/05 흐릿한 옛 회화체(f_mini_gold·scribe·wreck) 제거 → 선명한 1px 외곽선 13프레임 전용 도트 미니보스 6종으로 전 바다 통일
+  bay: 'f_mini_blood', fog: 'f_mini_fog', coral: 'f_mini_coral', storm: 'f_mini_storm',
+  wreck: 'f_mini_bones', maw: 'f_mini_kraken', blood: 'f_mini_blood', bones: 'f_mini_bones', kraken: 'f_mini_kraken', throne: 'f_mini_kraken',
 };
 const BOSS_SPR_BY_SEA = {
+  // 12/05 흐릿한 f_abyss 대신 선명한 도트 보스(f_boss_bones · f_boss) 배치
   bay: 'f_boss', fog: 'f_mate_fog', coral: 'f_boss_coral', storm: 'f_boss_storm',
-  wreck: 'f_boss_wreck', maw: 'f_abyss', blood: 'f_boss_coral', bones: 'f_boss_wreck', kraken: 'f_abyss', throne: 'f_abyss',
+  wreck: 'f_boss_wreck', maw: 'f_boss_bones', blood: 'f_boss_coral', bones: 'f_boss_bones', kraken: 'f_boss_bones', throne: 'f_boss',
 };
 function foeSpr(type) {
   const sea = run ? run.region : '';
   if (type === 'mate' || type === 'boss') {
     const bySea = BOSS_SPR_BY_SEA[sea];
     if (bySea && IMG[bySea]) return bySea;
-    if (sea === 'kraken' && IMG['f_abyss']) return 'f_abyss';
     if (IMG['f_boss_' + sea]) return 'f_boss_' + sea;
     if (IMG['f_mate_' + sea]) return 'f_mate_' + sea;
     return type === 'mate' ? 'f_mate' : 'f_boss';
   }
-  if (type === 'mini') {   // 12/01 9개 바다마다 배경에 맞춘 미니보스 그림
+  if (type === 'mini') {   // 12/05 바다별 선명한 13프레임 도트 미니보스
     const own = MINI_SPR[sea];
     if (own && IMG[own]) return own;
-    return IMG['f_mini_gold'] ? 'f_mini_gold' : (IMG['f_mini'] ? 'f_mini' : 'f_mate');
+    return IMG['f_mini_blood'] ? 'f_mini_blood' : 'f_mate';
   }
-  if (type === 'abyss') return IMG['f_abyss'] ? 'f_abyss' : 'f_boss';
+  if (type === 'abyss') return IMG['f_boss_bones'] ? 'f_boss_bones' : 'f_boss';
   const id = sprOf(type);
   return IMG[id] ? id : 'f_elite';
 }
@@ -19353,6 +19386,13 @@ function renderBattle(g, dt) {
     if (gearOn) { v.gTop = d.top; v.gH = d.h; drawEvoGear(g, u, x, v.py, d.top, d.h, v.face < 0 ? -1 : 1, nowT, 'front'); }   // 11/29 단계별 외형 (앞)
     if (u.team === 0 && (u.grade || u.shiny || u.hero)) drawGradeAura(g, u, x, v.py, d.top, nowT, 'front');
     if (u.team === 1) { v.gTop = d.top; v.gH = d.h; drawFoeTierGear(g, u, x, v.py, d.top, d.h, v.face < 0 ? -1 : 1, nowT, 'front'); }
+    // 12/05 화약 점화(igniteT > B.t): 주황·노랑 도화선 불티가 톡톡 튀어 연쇄 폭발 예정 적을 한눈에 표시
+    if (B && u.alive && u.team === 1 && u.igniteT > B.t) {
+      const sp = Math.floor(nowT * 10 + u.uid) % 3;
+      const sx = Math.round(x + (sp - 1) * 4), sy = Math.round(d.top + 3 - ((nowT * 14 + u.uid * 3) % 7));
+      g.fillStyle = '#ff6a2a'; g.fillRect(sx - 1, sy, 3, 2);
+      g.fillStyle = '#ffe66b'; g.fillRect(sx, sy - 1, 1, 2);
+    }
     // 12/05 그물 해골에 묶인 상태(bindT > 0)를 굵고 또렷한 흰 밧줄 그물로 표시 (가만히 멈춘 버그로 오해 방지)
     if (u.bindT > 0) {
       g.save();
@@ -21278,8 +21318,15 @@ function onBattleEvent(e) {
     case 'boom': {
       addFx('impacts/crit-hit', e.x, e.y, { height: 10, life: 0.2 });
       if (e.team === 1) { MVFX.play('meteor', e.x, e.y, { scale: 0.8, speed: 1.35, gap: 150 }); }   // 11/29 해골 포탄 착탄
-      else MVFX.play('keg', e.x, e.y, { scale: 0.88, speed: 1.35, gap: 150 });
-      puff(e.x, e.y, 4, '#ffb04a');
+      else MVFX.play('keg', e.x, e.y, { scale: e.chain ? 1.05 : 0.88, speed: 1.35, gap: 120 });
+      puff(e.x, e.y, e.chain ? 7 : 4, e.chain >= 2 ? '#ffe066' : '#ffb04a');
+      if (e.chain) {
+        cleaves.push({ x: e.x, y: e.y, r: e.r || 28, t: 0, wave: 1, col: e.chain >= 2 ? '#ffe066' : '#ff9a3a' });
+        if (!params.auto && flyLayer.childElementCount < 8 && nowT - (B._chainLblT || -9) > 0.35) {
+          B._chainLblT = nowT;
+          skillLabel(e.chain >= 2 ? '💥 2연쇄 폭발!' : '💥 연쇄 폭발!', fieldStage(e.x, e.y, 28), e.chain >= 2 ? '#ffe066' : '#ff9a3a');
+        }
+      }
       sfxC('boom', 'bigHit', 80);
       break;
     }
@@ -22311,7 +22358,7 @@ const COMBO_SYM_LABEL = {
   fencer: '🤺결투', buckshot: '💥산탄', coral: '🪸산호', rope: '🪢밧줄', surg: '✚외과', bard: '🎵류트', alch: '🔥연금', lookout: '🔭망대',
 };
 const COMBO_HOOK = {
-  bayonet: '빈사 적 2연사', powder: '2타마다 광역폭발', cannoneer: '3타마다 관통2발', harpoon: '적중 그물속박',
+  bayonet: '빈사 적 2연사', powder: '2타마다 점화·연쇄폭발', cannoneer: '3타마다 관통2발', harpoon: '적중 그물속박',
   wall: '피격 그물반격', thief: '처치 판돈강탈', wraith: '처치 흡혈부활', witch: '치유+공격버프',
 };
 function comboHookOf(id, C) {
@@ -22809,7 +22856,7 @@ const SCENES = {
   ],
   // 바다마다 a_ 도착(첫 밤) · m_ 단서(미니보스 밤) · b_ 보스 전(왜 싸우는지) · c_ 보스 후(얻은 것과 다음 떡밥)
   a_bay: [['u_nav', 'nav', '수금원들이 몰려와요. 이 만의 수금원들은 전부 우리 항구 사람이었어요. 떼로 오니 한꺼번에 쓸어 버려야 해요.']],
-  m_bay: [['f_mini_gold', '금니 수금 대장', '네 선원 이름도 여기 있다. 이자가 밀리면 오늘 밤 하나씩 지운다.']],
+  m_bay: [['f_mini_blood', '금니 수금 대장', '네 선원 이름도 여기 있다. 이자가 밀리면 오늘 밤 하나씩 지운다.']],
   b_bay: [
     ['f_mate_bay', '수금원 두목', '이 만 사람들의 장부 첫 장은 내 손에 있다. 이자는 오늘 밤까지다. 못 내면 뼈로 받아 가지.'],
     ['lever', '', '저 장을 빼앗아야 이 항구를 떠날 수 있다.'],
@@ -22852,7 +22899,7 @@ const SCENES = {
     ['lever', '', '수백 척의 배가 가라앉은 묘지. 돛대들이 묘비처럼 물 위에 서 있다.'],
     ['u_gun', 'gun', '가라앉은 배에도 총잡이는 남아 있군. 결투라면 지지 않아.'],
   ],
-  m_wreck: [['f_mini_wreck', '', '난파 포수장의 배 옆구리에 왕관 문장이 새겨져 있다. 아르덴 왕실의 문장이다.']],
+  m_wreck: [['f_mini_bones', '', '난파 포수장의 배 옆구리에 왕관 문장이 새겨져 있다. 아르덴 왕실의 문장이다.']],
   b_wreck: [
     ['f_boss_wreck', '쌍둥이 유령선장', '우리는 빚쟁이의 첫 선원. 소용돌이의 문은 우리가 지킨다.'],
     ['f_boss_wreck', '쌍둥이 유령선장', '…그런데 선장, 그 얼굴. 우리는 너를 안다.'],
