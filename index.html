@@ -10272,12 +10272,23 @@ return { PAL, S, INFO, DIGITS };
   /* 바다마다 [테마 A, 테마 B] — 이야기에 맞춰: 해골 만=적 해적선·짐칸, 안개=묘지섬·동굴, 산호=가라앉은 왕국·심해,
      폭풍=소용돌이·적 해적선, 유령선 묘지=짐칸·묘지섬, 빚쟁이 소용돌이=소용돌이·고래 뱃속, 핏빛=화산·적 해적선, 고래뼈=고래 뱃속·얼음, 크라켄=심해·가라앉은 왕국 */
   const SEA = {
-    bay: ['boarding', 'hold'], fog: ['graveyard', 'cave'], coral: ['sunken', 'abyss'], storm: ['vortex', 'boarding'], wreck: ['hold', 'graveyard'],
-    maw: ['vortex', 'whale'], blood: ['volcano', 'boarding'], bones: ['whale', 'ice'], kraken: ['abyss', 'sunken'],
+    // 12/05 1막(bay)은 클래식 나무 부두 유지, 2막(밤 11)~10막(밤 91)은 막마다 고유 테마 바닥·배경·분위기 입자 100% 구분!
+    bay: null,
+    fog: ['graveyard', 'graveyard'],
+    coral: ['sunken', 'sunken'],
+    storm: ['vortex', 'vortex'],
+    wreck: ['hold', 'hold'],
+    maw: ['whale', 'whale'],
+    blood: ['volcano', 'volcano'],
+    bones: ['ice', 'ice'],
+    kraken: ['abyss', 'abyss'],
+    throne: ['cave', 'cave'],
   };
-  // 12/04 방향성 개편: 막별 배경 통일 (1막=해골 만, 2막=선택 바다, 3막=선택 바다 — 2~3판마다 배경 강제 교체 제거)
-  const NIGHT = {};
-  let on = false; try { on = localStorage.getItem('skull-lever-v2-theme') === '1'; } catch (e) { /* 무시 */ }
+  const NIGHT = {
+    1: [0, 'stage_a'], 2: [0, 'stage_a'], 3: [0, 'stage_a'], 4: [0, 'stage_a'], 5: [0, 'stage_a'],
+    6: [1, 'stage_b'], 7: [1, 'stage_b'], 8: [1, 'stage_b'], 9: [1, 'stage_b'], 10: [1, 'stage_b'],
+  };
+  let on = true; try { on = localStorage.getItem('skull-lever-v2-theme') !== '0'; } catch (e) { /* 무시 */ }
   const IMG = {};
   const img = (k, src) => { if (!src) return null; if (IMG[k]) return IMG[k]; const im = new Image(); im.onload = () => { for (const c in cache) delete cache[c]; }; im.src = src; return (IMG[k] = im); };
   const ok = (im) => im && im.complete && im.naturalWidth;
@@ -10548,7 +10559,7 @@ const COMBOS = {
     ab: { hpMul: 1.4, atkMul: 1.3, cleave: 16 }, cmk: { can: 4 } },
   harpoon: { pair: ['net', 'gun'], base: 'gun', name: '작살 포수', d: '· 작살이 적을 꿰뚫는다\n· 맞은 자리 주변 적을 그물로 2초 묶는다 (공격 40% 느려짐)\n· 공격 +50% · 관통탄 II, 그물 III',
     ab: { atkMul: 1.5, rangeAdd: 20 }, cmk: { gun: 2, net: 3 } },
-  witch: { pair: ['cook', 'curse'], base: 'cook', name: '마녀 요리사', d: '· 저주 수프로 다친 동료 3명 치유 + 3초간 공격 +18%\n· 전투 중 1회, 쓰러진 아군을 체력 50%로 즉시 부활!\n· 우리 편 공격 +12% · 치유 속도 +15%',
+  witch: { pair: ['cook', 'curse'], base: 'cook', name: '마녀 요리사', d: '· 저주 수프로 다친 동료 3명 치유 + 3초간 공격 +18%\n· 전투 중 1회, 쓰러진 아군(전열 포함)을 체력 50%로 즉시 부활!\n· 우리 편 공격 +12% · 치유 속도 +15%',
     ab: { healN: 3, aura: 0.12, cdMul: 0.85, fieldRevive: 0.5 }, cmk: { cook: 5 } },
   thief: { pair: ['monk', 'nav'], base: 'monk', name: '보물 도둑', d: '· 적 뒷줄로 뛰어든다\n· 적을 쓰러뜨릴 때마다 판돈 +8 강탈\n· 공격 +30% · 지도 V, 원숭이 II',
     ab: { atkMul: 1.3 }, cmk: { nav: 5, monk: 2 } },
@@ -10609,6 +10620,23 @@ const COMBOS = {
     ab: { song: 0.06, auraSpd: 0.14, potExtra: 0.15 }, cmk: { monk: 3 } },
   powder_store: { pair: ['alch', 'can'], base: 'alch', name: '불꽃 화약고', d: '· 동료 무기에 더 센 불 기름을 바른다\n· 자기 탄이 폭발 + 화약 점화(사망 시 연쇄 폭발)\n· 공격 +30% · 화약 III',
     ab: { fireCoat: 1.0, splash: 8, atkMul: 1.3 }, cmk: { can: 3 } },
+  // 12/05 스테이지 간 교차 시너지 조합 8종 (1막 주력 선원 ↔ 2~5막 신규 해역 선원 합체 연결!)
+  blade_dancer: { pair: ['cut', 'bard'], base: 'cut', name: '칼춤 지휘관', d: '· 검격과 선율로 아군 전체 공격 속도 +14%\n· 옆의 적까지 함께 벤다 · 공격 +36%\n· 쌍칼 III 타고남',
+    ab: { atkMul: 1.36, cleave: 14, auraSpd: 0.14 }, cmk: { cut: 3 } },
+  flame_blade: { pair: ['cut', 'alch'], base: 'cut', name: '화염 검사', d: '· 검격마다 적 화약 점화(사망 시 연쇄 폭발) + 화염 지속 피해\n· 주변 베기 · 공격 +38%\n· 쌍칼 III 타고남',
+    ab: { atkMul: 1.38, cleave: 14, fireCoat: 0.9 }, cmk: { cut: 3 } },
+  iron_medic: { pair: ['anc', 'surg'], base: 'anc', name: '강철 수호의', d: '· 3초마다 가장 다친 동료 2명 치유 + 아군 전체 받는 피해 -10%\n· 체력 +45% · 닻 III 타고남',
+    ab: { hpMul: 1.45, healer: 3.0, healN: 2, auraGuard: 0.10 }, cmk: { anc: 3 } },
+  coral_titan: { pair: ['anc', 'coral'], base: 'anc', name: '심해 산호 거인', d: '· 싸울수록 더 단단해진다 + 받는 피해 -24%\n· 넓은 닻 충격파 · 체력 +52% · 닻 IV',
+    ab: { hpMul: 1.52, guard: 0.24, growth: 0.12, cleave: 16 }, cmk: { anc: 4 } },
+  incendiary_gun: { pair: ['gun', 'alch'], base: 'gun', name: '소이탄 사수', d: '· 사격마다 범위 폭발 + 적 화약 점화(사망 시 연쇄 폭발)\n· 공격 +38% · 사거리 +20 · 관통탄 III',
+    ab: { atkMul: 1.38, splash: 14, rangeAdd: 20, fireCoat: 0.8 }, cmk: { gun: 3 } },
+  march_gunner: { pair: ['gun', 'bard'], base: 'gun', name: '행진곡 사수', d: '· 모든 아군 공격 +10% · 공격 속도 +12%\n· 관통 사격 · 공격 +32% · 관통탄 III',
+    ab: { atkMul: 1.32, aura: 0.10, auraSpd: 0.12 }, cmk: { gun: 3 } },
+  smoke_medic: { pair: ['can', 'surg'], base: 'can', name: '연막 의무포병', d: '· 폭발 포격(점화 연쇄) + 3.2초마다 다친 동료 2명 치유\n· 전투 중 1회 쓰러진 아군 체력 50%로 즉시 부활!\n· 화약 III 타고남',
+    ab: { atkMul: 1.28, healer: 3.2, healN: 2, fieldRevive: 0.5 }, cmk: { can: 3 } },
+  raider_anchor: { pair: ['anc', 'monk'], base: 'anc', name: '약탈 닻지기', d: '· 적 처치마다 판돈 +6 강탈 + 공격 속도 +22%\n· 체력 +38% · 닻 III, 원숭이 III',
+    ab: { hpMul: 1.38, atkMul: 1.25, loot: 6 }, cmk: { anc: 3, monk: 3 } },
 };
 const COMBO_LV = [EVO_LV[0], EVO_LV[0]];   // 11/29 구우 님 확정: 둘 다 Lv3 이상 + 특화(branch) 선택 완료 시에만 특수 조합 (Lv3 미만은 재료로 소비)
 /* 11/29 5축 개편: run을 주면 이미 보유한 특수 조합은 다시 만들 수 없다 (종류당 1명 고유 영웅) */
@@ -10971,21 +10999,44 @@ const MARKS = {
 };
 const markSlots = (level) => (level >= 5 ? 4 : level >= 3 ? 3 : 2);
 
-/* 12/04 선원 개인 장비 1칸 (탈부착 자유 · 상점 구매 · 중간/막 보스 확정 드롭) */
+/* 12/05 선원 개인 장비 3부위(무기·방어구·장신구) + 같은 장비 2개 합성(+1/+2강) + 금화 직접 강화 */
+const GEAR_SLOTS = ['weapon', 'armor', 'acc'];
+const GEAR_SLOT_NAME = { weapon: '무기', armor: '방어구', acc: '장신구' };
+const GEAR_SLOT_ICO = { weapon: '⚔', armor: '🛡', acc: '💍' };
 const GEAR = {
-  saber:     { name: '명검 커틀러스', ico: 'gear_saber',   text: '공격력 +22%', atk: 0.22 },
-  buckler:   { name: '강철 버클러',   ico: 'gear_buckler', text: '최대 체력 +28% · 받는 피해 -8%', hp: 0.28, guard: 0.08 },
-  pistol:    { name: '쌍열 권총',     ico: 'gear_pistol',  text: '공격 속도 +20%', spd: 0.20 },
-  scope:     { name: '황동 조준경',   ico: 'gear_scope',   text: '치명타 +15% · 공격력 +10%', crit: 0.15, atk: 0.10 },
-  vamp:      { name: '핏빛 반지',     ico: 'gear_vamp',    text: '피해 흡혈 10% · 최대 체력 +12%', leech: 0.10, hp: 0.12 },
-  talisman:  { name: '심연 부적',     ico: 'gear_talisman',text: '초당 체력 1.5% 재생 · 보스 피해 +18%', regen: 0.015, slayer: 0.18 },
-  keg:       { name: '소형 화약통',   ico: 'gear_keg',     text: '공격력 +15% · 범위 +8', atk: 0.15, aoe: 8, cleave: 8 },
-  compass_g: { name: '황금 나침반',   ico: 'gear_compass', text: '처치 판돈 +3 · 공격 속도 +12%', loot: 3, spd: 0.12 },
+  // ⚔ 무기 (weapon)
+  saber:     { slot: 'weapon', name: '명검 커틀러스', ico: 'gear_saber',   text: '공격력 +22%', atk: 0.22 },
+  pistol:    { slot: 'weapon', name: '쌍열 권총',     ico: 'gear_pistol',  text: '공격 속도 +22%', spd: 0.22 },
+  keg:       { slot: 'weapon', name: '소형 화약통',   ico: 'gear_keg',     text: '공격력 +15% · 범위 +10 · 화약 점화', atk: 0.15, aoe: 10, cleave: 8, ignite: 1 },
+  // 🛡 방어구 (armor)
+  buckler:   { slot: 'armor',  name: '강철 버클러',   ico: 'gear_buckler', text: '최대 체력 +30% · 받는 피해 -10%', hp: 0.30, guard: 0.10 },
+  coat:      { slot: 'armor',  name: '폭풍 해적 외투', ico: 'gear_coat',    text: '최대 체력 +22% · 초당 2.2% 재생', hp: 0.22, regen: 0.022 },
+  aegis:     { slot: 'armor',  name: '심연 판금 갑옷', ico: 'gear_aegis',   text: '받는 피해 -16% · 보스 피해 +14%', guard: 0.16, slayer: 0.14 },
+  // 💍 장신구 (acc)
+  scope:     { slot: 'acc',    name: '황동 조준경',   ico: 'gear_scope',   text: '치명타 +18% · 보스 피해 +18%', crit: 0.18, slayer: 0.18 },
+  vamp:      { slot: 'acc',    name: '핏빛 반지',     ico: 'gear_vamp',    text: '피해 흡혈 12% · 최대 체력 +12%', leech: 0.12, hp: 0.12 },
+  talisman:  { slot: 'acc',    name: '심연 부적',     ico: 'gear_talisman',text: '초당 체력 1.6% 재생 · 보스 피해 +20%', regen: 0.016, slayer: 0.20 },
+  compass_g: { slot: 'acc',    name: '황금 나침반',   ico: 'gear_compass', text: '처치 판돈 +4 · 공격 속도 +14%', loot: 4, spd: 0.14 },
 };
 const GEAR_KEYS = Object.keys(GEAR);
 const GEAR_MAX_LV = 3;
 const gearLv = (g) => Math.max(1, Math.min(GEAR_MAX_LV, (g && g.lv) || 1));
 const gearMul = (g) => (gearLv(g) === 3 ? 2.0 : gearLv(g) === 2 ? 1.5 : 1.0);
+const gearSlotOf = (g) => (g && GEAR[g.kind] && GEAR[g.kind].slot) || 'weapon';
+const gearUpgradeCost = (g) => (gearLv(g) === 1 ? 90 : gearLv(g) === 2 ? 180 : 0);
+function ensureGears(u) {
+  if (!u) return { weapon: null, armor: null, acc: null };
+  if (!u.gears) {
+    u.gears = { weapon: null, armor: null, acc: null };
+    if (u.gear && GEAR[u.gear.kind]) u.gears[gearSlotOf(u.gear)] = u.gear;
+  }
+  u.gear = u.gears.weapon || u.gears.armor || u.gears.acc || null;
+  return u.gears;
+}
+function crewGears(u) {
+  const gs = ensureGears(u);
+  return GEAR_SLOTS.map((s) => gs[s]).filter(Boolean);
+}
 function gearLabel(g) {
   const G = g && GEAR[g.kind];
   if (!G) return '';
@@ -11008,6 +11059,7 @@ function gearStatText(g) {
   if (G.slayer) p.push(`보스 +${Math.round(G.slayer * m * 100)}%`);
   if (G.aoe) p.push(`범위 +${Math.round(G.aoe * m)}`);
   if (G.loot) p.push(`판돈 +${Math.round(G.loot * m)}`);
+  if (G.ignite) p.push('화약 점화');
   return p.join(' · ') || G.text;
 }
 function scaledGear(g) {
@@ -11031,7 +11083,7 @@ function gearFusions(run) {
     if (!counts.has(key)) counts.set(key, { kind: g.kind, lv, items: [] });
     counts.get(key).items.push({ g, src });
   };
-  for (const u of (run.crew || [])) if (u.gear) add(u.gear, { crew: u });
+  for (const u of (run.crew || [])) for (const g of crewGears(u)) add(g, { crew: u, slot: gearSlotOf(g) });
   for (const g of (run.bag || [])) add(g, { bag: true });
   return [...counts.values()].filter((e) => e.items.length >= 2);
 }
@@ -11042,25 +11094,43 @@ function fuseGear(run, kind, lv) {
   const crew = run.crew || [];
   const bagIdx = [];
   for (let i = 0; i < bag.length; i++) if (bag[i].kind === kind && gearLv(bag[i]) === lv) bagIdx.push(i);
-  const eqCrew = crew.filter((u) => u.gear && u.gear.kind === kind && gearLv(u.gear) === lv);
+  const slot = GEAR[kind].slot || 'weapon';
+  const eqCrew = crew.filter((u) => { const g = ensureGears(u)[slot]; return g && g.kind === kind && gearLv(g) === lv; });
   if (bagIdx.length + eqCrew.length < 2) return { ok: false, reason: '같은 단계 장비가 2개 필요합니다' };
   let upgraded;
   if (eqCrew.length >= 1 && bagIdx.length >= 1) {
-    // 장착 중인 장비를 본체로, 가방의 같은 장비를 재료로 강화!
     bag.splice(bagIdx[0], 1);
-    eqCrew[0].gear.lv = lv + 1;
-    upgraded = eqCrew[0].gear;
+    eqCrew[0].gears[slot].lv = lv + 1;
+    upgraded = eqCrew[0].gears[slot];
+    ensureGears(eqCrew[0]);
   } else if (bagIdx.length >= 2) {
     bag.splice(bagIdx[1], 1);
     bag[bagIdx[0]].lv = lv + 1;
     upgraded = bag[bagIdx[0]];
   } else {
-    // 둘 다 장착 중: 앞 선원 장비를 강화, 뒤 선원 장비 소모
-    eqCrew[0].gear.lv = lv + 1;
-    eqCrew[1].gear = null;
-    upgraded = eqCrew[0].gear;
+    eqCrew[0].gears[slot].lv = lv + 1;
+    eqCrew[1].gears[slot] = null;
+    upgraded = eqCrew[0].gears[slot];
+    ensureGears(eqCrew[0]); ensureGears(eqCrew[1]);
   }
   return { ok: true, gear: upgraded };
+}
+function upgradeGearGold(run, gearId) {
+  let target = (run.bag || []).find((g) => g.id === gearId);
+  if (!target) {
+    for (const u of (run.crew || [])) {
+      const f = crewGears(u).find((g) => g.id === gearId);
+      if (f) { target = f; break; }
+    }
+  }
+  if (!target || !GEAR[target.kind]) return { ok: false, reason: '강화할 장비를 찾지 못했습니다' };
+  const lv = gearLv(target);
+  if (lv >= GEAR_MAX_LV) return { ok: false, reason: '이미 최대(+2강) 장비입니다' };
+  const cost = gearUpgradeCost(target);
+  if ((run.gold || 0) < cost) return { ok: false, reason: `금화 부족 (필요 ${cost}G)` };
+  run.gold -= cost;
+  target.lv = lv + 1;
+  return { ok: true, gear: target, cost };
 }
 function grantGear(run, kind) {
   run.bag = run.bag || [];
@@ -11074,19 +11144,26 @@ function equipGear(run, crewId, gearId) {
   const u = (run.crew || []).find((c) => c.id === crewId);
   const bi = run.bag.findIndex((g) => g.id === gearId);
   if (!u || bi < 0) return { ok: false, reason: '대상이나 장비가 없다' };
+  const gs = ensureGears(u);
   const g = run.bag.splice(bi, 1)[0];
-  if (u.gear) run.bag.push(u.gear);
-  u.gear = g;
-  return { ok: true, gear: g };
+  const slot = gearSlotOf(g);
+  if (gs[slot]) run.bag.push(gs[slot]);
+  gs[slot] = g;
+  ensureGears(u);
+  return { ok: true, gear: g, slot };
 }
-function unequipGear(run, crewId) {
+function unequipGear(run, crewId, slot) {
   run.bag = run.bag || [];
   const u = (run.crew || []).find((c) => c.id === crewId);
-  if (!u || !u.gear) return { ok: false, reason: '장착한 장비가 없다' };
-  const g = u.gear;
-  u.gear = null;
+  if (!u) return { ok: false, reason: '대상이 없다' };
+  const gs = ensureGears(u);
+  const s = slot || GEAR_SLOTS.find((k) => gs[k]);
+  if (!s || !gs[s]) return { ok: false, reason: '장착한 장비가 없다' };
+  const g = gs[s];
+  gs[s] = null;
+  ensureGears(u);
   run.bag.push(g);
-  return { ok: true, gear: g };
+  return { ok: true, gear: g, slot: s };
 }
 function salvageGear(run, gearId) {
   run.bag = run.bag || [];
@@ -11105,10 +11182,17 @@ function autoEquipGear(run) {
   const equipped = [];
   if (!run.bag.length) return equipped;
   const deployed = (run.crew || []).slice(0, capOf(run));
+  // 높은 강화 장비부터 빈 부위(무기·방어구·장신구)에 자동 장착!
+  run.bag.sort((a, b) => gearLv(b) - gearLv(a));
   for (const u of deployed) {
-    if (!u.gear && run.bag.length) {
-      const r = equipGear(run, u.id, run.bag[0].id);
-      if (r.ok) equipped.push({ crewId: u.id, gear: r.gear });
+    const gs = ensureGears(u);
+    for (const slot of GEAR_SLOTS) {
+      if (gs[slot]) continue;
+      const g = run.bag.find((x) => gearSlotOf(x) === slot);
+      if (g) {
+        const r = equipGear(run, u.id, g.id);
+        if (r.ok) equipped.push({ crewId: u.id, gear: r.gear, slot });
+      }
     }
   }
   return equipped;
@@ -11208,12 +11292,13 @@ function absorbIntoCombo(run, dup, host) {
   if (host.level >= CFG.maxLevel) host.xp = 0;
   host.star = starOf({ level: host.level });
   const gNotes = [];
-  if (dup.gear) {
-    const gn = (GEAR[dup.gear.kind] || {}).name || '장비';
-    if (!host.gear) { host.gear = dup.gear; gNotes.push(`장비 [${gn}] 계승`); }
-    else { (run.bag = run.bag || []).push(dup.gear); gNotes.push(`장비 [${gn}] 가방 회수`); }
-    dup.gear = null;
+  for (const dg of crewGears(dup)) {
+    const slot = gearSlotOf(dg), gn = (GEAR[dg.kind] || {}).name || '장비', hgs = ensureGears(host);
+    if (!hgs[slot]) { hgs[slot] = dg; gNotes.push(`장비 [${gn}] 계승`); }
+    else { (run.bag = run.bag || []).push(dg); gNotes.push(`장비 [${gn}] 가방 회수`); }
   }
+  dup.gears = { weapon: null, armor: null, acc: null }; dup.gear = null;
+  ensureGears(host);
   run.crew = run.crew.filter((u) => u !== dup);
   return { xp, level: host.level, up: host.level - lv0, star: host.star, starUp: host.star - star0, same: true, kind: 'star', notes: gNotes };
 }
@@ -11280,14 +11365,16 @@ function nightDraftChoices(run) {
   const makeGearCard = () => {
     const gk = pick(GEAR_KEYS);
     if (!gk) return null;
-    const G = GEAR[gk];
-    const bare = dep.find((u) => !u.gear);
+    const G = GEAR[gk], slot = G.slot || 'weapon';
+    const bare = dep.find((u) => !ensureGears(u)[slot]);
+    const hasSameLv1 = (run.bag || []).some((g) => g.kind === gk && gearLv(g) === 1) || allCrew.some((u) => crewGears(u).some((g) => g.kind === gk && gearLv(g) === 1));
     return {
       key: 'gear:' + gk,
-      kind: 'gear', rarity: 'rare', tag: '🗡 장착 장비 (아이템)',
+      kind: 'gear', rarity: hasSameLv1 ? 'legend' : 'rare',
+      tag: `${GEAR_SLOT_ICO[slot]} ${GEAR_SLOT_NAME[slot]} 장비${hasSameLv1 ? ' · ⚡합성 가능!' : ''}`,
       ico: G.ico,
       name: G.name,
-      text: `${G.text}${bare ? ` · ${(evoOf(bare) || CREW[bare.type]).name} 자동 장착` : ' · 가방 보관'}`,
+      text: `${G.text}${hasSameLv1 ? ' · 같은 장비와 +1강 합성 가능!' : bare ? ` · ${(evoOf(bare) || CREW[bare.type]).name} 자동 장착` : ' · 가방 보관'}`,
       gearKind: gk,
     };
   };
@@ -12972,12 +13059,15 @@ function merge(run, aId, bId, mode) {
   b.star = starOf({ level: b.level });   // v2: ★ (레벨 3 = ★2, 레벨 6 = ★3)
   { const a0 = run.crew.find((u) => u.id === aId);
     if (a0 && gradeRank(a0.grade) > gradeRank(b.grade)) { b.grade = a0.grade; b.shiny = true; if (GRADES[a0.grade].hero) b.hero = true; }
-    // 12/04+12/05 개인 장비 보호: 먹히는 선원이 장비를 끼고 있으면 받는 선원에게 자동 계승하거나 가방으로 안전 회수 + 알림
-    if (a0 && a0.gear) {
-      const gn = (GEAR[a0.gear.kind] || {}).name || '장비';
-      if (!b.gear) { b.gear = a0.gear; p.notes.push(`장비 [${gn}] 계승`); }
-      else { (run.bag = run.bag || []).push(a0.gear); p.notes.push(`장비 [${gn}] 가방 회수`); }
-      a0.gear = null;
+    // 12/05 개인 장비 3부위 보호: 먹히는 선원의 모든 장비 계승 또는 가방 회수
+    if (a0) {
+      for (const ag of crewGears(a0)) {
+        const slot = gearSlotOf(ag), gn = (GEAR[ag.kind] || {}).name || '장비', bgs = ensureGears(b);
+        if (!bgs[slot]) { bgs[slot] = ag; p.notes.push(`장비 [${gn}] 계승`); }
+        else { (run.bag = run.bag || []).push(ag); p.notes.push(`장비 [${gn}] 가방 회수`); }
+      }
+      a0.gears = { weapon: null, armor: null, acc: null }; a0.gear = null;
+      ensureGears(b);
     }
   }   // 12/01 색 등급은 높은 쪽이 남는다
   // 12/01 앞(출전) 선원을 뒤(대기) 선원에 합쳐도 결과 선원이 출전 자리를 지킨다
@@ -13033,7 +13123,7 @@ function autoMergeOnce(run, force) {
   return { a, b, p };
 }
 /* 9.8: 최고 레벨이라 합칠 곳이 없는 넘친 선원은 은퇴 — 레벨만큼 금화를 받는다 */
-function retire(run, a) { const g = 4 + a.level * 2; if (a && a.gear) { (run.bag = run.bag || []).push(a.gear); a.gear = null; } run.crew = run.crew.filter((u) => u !== a); run.gold = (run.gold || 0) + g; return g; }
+function retire(run, a) { const g = 4 + a.level * 2; if (a) { for (const ag of crewGears(a)) (run.bag = run.bag || []).push(ag); a.gears = { weapon: null, armor: null, acc: null }; a.gear = null; } run.crew = run.crew.filter((u) => u !== a); run.gold = (run.gold || 0) + g; return g; }
 function autoMerge(run, force = true) { const out = []; while (run.crew.length > capOf(run)) { const m = autoMergeOnce(run, force); if (!m || !m.a) break; out.push(m); } if (run.opts && run.opts.autoBranch !== false) autoBranch(run); return out; }
 
 /* ---------- 능력치 ---------- */
@@ -13221,15 +13311,27 @@ function crewStats(run, u) {
       const ex = Math.min(3, mkCnt - 1);
       tac.atk += 0.08 * ex; s.cd /= 1 + 0.05 * ex;
     }
-    // 12/04+12/05 개인 장비 1칸 보너스 (장비 합성 강화 +1=×1.5 / +2=×2.0 반영)
-    const gd = scaledGear(u.gear);
-    if (gd) {
-      if (gd.atk) tac.atk += gd.atk;
-      if (gd.hp) tac.hp += gd.hp;
-      if (gd.spd) s.cd /= 1 + gd.spd;
-      if (gd.aoe && s.aoe > 0) s.aoe += gd.aoe;
-      if (gd.cleave && s.kind === 'melee') s.cleave = Math.max(s.cleave, 12) + gd.cleave;
-      s.gear = gd;
+    // 12/05 개인 장비 3부위(무기·방어구·장신구) 합산 보너스 (장비 합성/강화 +1=×1.5 / +2=×2.0 반영)
+    const gsList = crewGears(u).map(scaledGear).filter(Boolean);
+    if (gsList.length) {
+      let spdSum = 0;
+      const mergedG = { crit: 0, leech: 0, guard: 0, regen: 0, loot: 0, slayer: 0, ignite: 0 };
+      for (const gd of gsList) {
+        if (gd.atk) tac.atk += gd.atk;
+        if (gd.hp) tac.hp += gd.hp;
+        if (gd.spd) spdSum += gd.spd;
+        if (gd.aoe && s.aoe > 0) s.aoe += gd.aoe;
+        if (gd.cleave && s.kind === 'melee') s.cleave = Math.max(s.cleave, 12) + gd.cleave;
+        if (gd.crit) mergedG.crit += gd.crit;
+        if (gd.leech) mergedG.leech += gd.leech;
+        if (gd.guard) mergedG.guard += gd.guard;
+        if (gd.regen) mergedG.regen += gd.regen;
+        if (gd.loot) mergedG.loot += gd.loot;
+        if (gd.slayer) mergedG.slayer += gd.slayer;
+        if (gd.ignite) mergedG.ignite = 1;
+      }
+      if (spdSum) s.cd /= 1 + spdSum;
+      s.gear = mergedG;
     }
   }
   s.atk *= (1 + tac.atk) * syn.atk;
@@ -13496,6 +13598,7 @@ function mkUnit(B, team, type, s, x, y, extra) {
     if (gd.regen) u.regen = (u.regen || 0) + gd.regen;
     if (gd.loot) u.loot = (u.loot || 0) + gd.loot;
     if (gd.slayer) u.slayer = (u.slayer || 0) + gd.slayer;
+    if (gd.ignite) u.gearIgnite = 1;
   }
   return u;
 }
@@ -14085,9 +14188,11 @@ function attack(B, u, tg) {
       const ck = ms.spinAoe && !u.cleave ? 0.55 : u.team === 0 ? 0.75 : (u.big === 2 || u.type === 'mate') ? 0.42 : 0.6;
       ev(B, { t: 'cleave', x: ms.spinAoe ? u.x : tg.x, y: ms.spinAoe ? u.y : tg.y, r: cleaveR, wave: u.wave, id: u.uid, team: u.team, big: u.big || 0, type: u.type });
       const cx = ms.spinAoe ? u.x : tg.x, cy = ms.spinAoe ? u.y : tg.y;
-      for (const o of B.units) if (o.alive && !o.reserve && o.team !== u.team && o !== tg && Math.hypot(o.x - cx, o.y - cy) <= cleaveR) { damage(B, u, o, u.atk * ck, true); }
+      const meleeIgnite = u.team === 0 && (u.gearIgnite || u.combo === 'flame_blade');
+      for (const o of B.units) if (o.alive && !o.reserve && o.team !== u.team && o !== tg && Math.hypot(o.x - cx, o.y - cy) <= cleaveR) { if (meleeIgnite) applyIgnite(B, u, o); damage(B, u, o, u.atk * ck, true); }
     }
     const cm = (charging ? u.charge : 1) * atkMul; u.charged = true;   // 돌격병: 첫 타격만 세다
+    if (u.team === 0 && (u.gearIgnite || u.combo === 'flame_blade')) applyIgnite(B, u, tg);
     // 12/01 구우 님: 칼 궤적이 두 번(쌍둥이·쌍검 마리 휘두르기 갈래)이면 피해도 두 번 (합계는 그대로: 절반 + 0.11초 뒤 절반)
     if (u.team === 0 && (u.type === 'twin' || (u.type === 'cut' && u.cleave))) {
       damage(B, u, tg, u.atk * cm * 0.5, true);
@@ -14594,7 +14699,7 @@ function stepBattle(B, dt) {
       const pierce = p.pierce != null ? p.pierce : p.src.pierce, pm = p.mul || 1;   // 11/29 조합 탄(p.combo)은 저마다 관통 수·배율
       if (p.tg.alive || pierce) {
         const tx = p.tg.x, ty = p.tg.y;
-        const isIgniteShot = p.src.team === 0 && (p.src.combo === 'grapeshot' || p.src.combo === 'blast_harpoon' || p.src.combo === 'powder_store');
+        const isIgniteShot = p.src.team === 0 && (p.src.gearIgnite || p.src.combo === 'grapeshot' || p.src.combo === 'blast_harpoon' || p.src.combo === 'powder_store' || p.src.combo === 'incendiary_gun');
         if (p.tg.alive) { if (isIgniteShot) applyIgnite(B, p.src, p.tg); damage(B, p.src, p.tg, p.src.atk * pm, false); if (!p.combo && !p.tier) { markHit(B, p.src, p.tg, p.x0, p.y0); if (p.src.combo) comboOnShotHit(B, p.src, p.tg); } }   // 11/29 각성 탄(p.tier)도 문신·조합 효과는 다시 걸지 않는다
         if (pierce) {
           const dx = tx - p.x0, dy = ty - p.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, hits = [];
@@ -15915,7 +16020,7 @@ return {
   RNG, RNG_STREAMS, createRngStreams, rngStatesOf, restoreRngStreams, hashStr, vfxRand, useVfx, streamRand, BAL, pityP, CFG, CREW,
   angerStage, angerOf, angerFx, ANGER_SOFT, NIGHT_CURSES, killCap, starOf, threatsOf, dangerSignal, powerRatio, THREATS,
   generateSeaMap, seaMapViolations, forgeFreePath, MAP_FLOORS, mapChoices, takeMapNode, mapSafe, forgeRemoveSym, forgeUpgradeSym, canUpgradeSym, forgeUpgradeGain, forgeMultCell, forgeCost, forgeLive, coinMulOf,
-  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, gearLv, gearMul, gearLabel, gearStatText, gearFusions, fuseGear, salvageGear, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
+  TRAIN_MAX_SKILL, trainCost, trainCrew, switchCrewBranch, upgradeCrewSkill, GEAR, GEAR_SLOTS, GEAR_SLOT_NAME, GEAR_SLOT_ICO, ensureGears, crewGears, gearSlotOf, gearUpgradeCost, upgradeGearGold, gearLv, gearMul, gearLabel, gearStatText, gearFusions, fuseGear, salvageGear, grantGear, equipGear, unequipGear, autoEquipGear, swapCrewSlots, setAbsorbTarget, absorbTargetOf, autoAbsorbOverflow, DRAFT_REROLL_BASE, DRAFT_EXTRA_COST, draftRerollCost, draftExtraCost, nightDraftChoices, applyNightDraft, FOES, TRAITS, TIER, MARKS, markSlots, RELICS, LINES, UNIT_SYMS, SYM_NAME, pickSyms,
   REST_HP, restLeft, SALVO,
   newRun, startWave, nextWave, skullP, nextSkullP, trophyXp, symWeights, dryLevel, pull, bigPull, bigPullsLeft, spinCap, nudge, pullCost, dropAnchor, makeOrders, chooseOrder, orderText, orderRewardText, DEVICES, deviceOffer, takeDevice, useDevice, nudgeValue, lineResult,
   mergePreview, merge, mergeOrder, xpWorth, mergeModes, canInherit, canBoost, inheritName, inheritText, BOOST_STEP, autoMerge, autoMergeOnce, retire, traitSlots, xpNeed, capOf, has, canSail,
@@ -16252,7 +16357,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205ad';
+const GAME_VER = 'v2.1205ae';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -16852,6 +16957,14 @@ const GEAR_PIXEL_ICONS = {
     '.....0000.....','....010010....','...00111100...','..0113333110..','.013334433310.',
     '.013334433310.','.013331133310.','.013335533310.','.013335533310.','..0113333110..',
     '...00122100...','.....0000.....','..............','..............' ] },
+  gear_coat: { pal: ['#17121f','#2b4c7e','#1b3154','#f5c542','#8bb8e8'], rows: [
+    '...000..000...','..0333003330..','.011433334110.','01111033011110','01211033011210',
+    '02211011011220','.001103301100.','..0110110110..','..0120110210..','..0120110210..',
+    '.01220..02210.','.02220..02220.','..000....000..','..............' ] },
+  gear_aegis: { pal: ['#17121f','#cbd8e6','#7c90a8','#46566b','#52e0c4'], rows: [
+    '..000....000..','.011100001110.','01121111112110','02211044011220','.001244442100.',
+    '..0122442210..','..0122222210..','..0123333210..','..0223333220..','..0233003320..',
+    '...03300330...','....00..00....','..............','..............' ] },
 };
 for (const [gid, art] of Object.entries(GEAR_PIXEL_ICONS)) { IMG[gid] = drawArt(art); IMGW[gid] = drawArt(art, true); }
 // 12/05 패시브 유물(보물) 22종 전용 14x14 픽셀 아이콘 ('= 0 +1' 기호 배지·화살표 대용품 전면 교체)
@@ -18160,73 +18273,22 @@ const foeScale = (u) => {
   return big === 2 ? 1.12 : (big === 1 && isMiniBossUnit(u)) ? 1.07 : 1;
 };
 function drawFoeTierGear(g, u, x, py, top, h, face, now, layer) {
-  if (!u || u.horde) return;
+  // 12/05 적·보스 머리 위/몸 위 코드 장식(깃발·반짝이·불티) 전면 제거 → 발밑 바닥 링만 깔끔하게 유지
+  if (layer !== 'back' || !u || u.horde) return;
   const big = u.big != null ? u.big : (SL.FOES[u.type] && SL.FOES[u.type].big) || 0;
   const mini = big === 1 && isMiniBossUnit(u), boss = big === 2, em = u.eMod;
-  const sea = (B && B.region) || (run && SL.regionOf(run).id) || 'bay';
-  const wave = (B && B.wave) || (run && run.wave) || 1;
-  const actCol = SEA_FOE_COL[sea] || '#e0524a';
-  if (!boss && !mini && !em && big < 1 && wave < 11) return;
-  const cx = Math.round(x), fy = Math.round(FLOOR + py), f = face < 0 ? -1 : 1;
+  if (!boss && !mini && !em && big < 1) return;
+  const cx = Math.round(x), fy = Math.round(FLOOR + py);
   g.save();
-  if (layer === 'back') {
-    if (boss) {   // 막 보스: 이중 회전 붉은·황금 문양 링
-      g.strokeStyle = '#ff4b3e'; g.lineWidth = 1.4; g.globalAlpha = 0.55 + 0.25 * Math.sin(now * 4);
-      g.beginPath(); g.ellipse(cx, fy, 15, 4.8, 0, 0, Math.PI * 2); g.stroke();
-      for (let i = 0; i < 8; i++) {
-        const a = -now * 1.8 + (i / 8) * Math.PI * 2;
-        g.globalAlpha = 0.85; g.fillStyle = i % 2 ? '#ffd26b' : '#ff4b3e';
-        g.fillRect(Math.round(cx + Math.cos(a) * 15), Math.round(fy + Math.sin(a) * 4.8), 2, 1);
-      }
-    } else if (mini) {   // 5밤·15밤 중간보스: 금니·적동 위협 링
-      g.strokeStyle = '#e59a32'; g.lineWidth = 1.2; g.globalAlpha = 0.58 + 0.22 * Math.sin(now * 4.5);
-      g.beginPath(); g.ellipse(cx, fy, 12.5, 4.0, 0, 0, Math.PI * 2); g.stroke();
-      for (let i = 0; i < 6; i++) {
-        const a = now * 2.1 + (i / 6) * Math.PI * 2;
-        g.globalAlpha = 0.8; g.fillStyle = i % 2 ? '#ffe082' : '#d63e34';
-        g.fillRect(Math.round(cx + Math.cos(a) * 12.5), Math.round(fy + Math.sin(a) * 4.0), 1, 1);
-      }
-    } else if (em === 'iron') {
-      g.strokeStyle = '#cfd8e4'; g.lineWidth = 1.2; g.globalAlpha = 0.65;
-      g.beginPath(); g.ellipse(cx, fy, 10, 3.2, 0, 0, Math.PI * 2); g.stroke();
-    } else if (em === 'rally' && top != null) {   // 지휘 대장: 등 뒤 붉은 깃발
-      const px = cx - f * 6, py0 = Math.round(top - 4);
-      g.globalAlpha = 0.95; g.fillStyle = '#3b2416'; g.fillRect(px, py0, 1, Math.round(h * 0.65) + 4);
-      const waveOff = Math.round(Math.sin(now * 8) * 1.2);
-      g.fillStyle = '#c92a2a'; g.fillRect(f > 0 ? px - 6 : px + 1, py0 + 1, 6, 4);
-      g.fillStyle = '#ffd24a'; g.fillRect(f > 0 ? px - 5 : px + 2, py0 + 2 + waveOff * 0.3, 4, 1);
-    } else if (big >= 1 || wave >= 21) {   // 2막 이후 강화 정예/일반 적: 바다 색 기운 점
-      g.strokeStyle = actCol; g.lineWidth = 0.85; g.globalAlpha = big >= 1 ? 0.52 : 0.28;
-      g.beginPath(); g.ellipse(cx, fy, big >= 1 ? 9.5 : 7, big >= 1 ? 3.1 : 2.3, 0, 0, Math.PI * 2); g.stroke();
-    }
-    g.restore();
-    return;
-  }
-  // front
-  if (boss && top != null) {   // 막 보스: 떠오르는 어둠/금빛 불티 + 왕관 뿔 섬광
-    for (let i = 0; i < 3; i++) {
-      const k = (now * 0.75 + i / 3) % 1;
-      g.globalAlpha = (1 - k) * 0.85; g.fillStyle = i % 2 ? '#ff5a3a' : '#ffd26b';
-      g.fillRect(Math.round(cx - 8 + i * 8 + Math.sin(now * 3 + i) * 2), Math.round(fy - 4 - k * (h + 6)), 1, 2);
-    }
-  } else if (mini && top != null) {
-    for (let i = 0; i < 2; i++) {
-      const k = (now * 0.85 + i * 0.5) % 1;
-      g.globalAlpha = (1 - k) * 0.8; g.fillStyle = i ? '#ffe082' : '#ff6a4a';
-      g.fillRect(Math.round(cx + (i ? 7 : -7)), Math.round(fy - 3 - k * (h * 0.85)), 1, 2);
-    }
-  } else if (em === 'mist') {
-    for (let i = 0; i < 2; i++) {
-      const k = (now * 0.7 + i * 0.5) % 1;
-      g.globalAlpha = (1 - k) * 0.65; g.fillStyle = '#c8f0ff';
-      g.fillRect(Math.round(cx - 5 + i * 10 + Math.sin(now * 4 + i) * 2), Math.round(fy - 2 - k * 10), 2, 1);
-    }
-  } else if (em === 'iron' && top != null) {
-    const gl = Math.floor(now * 4) % 4 === 0;
-    if (gl) { g.fillStyle = '#ffffff'; g.fillRect(cx + f * 3, Math.round(top + h * 0.35), 2, 1); g.fillRect(cx + f * 3, Math.round(top + h * 0.35 - 1), 1, 3); }
-  } else if (wave >= 11 && top != null) {
-    const ph = Math.floor(now * 3 + (u.uid || u.id || 0)) % 8;
-    if (ph === 0) { g.globalAlpha = 0.7; g.fillStyle = actCol; g.fillRect(cx - f * 5, Math.round(fy - 4), 1, 2); }
+  if (boss) {
+    g.strokeStyle = '#ff4b3e'; g.lineWidth = 1.3; g.globalAlpha = 0.55 + 0.2 * Math.sin(now * 4);
+    g.beginPath(); g.ellipse(cx, fy, 14.5, 4.5, 0, 0, Math.PI * 2); g.stroke();
+  } else if (mini) {
+    g.strokeStyle = '#e59a32'; g.lineWidth = 1.1; g.globalAlpha = 0.55 + 0.2 * Math.sin(now * 4);
+    g.beginPath(); g.ellipse(cx, fy, 12, 3.8, 0, 0, Math.PI * 2); g.stroke();
+  } else if (em === 'iron' || big >= 1) {
+    g.strokeStyle = em === 'iron' ? '#cfd8e4' : '#e0524a'; g.lineWidth = 0.9; g.globalAlpha = 0.48;
+    g.beginPath(); g.ellipse(cx, fy, 9.5, 3.0, 0, 0, Math.PI * 2); g.stroke();
   }
   g.restore();
 }
@@ -18620,7 +18682,8 @@ function renderSquadHud() {
       bar.appendChild(fill);
       chip.appendChild(bar);
     }
-    const gTxt = u.gear ? ` · 장착: ${SL.gearLabel(u.gear)}` : '';
+    const gList = SL.crewGears(u);
+    const gTxt = gList.length ? ` · 장착: ${gList.map((g) => SL.gearLabel(g)).join(', ')}` : '';
     chip.dataset.tip = `<b>${nm} (Lv${u.level})</b>${SL.CREW[u.type].skill}${gTxt}`;
     chip.addEventListener('click', () => { if (phase === 'prep' && !busy) selectCrewKey('c' + u.id); });
     box.appendChild(chip);
@@ -19834,49 +19897,90 @@ function renderBattle(g, dt) {
       const tx = p.tg.x, ty = p.tg.y;
       const x = lerp(p.x0, tx, k), y = lerp(p.y0, ty, k);
       if (p.t < 0) continue;
+      const dir = p.x0 < tx ? 1 : -1;
+      const combo = (p.src && p.src.combo) || p.combo || '';
       if (p.type === 'net') {
-        // 그물: 날아가며 펼쳐진다
-        const sz = 2 + Math.round(k * 4), yy = Math.round(FLOOR + y - 11 - 10 * 4 * k * (1 - k));
-        g.fillStyle = '#c9c5d4'; for (let a = -sz; a <= sz; a += 2) { g.fillRect(Math.round(x) + a, yy - sz, 1, sz * 2); g.fillRect(Math.round(x) - sz, yy + a, sz * 2, 1); }
+        // 12/05 그물: 굵은 외곽선 + 펼쳐지는 격자 그물 + 모서리 쇳추
+        const sz = 3 + Math.round(k * 5), yy = Math.round(FLOOR + y - 11 - 12 * 4 * k * (1 - k)), rx = Math.round(x);
+        g.fillStyle = 'rgba(20,16,12,.75)'; g.fillRect(rx - sz - 1, yy - sz - 1, sz * 2 + 2, 2); g.fillRect(rx - sz - 1, yy + sz - 1, sz * 2 + 2, 2);
+        g.fillStyle = '#e6dec8';
+        for (let a = -sz; a <= sz; a += 2) { g.fillRect(rx + a, yy - sz, 1, sz * 2 + 1); g.fillRect(rx - sz, yy + a, sz * 2 + 1, 1); }
+        g.fillStyle = '#5a4a38';
+        for (const [ox, oy] of [[-sz, -sz], [sz, -sz], [-sz, sz], [sz, sz]]) g.fillRect(rx + ox - 1, yy + oy - 1, 2, 2);
       } else if (p.type === 'harp') {
-        // 9.7: 작살 — 창이 날아가고 뒤로 밧줄이 따라간다
-        const dir = p.x0 < tx ? 1 : -1, yy = FLOOR + y - 10;
-        g.strokeStyle = '#c8b090'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(p.x0 + dir * 6, FLOOR + p.y0 - 10); g.lineTo(x, yy); g.stroke();
-        g.fillStyle = '#8a6238'; g.fillRect(snapD(x - dir * 9), snapD(yy), 9, 1); g.fillStyle = '#d8e4f0'; g.fillRect(snapD(x), snapD(yy - 0.66), 2.66, 2);
-      } else if (p.type === 'pois') {
-        // 9.7: 독약병 — 빙글 돌며 포물선으로 던진다
-        const yy = FLOOR + y - 10 - 16 * 4 * k * (1 - k), sp = Math.floor(p.t * 16) % 2;
-        g.fillStyle = '#1a1326'; g.fillRect(snapD(x - 1.5), snapD(yy - 2), 4, 4.66); g.fillStyle = '#5fd06a'; g.fillRect(snapD(x - 0.66), snapD(yy - 0.66), 2.66, 2.66); g.fillStyle = '#e8ffe0'; g.fillRect(snapD(x - 0.66 + sp), snapD(yy - 2.66), 1.33, 1.33);
-      } else if (p.type === 'nav') {
-        // 9.7: 항해사 — 나침반 바늘에서 금빛 줄기가 적을 가리킨다
-        g.globalAlpha = 0.85; g.strokeStyle = '#ffe9a0'; g.lineWidth = 0.66; g.beginPath(); g.moveTo(p.x0 + (p.x0 < tx ? 5 : -5), FLOOR + p.y0 - 12); g.lineTo(x, FLOOR + y - 10); g.stroke(); g.globalAlpha = 1;
-        g.fillStyle = '#fff6c8'; g.fillRect(snapD(x - 1.33), snapD(FLOOR + y - 10.66), 2.66, 1.33); g.fillRect(snapD(x - 0.66), snapD(FLOOR + y - 12), 1.33, 4);
-      } else if (p.type === 'cook') {
-        // 고기 뼈다귀: 빙글빙글 돌며 포물선
-        const yy = Math.round(FLOOR + y - 9 - 14 * 4 * k * (1 - k)), sp = Math.floor(p.t * 20) % 4;
-        g.fillStyle = '#ee8a3c'; g.fillRect(Math.round(x) - 1, yy - 1, 3, 3);
-        g.fillStyle = '#f4f1e8'; g.fillRect(Math.round(x) + [2, 0, -3, 0][sp], yy + [0, 2, 0, -3][sp], 2, 1);
-      } else if (p.tier) {
-        // 11/29 관통 연발탄: 굵은 황금 탄 + 청록 꼬리
-        const dir = p.x0 < tx ? 1 : -1, yy = Math.round(FLOOR + y - 9);
-        g.fillStyle = EVO_PAL.white; g.fillRect(Math.round(x) - 1, yy - 1, 3, 3);
-        g.fillStyle = EVO_PAL.gold; g.fillRect(Math.round(x) - dir * 5, yy, 5, 1);
-        g.fillStyle = EVO_PAL.teal; g.globalAlpha = 0.7; g.fillRect(Math.round(x) - dir * 10, yy, 5, 1); g.globalAlpha = 1;
+        // 12/05 작살: 팽팽한 밧줄 + 나무 자루 + 날카로운 은빛 미늘 창촉
+        const yy = Math.round(FLOOR + y - 10), rx = Math.round(x);
+        g.strokeStyle = 'rgba(218,194,152,.85)'; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x0 + dir * 6, FLOOR + p.y0 - 10); g.lineTo(rx - dir * 8, yy); g.stroke();
+        g.fillStyle = '#17121f'; g.fillRect(dir > 0 ? rx - 11 : rx + 1, yy - 1, 11, 3);
+        g.fillStyle = '#9c6c3c'; g.fillRect(dir > 0 ? rx - 10 : rx + 2, yy, 8, 1);
+        g.fillStyle = '#eef6ff'; g.fillRect(rx - 1, yy - 1, 3, 3); g.fillRect(rx + dir * 2, yy, 2, 1);
+        g.fillStyle = '#7ec8e8'; g.fillRect(rx - dir * 2, yy - 2, 2, 1); g.fillRect(rx - dir * 2, yy + 2, 2, 1);
+      } else if (p.type === 'pois' || p.type === 'alch' || combo === 'plague_alch' || combo === 'powder_store') {
+        // 12/05 독약병 / 연금 화염병: 빛나는 초록·주황 플라스크 + 떨어지는 불티/독방울 궤적
+        const isFire = p.type === 'alch' || combo === 'powder_store';
+        const yy = Math.round(FLOOR + y - 10 - 18 * 4 * k * (1 - k)), rx = Math.round(x);
+        g.globalAlpha = 0.45; g.fillStyle = isFire ? '#ff8a2a' : '#5fd06a';
+        g.fillRect(Math.round(lerp(p.x0, tx, Math.max(0, k - 0.14))) - 1, Math.round(FLOOR + lerp(p.y0, ty, Math.max(0, k - 0.14)) - 10 - 18 * 4 * Math.max(0, k - 0.14) * (1 - Math.max(0, k - 0.14))), 2, 2);
+        g.globalAlpha = 1;
+        g.fillStyle = '#17121f'; g.fillRect(rx - 3, yy - 3, 6, 6);
+        g.fillStyle = isFire ? '#ff6a2a' : '#4ad860'; g.fillRect(rx - 2, yy - 2, 4, 4);
+        g.fillStyle = isFire ? '#fff2a0' : '#d8ffe0'; g.fillRect(rx - 1, yy - 2, 2, 2);
+      } else if (p.type === 'nav' || p.type === 'bard' || combo === 'star_guide' || combo === 'witch') {
+        // 12/05 별빛·마녀 저주·음파 볼트: 굵은 4각 성광/마법탄 + 반짝 꼬리
+        const isWitch = combo === 'witch', isBard = p.type === 'bard';
+        const yy = Math.round(FLOOR + y - 11), rx = Math.round(x);
+        const col1 = isWitch ? '#d088ff' : isBard ? '#7ef0d4' : '#ffe66b', col2 = isWitch ? '#7a2ec8' : isBard ? '#28a890' : '#f5a623';
+        g.globalAlpha = 0.7; g.strokeStyle = col2; g.lineWidth = 1.6; g.beginPath(); g.moveTo(rx - dir * 13, yy); g.lineTo(rx, yy); g.stroke(); g.globalAlpha = 1;
+        g.fillStyle = '#17121f'; g.fillRect(rx - 3, yy - 1, 7, 3); g.fillRect(rx - 1, yy - 3, 3, 7);
+        g.fillStyle = col1; g.fillRect(rx - 2, yy, 5, 1); g.fillRect(rx, yy - 2, 1, 5);
+        g.fillStyle = '#ffffff'; g.fillRect(rx, yy, 1, 1);
+      } else if (p.type === 'cook' || p.type === 'surg') {
+        // 12/05 고기 뼈다귀 / 구급 투척: 굵은 포물선 투척물 + 흰 궤적
+        const yy = Math.round(FLOOR + y - 10 - 15 * 4 * k * (1 - k)), rx = Math.round(x), sp = Math.floor(p.t * 18) % 2;
+        g.fillStyle = '#17121f'; g.fillRect(rx - 3, yy - 2, 6, 5);
+        g.fillStyle = p.type === 'surg' ? '#eef8ff' : '#ee8a3c'; g.fillRect(rx - 2, yy - 1, 4, 3);
+        g.fillStyle = p.type === 'surg' ? '#e0423a' : '#fff6d6'; g.fillRect(rx - 1 + sp, yy - 1, 2, 2);
+      } else if (p.type === 'buckshot' || combo === 'grapeshot' || combo === 'net_shot') {
+        // 12/05 산탄: 3발이 부채꼴로 날아가는 굵은 화염 산탄 + 불꽃 꼬리
+        const yy = Math.round(FLOOR + y - 9), rx = Math.round(x);
+        for (const oy of [-3, 0, 3]) {
+          const px = rx - (oy ? dir * 2 : 0), py = yy + Math.round(oy * (0.4 + k * 0.8));
+          g.fillStyle = 'rgba(255,140,42,.65)'; g.fillRect(dir > 0 ? px - 8 : px + 2, py, 7, 2);
+          g.fillStyle = '#17121f'; g.fillRect(px - 2, py - 1, 4, 4);
+          g.fillStyle = '#fff2a0'; g.fillRect(px - 1, py, 2, 2);
+        }
+      } else if (p.tier || combo === 'incendiary_gun' || p.type === 'lookout') {
+        // 12/05 저격·각성 관통탄·소이탄: 굵은 빛줄기 + 외곽선 탄두 + 청록/화염 꼬리
+        const yy = Math.round(FLOOR + y - 10), rx = Math.round(x), fire = combo === 'incendiary_gun';
+        g.globalAlpha = 0.55; g.fillStyle = fire ? '#ff5a2a' : '#58e6ff'; g.fillRect(dir > 0 ? rx - 18 : rx + 3, yy - 1, 15, 3);
+        g.globalAlpha = 0.9; g.fillStyle = '#ffe26b'; g.fillRect(dir > 0 ? rx - 11 : rx + 2, yy, 9, 2); g.globalAlpha = 1;
+        g.fillStyle = '#17121f'; g.fillRect(rx - 2, yy - 2, 5, 5);
+        g.fillStyle = '#ffffff'; g.fillRect(rx - 1, yy - 1, 3, 3);
       } else {
-        // 총알: 꼬리가 긴 빛줄기
-        const dir = p.x0 < tx ? 1 : -1, yy = Math.round(FLOOR + y - 9);
-        const foeShot = p.src && p.src.team === 1;   // 11/29 적 총알은 붉은 빛줄기
-        g.fillStyle = foeShot ? '#ffd0c8' : '#ffffff'; g.fillRect(Math.round(x) - 1, yy, 3, 1);
-        g.fillStyle = foeShot ? '#ff5a4a' : '#ffe26b'; g.fillRect(Math.round(x) - dir * 4, yy, 4, 1);
-        g.fillStyle = foeShot ? 'rgba(200,30,40,.6)' : 'rgba(255,138,42,.6)'; g.fillRect(Math.round(x) - dir * 8, yy, 4, 1);
+        // 12/05 기본 총알(샘·적 사수): 어두운 외곽선 + 굵은 황금/적색 탄두 + 선명한 발광 궤적 (배경에 묻히지 않게 3배 시인성!)
+        const yy = Math.round(FLOOR + y - 9), rx = Math.round(x);
+        const foeShot = p.src && p.src.team === 1;
+        g.globalAlpha = 0.45; g.fillStyle = foeShot ? '#d62828' : '#ff8a2a'; g.fillRect(dir > 0 ? rx - 14 : rx + 3, yy - 1, 12, 3);
+        g.globalAlpha = 0.85; g.fillStyle = foeShot ? '#ff6a5e' : '#ffe26b'; g.fillRect(dir > 0 ? rx - 8 : rx + 2, yy, 7, 2); g.globalAlpha = 1;
+        g.fillStyle = '#17121f'; g.fillRect(rx - 2, yy - 1, 5, 4);
+        g.fillStyle = foeShot ? '#ffe0dc' : '#ffffff'; g.fillRect(rx - 1, yy, 3, 2);
       }
     } else {
-      const x = lerp(p.x0, p.tx, k), y = lerp(p.y0, p.ty, k) - 26 * 4 * k * (1 - k);
-      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(Math.round(lerp(p.x0, p.tx, k)) - 2, Math.round(FLOOR + lerp(p.y0, p.ty, k)), 4, 1);
-      g.fillStyle = '#000'; g.fillRect(Math.round(x) - 2, Math.round(FLOOR + y - 8) - 2, 5, 5);
-      g.fillStyle = '#55516a'; g.fillRect(Math.round(x) - 1, Math.round(FLOOR + y - 8) - 1, 2, 2);
-      // 타들어 가는 도화선 불꽃
-      g.fillStyle = Math.floor(p.t * 20) % 2 ? '#ffe26b' : '#ff8a2a'; g.fillRect(Math.round(x) + 1, Math.round(FLOOR + y - 8) - 4, 1, 1);
+      // 12/05 대포/포탄/폭탄: 묵직한 7x7 쇠포탄 + 주황·노랑 도화선 불티 꼬리 + 바닥 그림자
+      const x = lerp(p.x0, p.tx, k), y = lerp(p.y0, p.ty, k) - 28 * 4 * k * (1 - k);
+      const rx = Math.round(x), ry = Math.round(FLOOR + y - 9);
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(Math.round(lerp(p.x0, p.tx, k)) - 3, Math.round(FLOOR + lerp(p.y0, p.ty, k)), 6, 2);
+      // 불티 꼬리
+      const kPrev = Math.max(0, k - 0.12), px0 = Math.round(lerp(p.x0, p.tx, kPrev)), py0 = Math.round(FLOOR + lerp(p.y0, p.ty, kPrev) - 28 * 4 * kPrev * (1 - kPrev) - 9);
+      g.globalAlpha = 0.7; g.fillStyle = '#ff7a28'; g.fillRect(px0 - 1, py0 - 1, 3, 3); g.globalAlpha = 1;
+      // 쇠포탄 본체 (외곽선 + 철광택)
+      g.fillStyle = '#120e18'; g.fillRect(rx - 3, ry - 3, 7, 7);
+      g.fillStyle = '#3b394d'; g.fillRect(rx - 2, ry - 2, 5, 5);
+      g.fillStyle = '#8b92a8'; g.fillRect(rx - 2, ry - 2, 2, 2);
+      // 타오르는 도화선 불꽃
+      const fl = Math.floor(p.t * 24) % 2;
+      g.fillStyle = fl ? '#fff4a0' : '#ff6a2a'; g.fillRect(rx + 2, ry - 5, 3, 3);
+      g.fillStyle = fl ? '#ff6a2a' : '#ffe26b'; g.fillRect(rx + 3, ry - 6, 2, 2);
     }
   }
 }
@@ -20369,10 +20473,10 @@ function renderTop() {
   const reward = $('#btnReward');
   reward.hidden = phase !== 'prep' || !!run.result || !run.pendingChests;
   reward.textContent = `보물 상자 ${run.pendingChests || 0}개`;
-  const fb = $('#btnForge');   // 12/04 파티 편성 · 개인 장비 · 훈련실 (출전/대기 로스터 관리)
+  const fb = $('#btnForge');   // 12/05 파티 편성 · 3부위 개인 장비 · 합성 알림
   fb.hidden = phase !== 'prep' || !!run.result || !(run.crew && run.crew.length);
-  const bagN = (run.bag || []).length, tkN = run.pendingForge || 0;
-  fb.textContent = `⚔️ 파티·장비${bagN ? ` 🎒${bagN}` : ''}${tkN ? ` 🎟${tkN}` : ''}`;
+  const bagN = (run.bag || []).length, fusN = SL.gearFusions(run).length;
+  fb.textContent = `⚔️ 파티·장비${fusN ? ` ⚡합성${fusN}` : bagN ? ` 🎒${bagN}` : ''}`;
   const db = $('#btnDebt');   // 12/01 항해 중 빚 장부
   if (db) { db.hidden = phase !== 'prep' || !!run.result || noSave; $('#debtBadge').textContent = meta.debt || 0; }
   renderChest();
@@ -20587,15 +20691,20 @@ function traitRows(u) {
   for (let i = u.traits.length; i < SL.traitSlots(u.level); i++) h += '<div class="empty">빈 특성 칸 · 합성으로</div>';
   for (const m of u.marks || []) { const M = SL.MARKS[m.id]; h += `<div class="mark"><b>흡수 · ${M.name} ${SL.TIER[m.lv]}</b><span>${M.text(m.lv)}</span></div>`; }
   if (u.fedN > 0) h += `<div class="mark"><b>동료 흡수 성장 (${u.fedN}/20)</b><span>공격 +${(u.fedN * 1.5).toFixed(1).replace(/\.0$/, '')}% · 체력 +${u.fedN * 2}%</span></div>`;
-  // 12/04 개인 장비 1칸 표시 및 즉시 탈부착
-  const gd = u.gear && SL.GEAR[u.gear.kind];
-  if (gd) {
-    h += `<div class="mark" style="border-color:#d4a038"><b>🗡 장비 · ${gd.name}</b><span>${gd.text}</span><button type="button" class="gear-unequip" data-cid="${u.id}" style="margin-left:auto;padding:2px 6px;font-size:11px;">해제</button></div>`;
-  } else if ((run.bag || []).length && phase === 'prep') {
-    const g0 = run.bag[0], G0 = SL.GEAR[g0.kind];
-    h += `<div class="mark"><b>🗡 개인 장비 칸 (비어 있음)</b><button type="button" class="gear-equip" data-cid="${u.id}" data-gid="${g0.id}" style="margin-left:auto;padding:2px 7px;font-size:11px;">${G0.name} 장착</button></div>`;
-  } else {
-    h += `<div class="empty">🗡 개인 장비 칸 · 상점/보스 전리품 장착</div>`;
+  // 12/05 개인 장비 3부위(무기 · 방어구 · 장신구) 표시 및 즉시 탈부착
+  const gs = SL.ensureGears(u);
+  for (const slot of SL.GEAR_SLOTS) {
+    const cg = gs[slot], gd = cg && SL.GEAR[cg.kind];
+    if (gd) {
+      h += `<div class="mark" style="border-color:#d4a038"><b>${SL.GEAR_SLOT_ICO[slot]} ${SL.GEAR_SLOT_NAME[slot]} · ${SL.gearLabel(cg)}</b><span>${SL.gearStatText(cg)}</span><button type="button" class="gear-unequip" data-cid="${u.id}" data-slot="${slot}" style="margin-left:auto;padding:2px 6px;font-size:11px;">해제</button></div>`;
+    } else {
+      const matchBag = phase === 'prep' && (run.bag || []).find((x) => SL.gearSlotOf(x) === slot);
+      if (matchBag) {
+        h += `<div class="mark"><b>${SL.GEAR_SLOT_ICO[slot]} ${SL.GEAR_SLOT_NAME[slot]} (비어 있음)</b><button type="button" class="gear-equip" data-cid="${u.id}" data-gid="${matchBag.id}" style="margin-left:auto;padding:2px 7px;font-size:11px;">${SL.gearLabel(matchBag)} 장착</button></div>`;
+      } else {
+        h += `<div class="empty">${SL.GEAR_SLOT_ICO[slot]} ${SL.GEAR_SLOT_NAME[slot]} 칸 · 비어 있음</div>`;
+      }
+    }
   }
   // 12/04 ⭐ 자동 흡수 대상 지정 (출전 선원만 · 대기 3명 초과 시 지정 주력에게 경험치·특성 자동 흡수)
   if (run.crew.indexOf(u) < SL.capOf(run) && phase === 'prep') {
@@ -20616,7 +20725,7 @@ $('#card').addEventListener('click', (e) => {
   }
   const uq = e.target.closest('.gear-unequip');
   if (uq && phase === 'prep' && !busy) {
-    if (SL.unequipGear(run, +uq.dataset.cid).ok) { sfx('uiClick'); saveRun(); renderTop(); renderCard(); }
+    if (SL.unequipGear(run, +uq.dataset.cid, uq.dataset.slot || undefined).ok) { sfx('uiClick'); saveRun(); renderTop(); renderCard(); }
     return;
   }
   const ap = e.target.closest('.absorb-pin');
@@ -20638,7 +20747,7 @@ function renderCard() {
   const v = u0 ? { kind: 'crew', ref: u0 } : key ? pv.get(key) : null;
   const sqForSig = SL.squadSynergy(run);
   let sig = key + '|' + run.crew.length + '|' + run.syms.join('') + '|' + run.pot + '|B' + ((run.bag && run.bag.length) || 0) + '|A' + (run.absorbTargetId || 0) + '|R' + ((run.relics || []).join(',')) + '|S' + sqForSig.items.map((x) => x.id + x.val).join(',') + (B ? '|BT' + B.wave : '');
-  if (v && v.kind === 'crew') sig += '|' + v.ref.level + '.' + v.ref.xp + '.' + v.ref.traits.map((t) => t.id + t.tier).join('') + (v.ref.marks || []).map((m) => m.id + m.lv).join('') + '.' + (v.ref.fedN || 0) + '.' + (v.ref.skillRank || 0) + '.' + (v.ref.gear ? v.ref.gear.id : '') + '.' + (v.ref.ascend || 0) + '.' + (v.ref.inherit || []).length + '.' + (v.ref.boost || 0);
+  if (v && v.kind === 'crew') sig += '|' + v.ref.level + '.' + v.ref.xp + '.' + v.ref.traits.map((t) => t.id + t.tier).join('') + (v.ref.marks || []).map((m) => m.id + m.lv).join('') + '.' + (v.ref.fedN || 0) + '.' + (v.ref.skillRank || 0) + '.' + SL.crewGears(v.ref).map((g) => g.id + ':' + SL.gearLv(g)).join(',') + '.' + (v.ref.ascend || 0) + '.' + (v.ref.inherit || []).length + '.' + (v.ref.boost || 0);
   if (card.dataset.sig === sig) return;
   card.dataset.sig = sig;
   // 11/23 구우 님 "설명을 내려서 보기 힘들다": 선원·해골을 누르면 왼쪽 칸 전체를 설명으로 쓴다 (닫기 또는 빈 곳을 누르면 슬롯으로)
@@ -21647,7 +21756,7 @@ function onBattleEvent(e) {
     }
     case 'heal': if (e.big) for (let k = 0; k < 3; k++) dust.push({ x: e.x - 3 + k * 3, y: FLOOR + e.y - 18, vx: 0, vy: -14 - k * 3, t: 0, life: 0.6, col: '#f4f1e8' });   // 콩의 김 나는 그릇
       nums.push({ x: e.x, y: e.y - 6, str: '+' + e.amt, col: '#6fd08c', t: 0 }); if (e.big) { addFx('holy/heal', e.x, e.y, { life: 1.2 }); MVFX.play('heal', e.x, e.y, { scale: 0.8, speed: 1.25, gap: 350 }); sfx('heal', null, 200); } break;
-    case 'revive': nums.push({ x: e.x, y: e.y - 8, str: '!', col: '#6fe0c0', t: 0, big: 1 }); addFx('holy/heal', e.x, e.y, { palette: ['#0f3a3a', '#1f6f6a', '#3aa89a', '#6fe0c0', '#b6f5e4', '#e6fff8', '#ffffff', '#ffffff'] }); MVFX.play('revive', e.x, e.y, { scale: 0.95, speed: 1.15 }); sfx('dark'); view(e.id).flash = 0.3; break;
+    case 'revive': nums.push({ x: e.x, y: e.y - 12, str: '✨ 부활!', col: '#8fffe0', t: 0, big: 1 }); ring(e.x, e.y, 18, '#6fe0c0', 2.0, 0.55); addFx('holy/heal', e.x, e.y, { palette: ['#0f3a3a', '#1f6f6a', '#3aa89a', '#6fe0c0', '#b6f5e4', '#e6fff8', '#ffffff', '#ffffff'] }); MVFX.play('revive', e.x, e.y, { scale: 1.05, speed: 1.15 }); sfx('heal'); view(e.id).flash = 0.35; break;
     case 'stack': nums.push({ x: e.x, y: e.y - 10, str: '+%', col: '#ff8a80', t: 0 }); break;
     case 'pierce': beams.push({ x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, t: 0 }); puff(e.x1, e.y1, 3, '#fff0a8'); break;
     case 'markBoom': puff(e.x, e.y, 7, '#ffb04a'); puff(e.x, e.y, 3, '#55516a'); if (FXS.length < 30) addFx('impacts/hit-spark', e.x, e.y, { height: 20 }); MVFX.play('flame', e.x, e.y, { scale: 0.88, speed: 1.3, gap: 180 }); sfxC('boom', 'hit', 90); break;
@@ -21678,7 +21787,15 @@ function onBattleEvent(e) {
       if (!params.auto && flyLayer.childElementCount < 8 && nowT - (vw.comboLbl ?? -9) > 1.2) { vw.comboLbl = nowT; skillLabel('⚡' + e.name, fieldStage(e.x, e.y, 31), '#ffd24a'); }
       cleaves.push({ x: tx, y: ty, r: e.r || 10, t: 0, col: '#ffd24a' });
       if (e.combo === 'bayonet' || e.combo === 'cannoneer') { const dir = tx >= e.x ? 1 : -1; addFx('projectiles/muzzle-pistol', e.x + dir * 8, e.y, { flip: dir < 0, height: 12, life: 0.18 }); sfxC('gun', 'hit', 70); }
-      else if (e.combo === 'powder') { hitStop = Math.max(hitStop, 0.04); }
+      else if (e.combo === 'powder') {
+        // 12/05 포탄 닻지기: 2타마다 화약통 폭발 + 화염 충격파 링 + 주황 불티로 확실한 '폭탄 닻' 체감!
+        hitStop = Math.max(hitStop, 0.05);
+        ring(tx, ty, (e.r || 24), '#ff7a28', 2.0, 0.42);
+        puff(tx, ty, 10, '#ff8a2a');
+        MVFX.play('keg', tx, ty, { scale: 0.95, speed: 1.25, gap: 160 });
+        nums.push({ x: tx, y: ty - 14, str: '💥 포탄 닻!', col: '#ffb84d', t: 0 });
+        sfxC('boom', 'bigHit', 100);
+      }
       else if (e.combo === 'wraith') MVFX.play('soul', e.x, e.y, { scale: 0.7, speed: 1.4, gap: 300 });
       else if (e.combo === 'witch') { cleaves.push({ x: tx, y: ty, r: 6, t: 0, col: '#c58bff' }); MVFX.play('melody', tx, ty, { scale: 0.7, speed: 1.3, gap: 400 }); }
       break;
@@ -22172,34 +22289,44 @@ function forgeScreen() {
           bagBar.appendChild(fb);
         }
       }
-      if (bag.length && allCrew.slice(0, cap).some((u) => !u.gear)) {
-        const ab = el('button', 'fsym', '✨ 빈 칸 자동 장착');
+      const hasEmptySlot = allCrew.slice(0, cap).some((u) => { const gs = SL.ensureGears(u); return SL.GEAR_SLOTS.some((s) => !gs[s] && bag.some((g) => SL.gearSlotOf(g) === s)); });
+      if (hasEmptySlot) {
+        const ab = el('button', 'fsym', '✨ 빈 부위 자동 장착');
         ab.type = 'button';
         ab.style.cssText = 'padding:3px 7px;font-size:11px;border-color:#6fe0c0;color:#c8fff0;';
         ab.addEventListener('click', () => {
           const r = SL.autoEquipGear(run);
-          if (r.length) { sfx('starUp'); msg = `빈 칸 ${r.length}명에게 장비 자동 장착 완료!`; bad = false; saveRun(); draw(); }
+          if (r.length) { sfx('starUp'); msg = `빈 부위 ${r.length}칸 자동 장착 완료!`; bad = false; saveRun(); draw(); }
         });
         bagBar.appendChild(ab);
       }
       if (!bag.length) {
-        bagBar.appendChild(el('span', '', '비어 있음 (항구 상점·전리품 카드에서 획득)'));
+        bagBar.appendChild(el('span', '', '비어 있음 (전리품 3택 카드·보스 드롭에서 획득)'));
       } else {
         for (const g of bag) {
-          const G = SL.GEAR[g.kind], active = selGearId === g.id;
+          const G = SL.GEAR[g.kind], active = selGearId === g.id, sl = SL.gearSlotOf(g);
           const gb = el('button', 'fsym', '');
           gb.type = 'button';
           gb.style.cssText = `padding:3px 7px;font-size:11px;display:inline-flex;align-items:center;gap:4px;${active ? 'border-color:#ffe066;color:#ffe699;background:rgba(120,85,20,.55);box-shadow:0 0 0 1px #ffe066;' : ''}`;
           gb.appendChild(icon(G.ico, 1.3));
-          gb.appendChild(document.createTextNode(`${SL.gearLabel(g)} (${SL.gearStatText(g)})`));
+          gb.appendChild(document.createTextNode(`[${SL.GEAR_SLOT_NAME[sl]}] ${SL.gearLabel(g)} (${SL.gearStatText(g)})`));
           gb.addEventListener('click', () => { selGearId = g.id; sfx('uiClick'); draw(); });
           bagBar.appendChild(gb);
         }
         const curSel = selGearId && bag.find((x) => x.id === selGearId);
         if (curSel) {
-          const sv = el('button', 'fsym', `🔨 선택 장비 분해 (+${SL.gearLv(curSel) >= 3 ? 75 : SL.gearLv(curSel) === 2 ? 45 : 25}G · 전원 XP+1)`);
+          const uCost = SL.gearUpgradeCost(curSel);
+          if (uCost > 0) {
+            const ug = el('button', 'fsym', `⬆ 금화 강화 (${uCost}G)`);
+            ug.type = 'button';
+            ug.style.cssText = 'padding:3px 8px;font-size:11px;border-color:#ffe066;color:#ffe699;background:rgba(92,64,16,.65);margin-left:auto;';
+            ug.disabled = (run.gold || 0) < uCost;
+            ug.addEventListener('click', () => act(SL.upgradeGearGold(run, curSel.id), `⬆ ${SL.gearLabel(curSel)} 강화 완료!`));
+            bagBar.appendChild(ug);
+          }
+          const sv = el('button', 'fsym', `🔨 분해 (+${SL.gearLv(curSel) >= 3 ? 75 : SL.gearLv(curSel) === 2 ? 45 : 25}G · XP+1)`);
           sv.type = 'button';
-          sv.style.cssText = 'padding:3px 8px;font-size:11px;border-color:#e07a5f;color:#ffd0c2;background:rgba(90,32,24,.55);margin-left:auto;';
+          sv.style.cssText = `padding:3px 8px;font-size:11px;border-color:#e07a5f;color:#ffd0c2;background:rgba(90,32,24,.55);${uCost > 0 ? '' : 'margin-left:auto;'}`;
           sv.addEventListener('click', () => {
             const nm = SL.gearLabel(curSel);
             const r = SL.salvageGear(run, curSel.id);
@@ -22214,9 +22341,9 @@ function forgeScreen() {
       wrap.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:1040px;box-sizing:border-box;max-height:390px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px;';
       allCrew.forEach((u, idx) => {
         const isDep = idx < cap, isSwapSel = swapId === u.id;
-        const st = SL.crewStats(run, u), ev = SL.evoOf(u);
+        const st = SL.crewStats(run, u), ev = SL.evoOf(u), gs = SL.ensureGears(u);
         const card = el('div', 'forge-col');
-        card.style.cssText = `width:100%;min-width:0;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:6px;background:${isDep ? 'rgba(24,18,12,.94)' : 'rgba(14,18,24,.94)'};border:1px solid ${isSwapSel ? '#58e6ff' : isDep ? '#c4963e' : '#4a607a'};border-radius:8px;`;
+        card.style.cssText = `width:100%;min-width:0;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:5px;background:${isDep ? 'rgba(24,18,12,.94)' : 'rgba(14,18,24,.94)'};border:1px solid ${isSwapSel ? '#58e6ff' : isDep ? '#c4963e' : '#4a607a'};border-radius:8px;`;
         const head = el('div', '');
         head.style.cssText = 'display:flex;align-items:center;gap:8px;';
         head.appendChild(portrait(crewSpr(u), 36, 38));
@@ -22226,39 +22353,55 @@ function forgeScreen() {
         head.appendChild(info);
         card.appendChild(head);
 
-        // 현재 장착 장비 표시 + 1클릭 탈부착/교체 줄
-        const gd = u.gear && SL.GEAR[u.gear.kind];
+        // 12/05 개인 장비 3부위(무기 · 방어구 · 장신구) 표시 + 탈부착/교체/금화 직접 강화
         const selG = selGearId && bag.find((x) => x.id === selGearId);
-        const sg = selG && SL.GEAR[selG.kind];
-        const gearBox = el('div', '');
-        gearBox.style.cssText = 'display:flex;align-items:center;gap:5px;padding:4px 6px;background:rgba(12,10,8,.65);border:1px solid ' + (gd ? '#a37b2c' : '#3a3028') + ';border-radius:5px;font-size:11px;';
-        if (gd) {
-          gearBox.appendChild(icon(gd.ico, 1.3));
-          const gTxt = el('div', '');
-          gTxt.style.cssText = 'flex:1;min-width:0;line-height:1.2;';
-          gTxt.innerHTML = `<b style="color:#ffe699">${SL.gearLabel(u.gear)}</b><div style="font-size:10px;color:#c8b896">${SL.gearStatText(u.gear)}</div>`;
-          gearBox.appendChild(gTxt);
-          if (sg) {
-            const bRep = el('button', 'fsym', '⇄ 교체');
-            bRep.type = 'button'; bRep.title = `가방의 ${SL.gearLabel(selG)}로 바로 교체 (기존 장비는 가방으로)`;
-            bRep.style.cssText = 'padding:3px 6px;font-size:10px;border-color:#ffe066;color:#ffe699;';
-            bRep.addEventListener('click', () => act(SL.equipGear(run, u.id, selG.id), `${SL.CREW[u.type].name}: ${SL.gearLabel(selG)} 교체 장착!`));
-            gearBox.appendChild(bRep);
+        const selSlot = selG ? SL.gearSlotOf(selG) : null;
+        for (const slot of SL.GEAR_SLOTS) {
+          const curG = gs[slot], gd = curG && SL.GEAR[curG.kind];
+          const matchSel = selG && selSlot === slot;
+          const gearBox = el('div', '');
+          gearBox.style.cssText = 'display:flex;align-items:center;gap:5px;padding:3px 6px;background:rgba(12,10,8,.68);border:1px solid ' + (gd ? '#a37b2c' : matchSel ? '#52c4b0' : '#332a22') + ';border-radius:5px;font-size:11px;';
+          const slTag = el('span', '', `${SL.GEAR_SLOT_ICO[slot]}${SL.GEAR_SLOT_NAME[slot]}`);
+          slTag.style.cssText = 'flex:none;font-size:10px;color:#a8987e;min-width:44px;';
+          gearBox.appendChild(slTag);
+          if (gd) {
+            gearBox.appendChild(icon(gd.ico, 1.2));
+            const gTxt = el('div', '');
+            gTxt.style.cssText = 'flex:1;min-width:0;line-height:1.15;';
+            gTxt.innerHTML = `<b style="color:#ffe699">${SL.gearLabel(curG)}</b> <span style="font-size:10px;color:#c8b896">${SL.gearStatText(curG)}</span>`;
+            gearBox.appendChild(gTxt);
+            const uCost = SL.gearUpgradeCost(curG);
+            if (uCost > 0) {
+              const bUp = el('button', 'fsym', `⬆${uCost}G`);
+              bUp.type = 'button'; bUp.title = `금화 ${uCost}G로 +${SL.gearLv(curG)}강 직접 강화`;
+              bUp.disabled = (run.gold || 0) < uCost;
+              bUp.style.cssText = 'padding:2px 5px;font-size:10px;border-color:#ffe066;color:#ffe699;';
+              bUp.addEventListener('click', () => act(SL.upgradeGearGold(run, curG.id), `⬆ ${SL.gearLabel(curG)} 강화!`));
+              gearBox.appendChild(bUp);
+            }
+            if (matchSel) {
+              const bRep = el('button', 'fsym', '⇄');
+              bRep.type = 'button'; bRep.title = `가방의 ${SL.gearLabel(selG)}로 교체`;
+              bRep.style.cssText = 'padding:2px 5px;font-size:10px;border-color:#6fe0c0;color:#c8fff0;';
+              bRep.addEventListener('click', () => act(SL.equipGear(run, u.id, selG.id), `${SL.CREW[u.type].name}: ${SL.gearLabel(selG)} 교체!`));
+              gearBox.appendChild(bRep);
+            }
+            const bOff = el('button', 'fsym', '×');
+            bOff.type = 'button'; bOff.title = '장비 해제 (가방으로)';
+            bOff.style.cssText = 'padding:2px 5px;font-size:10px;';
+            bOff.addEventListener('click', () => act(SL.unequipGear(run, u.id, slot), `${SL.CREW[u.type].name} ${SL.GEAR_SLOT_NAME[slot]} 해제`));
+            gearBox.appendChild(bOff);
+          } else if (matchSel) {
+            gearBox.appendChild(icon(SL.GEAR[selG.kind].ico, 1.1));
+            const bOn = el('button', 'fsym', `${SL.gearLabel(selG)} 장착`);
+            bOn.type = 'button'; bOn.style.cssText = 'flex:1;padding:2px 6px;font-size:11px;border-color:#6fe0c0;color:#c8fff0;justify-content:center;';
+            bOn.addEventListener('click', () => act(SL.equipGear(run, u.id, selG.id), `${SL.CREW[u.type].name}: ${SL.gearLabel(selG)} 장착!`));
+            gearBox.appendChild(bOn);
+          } else {
+            gearBox.appendChild(el('span', '', '비어 있음')).style.cssText = 'color:#6e665c;font-size:10px;';
           }
-          const bOff = el('button', 'fsym', '해제');
-          bOff.type = 'button'; bOff.style.cssText = 'padding:3px 6px;font-size:10px;';
-          bOff.addEventListener('click', () => act(SL.unequipGear(run, u.id), `${SL.CREW[u.type].name} 장비 해제`));
-          gearBox.appendChild(bOff);
-        } else if (sg) {
-          gearBox.appendChild(icon(sg.ico, 1.2));
-          const bOn = el('button', 'fsym', `${SL.gearLabel(selG)} 장착`);
-          bOn.type = 'button'; bOn.style.cssText = 'flex:1;padding:3px 6px;font-size:11px;border-color:#6fe0c0;color:#c8fff0;justify-content:center;';
-          bOn.addEventListener('click', () => act(SL.equipGear(run, u.id, selG.id), `${SL.CREW[u.type].name}: ${SL.gearLabel(selG)} 장착!`));
-          gearBox.appendChild(bOn);
-        } else {
-          gearBox.innerHTML = '<span style="color:#7c7468">장비 슬롯 비어 있음</span>';
+          card.appendChild(gearBox);
         }
-        card.appendChild(gearBox);
 
         if (allCrew.length >= 2) {
           const bSw = el('button', 'fsym', isSwapSel ? '교대 취소' : swapId ? '⇄ 여기와 교대!' : (isDep ? '⇄ 자리 교대' : '⇄ 출전 교대'));
@@ -22933,7 +23076,7 @@ function offerInfo(o) {
   if (o.k === 'crew') { const d = SL.CREW[o.sym]; return { ico: 'u_' + o.sym, sc: 2, badge: o.level > 1 ? 'Lv' + o.level : '', tag: '🏴‍☠️ 선원 영입', kindCls: 'crew', name: d.name, text: d.skill }; }
   if (o.k === 'life') return { ico: 'heart', sc: 3, badge: '', tag: '❤️ 즉시 회복', kindCls: 'use', name: '유예 계약서', text: '목숨 +1. 한 막에 한 번, 살 때마다 값이 두 배' };
   if (o.k === 'relic') { const R = SL.RELICS[o.id]; return { ico: relicIconId(o.id), sc: 3, badge: '', tag: R.rare ? '💎 전설 패시브 (상시)' : '✨ 패시브 유물 (상시)', kindCls: R.rare ? 'legend' : 'passive', name: R.name, text: R.text }; }
-  if (o.k === 'gear') { const G = SL.GEAR[o.id]; return { ico: G.ico, sc: 3, badge: '', tag: '🗡 장착 장비 (아이템)', kindCls: 'item', name: G.name, text: G.text }; }
+  if (o.k === 'gear') { const G = SL.GEAR[o.id], sl = G.slot || 'weapon'; return { ico: G.ico, sc: 3, badge: '', tag: `${SL.GEAR_SLOT_ICO[sl]} ${SL.GEAR_SLOT_NAME[sl]} 장비`, kindCls: 'item', name: G.name, text: G.text }; }
   const P = SL.POTIONS[o.id]; return { ico: P.icon[0], sc: 3, badge: '', tag: '🧪 1회용 아이템', kindCls: 'use', name: P.name, text: P.text };
 }
 /* 항구: 번 금화로 선원·보물·물품을 산다 */
