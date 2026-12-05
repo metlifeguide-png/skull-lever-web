@@ -1489,6 +1489,35 @@ html.phone #modal .port-btns button { min-height: 48px; font-size: 20px; padding
 #modal .offer .tag.item { background: #143a40; color: #7ef0d4; border-color: #46c8b0; }
 #modal .offer .tag.use { background: #462614; color: #ffba74; border-color: #e0823a; }
 #modal .offer .tag.crew { background: #1e324a; color: #9fd8ff; border-color: #5ca4d8; }
+/* 12/05 출전 선원 전용 좌하단 HUD (#squadHud) — 캐릭터 머리 위 레벨·티어 제거 대신 한눈에 정리 */
+#squadHud {
+  position: absolute; left: 8px; bottom: 8px; z-index: 3; max-width: calc(100% - 384px);
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap; pointer-events: auto;
+}
+#squadHud[hidden], .phase-boot #squadHud { display: none; }
+#squadHud .sq-cap {
+  font-size: 12px; padding: 3px 7px; border-radius: 5px; background: rgba(20, 13, 8, .88);
+  border: 2px solid #7a5c34; color: #ffd98a; font-family: var(--f-ui); white-space: nowrap;
+}
+#squadHud .sq-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px 4px 5px;
+  background: rgba(20, 14, 10, .88); border: 2px solid #5c4328; border-radius: 6px;
+  color: var(--bone); font-size: 13px; cursor: pointer; position: relative; min-width: 0;
+  transition: border-color .12s ease, transform .1s ease;
+}
+#squadHud .sq-chip:hover { border-color: #f5c542; transform: translateY(-1px); }
+#squadHud .sq-chip.sel { border-color: #ffe066; box-shadow: 0 0 0 1px #ffe066; }
+#squadHud .sq-chip.dead { opacity: .45; filter: grayscale(.85); }
+#squadHud .sq-chip canvas { flex: none; image-rendering: pixelated; }
+#squadHud .sq-chip .sq-nm { max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #f4ebd8; }
+#squadHud .sq-chip .sq-lv { font-family: var(--f-ui); font-size: 12px; font-weight: 700; color: #ffe066; }
+#squadHud .sq-chip .sq-lv.r1 { color: #6fe0c0; }
+#squadHud .sq-chip .sq-lv.r2 { color: #ff8fe6; }
+#squadHud .sq-chip .sq-lv.r3 { color: #ffb04a; }
+#squadHud .sq-chip .sq-lv.r4 { color: #ffd84a; }
+#squadHud .sq-chip .sq-hp { position: absolute; left: 4px; right: 4px; bottom: 1px; height: 2px; background: rgba(0, 0, 0, .75); border-radius: 1px; overflow: hidden; }
+#squadHud .sq-chip .sq-hp i { display: block; height: 100%; background: #6fd08c; transition: width .12s linear; }
+.phase-battle #squadHud .sq-chip { cursor: default; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -1551,6 +1580,7 @@ html.phone #modal .port-btns button { min-height: 48px; font-size: 20px; padding
       </div>
     </div>
     <div id="devices" title="선장실 장치 · 밤마다 다시 참"></div>
+    <div id="squadHud" hidden aria-label="출전 선원 현황"></div>
     <div id="orderBox" hidden title="주문서 · 채우면 즉시 보상"></div>
     <div id="ruleBar" hidden></div>
     <div id="comboGuide" hidden aria-label="특수 조합 레시피"></div>
@@ -11395,14 +11425,36 @@ const REGIONS = [
     text: '100밤 원정의 끝, 모든 빚 장부가 잠든 왕좌', tip: '최종 결전 · 밤 100 심연의 해적왕 격파 시 100밤 원정 완주!' },
 ];
 const EXPEDITION_SEAS = ['bay', 'fog', 'coral', 'storm', 'wreck', 'maw', 'blood', 'bones', 'kraken', 'throne'];
-/* 1막 릴은 네 종류로 시작하고, 2막에 항로마다 두 종류의 그림이 추가된다. */
+/* 12/05 스테이지(해역)마다 어울리는 선원들로 릴을 자동 개편 (메인 선원 예: 마리는 항상 고정) */
 const SEA_CREW = {
   bay: ['cut', 'anc', 'gun', 'can'],
-  fog: ['cut', 'cook', 'curse', 'anc'],
-  coral: ['fencer', 'coral', 'surg', 'bard', 'monk', 'net', 'gun'],
-  storm: ['buckshot', 'rope', 'bard', 'surg', 'net', 'gun', 'can'],
-  wreck: ['alch', 'lookout', 'rope', 'buckshot', 'harp', 'nav', 'can'],
+  fog: ['cut', 'cook', 'curse', 'anc', 'net', 'nav'],
+  coral: ['fencer', 'coral', 'surg', 'bard', 'monk', 'net'],
+  storm: ['buckshot', 'rope', 'bard', 'surg', 'gun', 'can'],
+  wreck: ['alch', 'lookout', 'rope', 'buckshot', 'harp', 'nav'],
+  maw: ['curse', 'fencer', 'alch', 'surg', 'harp', 'jack'],
+  blood: ['cut', 'fencer', 'pois', 'twin', 'drum', 'jack'],
+  bones: ['coral', 'shld', 'can', 'buckshot', 'surg', 'curse'],
+  kraken: ['harp', 'net', 'alch', 'lookout', 'bard', 'monk'],
+  throne: ['cut', 'fencer', 'buckshot', 'alch', 'surg', 'lookout'],
 };
+function refreshStageReel(run) {
+  if (!run || !run.region) return null;
+  const pin = run.mainSym || (run.crew && run.crew[0] && run.crew[0].type) || (run.syms && run.syms[0]) || 'cut';
+  run.mainSym = pin;
+  const seaList = (SEA_CREW[run.region] || []).filter((k) => CREW[k] && k !== pin);
+  const nextSyms = [pin];
+  const targetN = Math.max(4, Math.min(5, (run.syms && run.syms.length) || 4));
+  for (const k of seaList) { if (nextSyms.length < targetN && !nextSyms.includes(k)) nextSyms.push(k); }
+  for (const k of (run.pool || BASE_CREW)) { if (nextSyms.length < targetN && CREW[k] && !nextSyms.includes(k)) nextSyms.push(k); }
+  run.syms = nextSyms;
+  if (run.reel && run.reel.w) {
+    for (const k of Object.keys(run.reel.w)) if (!nextSyms.includes(k)) delete run.reel.w[k];
+  }
+  const restNames = nextSyms.slice(1).map((k) => CREW[k].name.split(' ').pop()).join('·');
+  run.reelChangedMsg = `⚓ 새 해역 릴 개편: ${CREW[pin].name}(고정) + ${restNames}`;
+  return nextSyms;
+}
 const ROUTE_CREW = ['fencer', 'buckshot', 'coral', 'rope', 'surg', 'bard', 'alch', 'lookout'];
 const STAGE_ADD = 2;
 const seaCrew = (run, sea, n, skip = []) => (SEA_CREW[sea] || []).filter((k) => (
@@ -12113,9 +12165,13 @@ const XP_TABLE = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32, 36, 40,
 const xpNeed = (level) => XP_TABLE[level] || Math.round(110 + Math.max(0, level - 29) * 8);
 
 function startWave(run) {
+  const prevRegion = run.region;
   run.wave++;
+  if (!run.mainSym) run.mainSym = (run.crew && run.crew[0] && run.crew[0].type) || (run.syms && run.syms[0]) || 'cut';
   if (isEndlessWave(run.wave)) run.region = endlessSea(run, run.wave);
   else if (run.seas) run.region = run.seas[actOf(run.wave) - 1] || run.region;
+  // 12/05 새 스테이지(해역) 진입 시 "누구를 내릴까요?" 없이 메인 선원(마리 등)만 고정하고 새 해역 유닛들로 릴 자동 개편!
+  if (run.wave > 1 && prevRegion && run.region && run.region !== prevRegion) refreshStageReel(run);
   run.rule = isBossWave(run.wave) ? (regionOf(run).rule || null) : null;   // 보스의 슬롯 규칙
   if (run.rule === 'fog' && hasBossKey(run, 'fog')) run.rule = null;   // 12/01 안개 등불 3단계: 안개가 걷힌다
   run.seized = null; run.stuck = []; run.spc = { m: 0, s: 0 }; run.gustDue = 0;
@@ -14780,7 +14836,8 @@ function finishBattle(run, B) {
     if (midBoss) out.chests++;
     if (midBoss && run.reelOn) run.reelDue = 1;   // 보스를 이기면 릴을 하나 고친다
     if (midBoss && run.smith) { run.pendingForge = (run.pendingForge || 0) + 1; out.forge = (out.forge || 0) + 1; }   // 12/05 QA: 레버 장인의 명함 = 막 보스를 이길 때마다 훈련·전직실 무료권 +1
-    if (midBoss) { if (run.stage && actOf(run.wave) === 1) run.joinDue = 1; else run.swapDue = 1; }   // 1막 뒤엔 새 바다 선원이 타고, 2막 뒤엔 갈아 태운다
+    // 12/05 막 전환 시 "누구를 내리게 할까요?" 팝업 제거 → 새 해역 시작(startWave)에서 메인 선원 고정 + 해역별 릴 자동 개편!
+    if (midBoss) { run.joinDue = 0; run.swapDue = 0; }
     // 오늘 밤 내기 정산
     for (const b of run.bets || []) {
       let won = false, text = '';
@@ -15776,7 +15833,7 @@ return {
   DAILY, dateKey, dailySeed, dailyOpts, newDailyRun, dailyScore, hardcoreScore,
   buildAceSnapshot, applyAce, leadSyms, ACE_LV, ACE_MAX, COMBO_FX, attack, damage, witchHeal, BOSS_PAT, BOSS_T, previewBaseFoes,
   ELITE_MODS, BOSS_PAT_RAGE, BOSS_KIND, SYNERGY_SQUADS, BOSS_ESCORT, tacticFoes, bossPats, bossFire, voyageLedger,
-  finishBattle, relicChoices, takeRelic, serialize, deserialize, BETS, makeBets, betState, battleReport, previewWave, ledgerRefundGone, xpGive, swapChoices, takeSwap, SEA_CREW, seaCrew, joinChoices, takeJoin, autoSwap, swapLevel, REGIONS, BOSS_RULES, openSeas, openCrew, openLevers, diffDebtMul, FOE_AFF, AFF_MUL, AFF_NAME, affOf, BOSS_AFF, BOSS_AFF_MUL, affUnit, WEAK_FX, atkKind, CHEST_ALT, chestAltGold, takeChestAlt, ledgerRefund, mulOf, LEVERS, leverOf, canPull, reelChoices, takeReel, reelShare, autoReel, autoNight, BASE_CREW, markOf, actOf, seaChoices, chooseSea, seasOpen, gust, autoPull, DIFFS, CURSES, ROUTES, EVENTS, makeRoutes, autoMini, takeRoute, restPick, eventChoose, autoRoute, CURSE_MAX, curseFx, LEDGER, LEDGER_KITS, LEDGER_TREES, ledgerKitOptions, ledgerCost, migrateLedger, ledgerLv: lv, debtPaid, regionOf, foeName, POTIONS, openShop, rerollShop, rerollPrice, buy, autoShop, waveBase, isBossWave, unitValue,
+  finishBattle, relicChoices, takeRelic, serialize, deserialize, BETS, makeBets, betState, battleReport, previewWave, ledgerRefundGone, xpGive, swapChoices, takeSwap, SEA_CREW, seaCrew, refreshStageReel, joinChoices, takeJoin, autoSwap, swapLevel, REGIONS, BOSS_RULES, openSeas, openCrew, openLevers, diffDebtMul, FOE_AFF, AFF_MUL, AFF_NAME, affOf, BOSS_AFF, BOSS_AFF_MUL, affUnit, WEAK_FX, atkKind, CHEST_ALT, chestAltGold, takeChestAlt, ledgerRefund, mulOf, LEVERS, leverOf, canPull, reelChoices, takeReel, reelShare, autoReel, autoNight, BASE_CREW, markOf, actOf, seaChoices, chooseSea, seasOpen, gust, autoPull, DIFFS, CURSES, ROUTES, EVENTS, makeRoutes, autoMini, takeRoute, restPick, eventChoose, autoRoute, CURSE_MAX, curseFx, LEDGER, LEDGER_KITS, LEDGER_TREES, ledgerKitOptions, ledgerCost, migrateLedger, ledgerLv: lv, debtPaid, regionOf, foeName, POTIONS, openShop, rerollShop, rerollPrice, buy, autoShop, waveBase, isBossWave, unitValue,
   // 12/01 30밤·미니보스·심연 무한·중간 장부·그림 마스터리·역할군·지원 정화
   ROLE_GROUP, ROLE_NAME, roleOf, FUSE_DAMP, FUSE_DAMP_KEYS, STORY_BEATS, storyBeat, MINI_NAME, isMiniBossWave, isEndlessWave, nightOf, abyssLevel, BOSS_ANGER_STEP, FAST_WIN_T,
   debtLive, GOLD_PER_DEBT, goldToDebt, applyLedgerLive, startEndless, autoProtected, symMastery, SYM_MASTERY, masteryText, COIN_RALLY,
@@ -16102,7 +16159,7 @@ root.MUSIC = { init, play, stop, setMode, setRegion, wake, setVolume, get on() {
 const SL = window.SL, SP = window.SPR;
 const $ = (s) => document.querySelector(s);
 /* 판 번호 (12/03): 그림을 게임에 넣을 때마다 날짜+a,b,c로 올린다(예: v2.1203a → v2.1203b → v2.1204a). 여기 한 곳만 고치면 화면 오른쪽 아래와 플레이 기록 첫 줄이 같이 바뀐다 */
-const GAME_VER = 'v2.1205u';
+const GAME_VER = 'v2.1205v';
 { const v = document.createElement('div'); v.id = 'ver'; v.setAttribute('aria-hidden', 'true'); v.textContent = GAME_VER; (document.getElementById('stage') || document.body).appendChild(v); }
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const comboD = (d) => String(d || '').replace(/\n/g, '<br>');   // 11/29 조합 설명은 개조식 (줄마다 '·')
@@ -17848,7 +17905,8 @@ let crewAction = null, crewNote = '', closedCrewCard = null, benchFolded = true;
 const FEED_LIMIT = 5;
 
 function visibleRun() {
-  return { crew: run.crew.filter((u) => !hidden.has('c' + u.id)), allies: run.allies.filter((a) => !hidden.has('a' + a.id)), relics: run.relics, ledger: run.ledger };
+  // 12/05 wave·cfx 포함 전달: 밤 16+ 출전 상한(capOf)이 준비 화면과 전투(makeBattle)에서 100% 일치하도록 고정!
+  return { ...run, crew: run.crew.filter((u) => !hidden.has('c' + u.id)), allies: run.allies.filter((a) => !hidden.has('a' + a.id)) };
 }
 function syncPrep() {
   const vr = visibleRun(), pos = SL.formation(vr), seen = new Set();
@@ -18397,6 +18455,7 @@ function renderDeckZones(g) {
 }
 function renderPrep(g) {
   updateBossHud();
+  renderSquadHud();
   syncPrep();
   if (phase === 'prep') { renderDeckZones(g); renderPrepMarkers(g); }   // 발밑 점선은 캐릭터 아래(바닥)에 깔아 캐릭터를 가리지 않게
   const list = Array.from(pv.entries()).sort((a, b) => a[1].y - b[1].y);
@@ -18429,10 +18488,9 @@ function renderPrep(g) {
     if (isFoe) drawFoeTierGear(g, v.ref, v.footX, v.y, d.top, d.h, v.flip ? -1 : 1, nowT, 'front');   // 12/05 적 등급·보스 외형 (앞)
     if (v.kind === 'crew') {
       const u = v.ref;
-      if (u.level > 1) { const ev = SL.evoOf(u); drawText(g, u.level, v.x, d.top - 7, ev ? (ev.stage === 3 ? '#ffb04a' : ev.stage === 2 ? '#ff8fe6' : '#6fe0c0') : u.shiny ? '#fff0a8' : '#f5c542'); }
-      drawStars(g, SL.starOf(u), v.x, d.top - (u.level > 1 ? 12 : 7));   // Task 3: ★1·★2·★3 배지
+      // 12/05 캐릭터 머리 위 레벨 숫자·티어 별(+++) 제거 → 좌하단 출전 선원 바(#squadHud)로 깔끔하게 분리
       if (SL.needsBranch(u) && Math.floor(nowT * 3) % 2) drawText(g, '!', v.x + 7, d.top - 7, '#6fe0c0');
-      if (u.hero && !u.grade) heroGlow(g, v.x, v.y, SL.rankOf(u) >= 4 ? null : d.top - (u.level > 1 ? 14 : 9));   // 11/29 Lv12는 해적왕 왕관이 대신한다
+      if (u.hero && !u.grade) heroGlow(g, v.x, v.y, SL.rankOf(u) >= 4 ? null : d.top - 7);
     }
   }
   if (drag && drag.moved) {
@@ -18446,6 +18504,55 @@ function renderPrep(g) {
   }
   renderBatchTags();   // 11/28 자동 분배 버튼 위에 마우스: 받는 선원 머리 위 예고 글
   renderDeckFeedTags();   // 11/28 대기 선원 ↔ 출전 선원 실시간 합성 배지
+  renderSquadHud();   // 12/05 좌하단 출전 선원 전용 HUD 동기화
+}
+// 12/05 출전 선원 전용 좌하단 HUD (#squadHud): 캐릭터 머리 위 대신 한쪽에 이름·레벨·체력을 깔끔하게 표시
+let lastSquadHudKey = '';
+function renderSquadHud() {
+  const box = $('#squadHud');
+  if (!box) return;
+  if (!run || !run.crew || !run.crew.length || phase === 'boot') {
+    if (!box.hidden) { box.hidden = true; lastSquadHudKey = ''; }
+    return;
+  }
+  const cap = SL.capOf(run), dep = run.crew.slice(0, cap), benchN = Math.max(0, run.crew.length - cap);
+  const inBattle = phase === 'battle' && B && B.units;
+  const hpMap = new Map();
+  if (inBattle) {
+    for (const bu of B.units) if (bu.team === 0 && bu.ref != null && !bu.ally) hpMap.set(bu.ref, { hp: bu.hp, maxHp: bu.maxHp, alive: bu.alive });
+  }
+  const key = `${phase}|${cap}|${benchN}|${pinKey || ''}|` + dep.map((u) => {
+    const h = hpMap.get(u.id);
+    const pct = h ? (h.alive ? Math.max(1, Math.round((h.hp / Math.max(1, h.maxHp)) * 20)) : 0) : 20;
+    return `${u.id}:${crewSpr(u)}:${u.level}:${u.combo || ''}:${u.branch || ''}:${pct}`;
+  }).join(',');
+  if (key === lastSquadHudKey && !box.hidden) return;
+  lastSquadHudKey = key;
+  box.hidden = false;
+  box.innerHTML = '';
+  box.appendChild(el('span', 'sq-cap', `출전 ${dep.length}/${cap}${benchN ? ` · 대기 ${benchN}` : ''}`));
+  for (const u of dep) {
+    const h = hpMap.get(u.id), dead = !!(h && !h.alive), hpPct = h ? (h.alive ? Math.max(0, Math.min(100, Math.round((h.hp / Math.max(1, h.maxHp)) * 100))) : 0) : 100;
+    const ev = SL.evoOf(u), nm = (ev && ev.name) || SL.CREW[u.type].name;
+    const rk = SL.rankOf(u);
+    const chip = el('button', 'sq-chip' + (pinKey === 'c' + u.id ? ' sel' : '') + (dead ? ' dead' : ''));
+    chip.type = 'button';
+    chip.appendChild(portrait(crewSpr(u), 20, 20));
+    chip.appendChild(el('span', 'sq-nm', nm));
+    chip.appendChild(el('b', 'sq-lv' + (rk >= 1 ? ' r' + rk : ''), 'Lv' + u.level));
+    if (inBattle) {
+      const bar = el('span', 'sq-hp'), fill = el('i', '');
+      fill.style.width = hpPct + '%';
+      if (hpPct < 35) fill.style.background = '#e0524a';
+      else if (hpPct < 65) fill.style.background = '#f5c542';
+      bar.appendChild(fill);
+      chip.appendChild(bar);
+    }
+    const gTxt = u.gear ? ` · 장착: ${SL.gearLabel(u.gear)}` : '';
+    chip.dataset.tip = `<b>${nm} (Lv${u.level})</b>${SL.CREW[u.type].skill}${gTxt}`;
+    chip.addEventListener('click', () => { if (phase === 'prep' && !busy) selectCrewKey('c' + u.id); });
+    box.appendChild(chip);
+  }
 }
 /* 11/28 합성 UX 1안: 자동 분배 미리보기 (state는 바꾸지 않는다). batchPreview = Map<crewId, {fromLv,toLv,fromStar,toStar,xpGain,count,combo}> */
 let batchPreview = null;
@@ -19543,14 +19650,10 @@ function renderBattle(g, dt) {
     }
     if (u.hp < u.maxHp || u.big) hpBar(g, v.px, d.top, u.big === 2 ? 30 : u.big ? 20 : 12, u.hp / u.maxHp, u.team === 0 ? '#6fd08c' : '#e0524a');   // 10.1: 다치지 않은 졸개는 막대를 숨겨 머리 위를 깨끗하게
     if (nowT - beatTeam[u.team] < 0.5 && u.type !== 'drum' && u.type !== 'drummer') { const k = (nowT - beatTeam[u.team]) / 0.5; g.globalAlpha = 1 - k; g.fillStyle = u.team === 0 ? '#ffd27a' : '#ff8a5a'; const ax = Math.round(v.px + 8), ay = Math.round(d.top - 4 - k * 4); g.fillRect(ax, ay, 1, 3); g.fillRect(ax - 1, ay + 1, 3, 1); g.globalAlpha = 1; }   // 9.7: 북소리 받은 표시(위 화살표)
-    if (u.team === 0 && u.level > 1) {
-      const r = rankOfU(u), lvCol = r >= 4 ? '#ffd84a' : r >= 3 ? '#ffb04a' : r >= 2 ? '#ff8fe6' : r >= 1 ? '#6fe0c0' : u.shiny ? '#fff0a8' : '#f5c542';
-      drawText(g, u.level, v.px, d.top - 11, lvCol);
-      if ((u.star || 1) >= 2) drawStars(g, u.star, v.px, d.top - 16);
-    }
+    // 12/05 전투 중 캐릭터 머리 위 레벨·티어(+++) 숨김 → 좌하단 #squadHud로 깔끔하게 분리
     // 10.6 기술이 걸려 있는 동안 계속 보이는 표시 (구우 님: 역할이 한눈에 보이는 선원만 기억에 남는다)
     if (B) {
-      const hx = Math.round(v.px), hy = Math.round(d.top - (u.team === 0 && u.level > 1 ? 16 : 6)), blink = Math.floor(nowT * 6) % 2;
+      const hx = Math.round(v.px), hy = Math.round(d.top - 6), blink = Math.floor(nowT * 6) % 2;
       if (u.markT > B.t) { g.fillStyle = blink ? '#ffd27a' : '#ff6a5e'; g.fillRect(hx - 4, hy, 9, 1); g.fillRect(hx, hy - 4, 1, 9); g.fillRect(hx - 2, hy - 2, 5, 1); g.fillRect(hx - 2, hy + 2, 5, 1); g.fillRect(hx - 2, hy - 2, 1, 5); g.fillRect(hx + 2, hy - 2, 1, 5); }   // 노아의 표적
       else if (u.coverT > B.t && u.type !== 'shld') { g.fillStyle = '#9fd8ff'; g.fillRect(hx - 2, hy - 3, 5, 4); g.fillRect(hx - 1, hy + 1, 3, 1); g.fillRect(hx, hy + 2, 1, 1); g.fillStyle = '#ffffff'; g.fillRect(hx - 1, hy - 2, 1, 2); }   // 올가가 지키는 동료
       else if (u.braceT > B.t) { g.fillStyle = '#ffb04a'; g.fillRect(hx - 3, hy - 2, 1, 4); g.fillRect(hx + 3, hy - 2, 1, 4); g.fillRect(hx - 3, hy - 2, 2, 1); g.fillRect(hx + 2, hy - 2, 2, 1); g.fillRect(hx - 3, hy + 1, 2, 1); g.fillRect(hx + 2, hy + 1, 2, 1); }   // 마리 버티기
@@ -19625,6 +19728,7 @@ function renderBattle(g, dt) {
   }
   if (killTotal > 0 && phase === 'battle') drawText(g, 'x' + killTotal, FW - 16, 6, '#ffd27a', 1.6);   // 처치 수
   updateBossHud();
+  renderSquadHud();
   for (let i = swings.length - 1; i >= 0; i--) { const sw = swings[i]; sw.t += dt; if (sw.t >= sw.dur) { swings.splice(i, 1); continue; } drawSwing(g, sw); }
   // 관통탄 줄기
   for (let i = beams.length - 1; i >= 0; i--) {
@@ -20198,6 +20302,7 @@ function renderTop() {
   const db = $('#btnDebt');   // 12/01 항해 중 빚 장부
   if (db) { db.hidden = phase !== 'prep' || !!run.result || noSave; $('#debtBadge').textContent = meta.debt || 0; }
   renderChest();
+  renderSquadHud();
 }
 function renderChest() {
   $('#chestText').textContent = '금화 ' + Math.round(goldShown);
@@ -22343,8 +22448,8 @@ async function toPort() {
     run.actDone = lb.wave; saveRun();
   }
   if (run.reelDue) { await reelScreen(); saveRun(); }
-  if (run.joinDue) { await joinScreen(); saveRun(); }
-  if (run.swapDue) { await swapScreen(); saveRun(); }
+  // 12/05 "누구를 배에서 내리게 할까요?" 팝업 제거 → 새 해역 시작(startWave)에서 메인 선원 고정 + 해역별 릴 자동 개편
+  run.joinDue = 0; run.swapDue = 0;
   // 12/04 3택 성장 카드로 항구/상점/훈련/갈림길 팝업 피로도 통합: 지도는 조용히 전투 칸으로 자동 전진
   if (!run.routeTaken) {
     const nx = run.wave + 1;
@@ -22425,6 +22530,11 @@ async function introWave() {
   if (first && !deep && !run.hardcore && !(run.opts && run.opts.daily)) {
     saveCheckpoint(run);
     if (run.wave > 1 && !params.auto) floatNum(`⚓ ${act}막 체크포인트 저장`, { x: 640, y: 120 }, '#9fe3ff');
+  }
+  if (run.reelChangedMsg) {
+    const rmsg = run.reelChangedMsg;
+    run.reelChangedMsg = null;
+    if (!params.auto) floatNum(rmsg, { x: 640, y: 158 }, '#ffe066');
   }
   checkBranch();
   renderDecide();
